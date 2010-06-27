@@ -112,18 +112,6 @@ public:
 	 * Whenever there are any changes in the terrain
 	 * (examples: explosions, new buildings, etc.)
 	 * this function will be called.
-	 * @param upperCorner
-	 *        The upper corner defining the rectangular area affected by the
-	 *        changes.
-	 * @param lowerCorner
-	 *        The lower corner defining the rectangular area affected by the
-	 *        changes.
-	 */
-	virtual void TerrainChange(float3 upperCorner, float3 lowerCorner)=0;
-	/**
-	 * Whenever there are any changes in the terrain
-	 * (examples: explosions, new buildings, etc.)
-	 * this function will be called.
 	 * @param x1
 	 *        First corners X-axis value, defining the rectangular area
 	 *        affected by the changes.
