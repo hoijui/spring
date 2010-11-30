@@ -27,14 +27,10 @@
 # * GetVersionFromFile
 # * GetLastPathPart
 # * CheckMinCMakeVersion
-# * CreateStrippedCopiesCommand
 # * CreateStrippedCopiesCommands
-# * CreateStrippedCopies
 # * CreateFilesChecksumFileCommand
-# * CreateFilesChecksumVar
 # * CreateReplaceVarCommand
 # * CreateChecksumDefineHeaderCommand
-# * CreateChecksumDefineHeader
 #
 
 
@@ -261,41 +257,6 @@ endmacro (CheckMinCMakeVersion res_var major minor patch)
 
 
 
-# XXX DEPRECATED, do not use this one, but the CreateStrippedCopiesCommands macro below! XXX
-# Creates a command that copies source files, stripping the logic irrelevant
-# stuff (comments, white-spaces) as much as possible in the process.
-macro(CreateStrippedCopiesCommand var_sourceFiles outputDir var_ret_outputFiles commandComment)
-	if    (NOT AWK_FOUND)
-		message(FATAL_ERROR "AWK binary was not found. It is required for stripping source files!")
-	endif (NOT AWK_FOUND)
-	foreach    (fileName ${${var_sourceFiles}})
-		set(currentSrcFile  "${fileName}")
-		string(REGEX REPLACE "^.*[\\/]" "" currentStrpFileName "${fileName}")
-		set(currentStrpFile "${outputDir}/${currentStrpFileName}")
-		list(APPEND ${var_ret_outputFiles} "${currentStrpFile}")
-		set(strpCommands
-			${strpCommands}
-			COMMAND "${AWK_BIN}" "-f" "${STRIP_SCRIPT}" "${currentSrcFile}" ">" "${currentStrpFile}"
-			)
-	endforeach (fileName)
-	set_source_files_properties(${${var_ret_outputFiles}} PROPERTIES GENERATED TRUE)
-
-	add_custom_command(
-		OUTPUT
-			${${var_ret_outputFiles}}
-		COMMAND "${CMAKE_COMMAND}"
-			"-E" "make_directory"
-			"${outputDir}"
-		${strpCommands}
-		DEPENDS
-			"${STRIP_SCRIPT}"
-			${${var_sourceFiles}}
-		COMMENT
-			"${commandComment}" VERBATIM
-		)
-endmacro(CreateStrippedCopiesCommand var_sourceFiles outputDir var_ret_outputFiles commandComment)
-
-
 # Creates commands that copy source files, stripping the logic irrelevant
 # stuff (comments, white-spaces) as much as possible in the process.
 macro(CreateStrippedCopiesCommands var_sourceFiles outputDir var_ret_outputFiles commandComment)
@@ -328,33 +289,6 @@ macro(CreateStrippedCopiesCommands var_sourceFiles outputDir var_ret_outputFiles
 	set_source_files_properties(${${var_ret_outputFiles}} PROPERTIES GENERATED TRUE)
 endmacro(CreateStrippedCopiesCommands var_sourceFiles outputDir var_ret_outputFiles commandComment)
 
-# Copy source files and strip the logic irrelevant stuff
-# (comments, white-spaces) as much as possible in the process.
-macro(CreateStrippedCopies var_sourceFiles outputDir var_ret_outputFiles commandComment)
-	if    (NOT AWK_FOUND)
-		message(FATAL_ERROR "AWK binary was not found. It is required for stripping source files!")
-	endif (NOT AWK_FOUND)
-	set(${var_ret_outputFiles} )
-	foreach    (fileName ${${var_sourceFiles}})
-		set(currentSrcFile  "${fileName}")
-		string(REGEX REPLACE "^.*[\\/]" "" currentStrpFileName "${fileName}")
-		set(currentStrpFile "${outputDir}/${currentStrpFileName}")
-		list(APPEND ${var_ret_outputFiles} "${currentStrpFile}")
-
-		execute_process(
-			COMMAND "${CMAKE_COMMAND}"
-				"-E" "make_directory"
-				"${outputDir}"
-			COMMAND "${AWK_BIN}"
-				"-f" "${STRIP_SCRIPT}"
-				"${currentSrcFile}"
-			OUTPUT_FILE
-				"${currentStrpFile}"
-			OUTPUT_QUIET
-			)
-	endforeach (fileName)
-	set_source_files_properties(${${var_ret_outputFiles}} PROPERTIES GENERATED TRUE)
-endmacro(CreateStrippedCopies var_sourceFiles outputDir var_ret_outputFiles commandComment)
 
 
 # Creates a command, with the outputFile as output, and the sourceFiles as
@@ -411,59 +345,6 @@ macro(CreateFilesChecksumFileCommand var_sourceFiles outputFile commandComment)
 		)
 endmacro(CreateFilesChecksumFileCommand var_sourceFiles outputFile commandComment)
 
-# Creates a checkSum string in the outputFile (no new-line before EOF),
-# describing the contents of the sourceFiles.
-macro(CreateFilesChecksumVar var_sourceFiles var_output commandComment)
-	if    (NOT AWK_FOUND)
-		message(FATAL_ERROR "AWK binary was not found. It is required for creating checksum files!")
-	endif (NOT AWK_FOUND)
-	set(outputFileDir  "${CMAKE_BINARY_DIR}/src-generated")
-	set(sumsFile       "${outputFileDir}/${var_output}_sums")
-	set(sumsFileSorted "${sumsFile}_sorted")
-	set(sumsFileSingle "${sumsFile}_single")
-
-	execute_process(
-		COMMAND "${CMAKE_COMMAND}"
-			"-E" "make_directory"
-			"${outputFileDir}"
-		COMMAND "${CMAKE_COMMAND}"
-			"-E" "md5sum"
-			${${var_sourceFiles}}
-		OUTPUT_FILE
-			"${sumsFile}"
-		OUTPUT_QUIET
-		)
-	execute_process(
-		COMMAND "${AWK_BIN}"
-			"-f" "${SORT_SCRIPT}"
-			"${sumsFile}"
-		OUTPUT_FILE
-			"${sumsFileSorted}"
-		OUTPUT_QUIET
-		)
-	execute_process(
-		COMMAND "${CMAKE_COMMAND}"
-			"-E" "md5sum"
-			"${sumsFileSorted}"
-		OUTPUT_FILE
-			"${sumsFileSingle}"
-		OUTPUT_QUIET
-		)
-	execute_process(
-		COMMAND "${AWK_BIN}"
-			"-f" "${SORT_SCRIPT}"
-			"${sumsFileSingle}"
-		COMMAND "${CMAKE_COMMAND}"
-			"-E" "remove" "-f"
-			"${sumsFile}"
-			"${sumsFileSorted}"
-			"${sumsFileSingle}"
-		OUTPUT_VARIABLE
-			"${var_output}"
-		OUTPUT_QUIET
-		OUTPUT_STRIP_TRAILING_WHITESPACE
-		)
-endmacro(CreateFilesChecksumVar var_sourceFiles var_output commandComment)
 
 
 # Creates a command, with the outputFile as output, and the inputFile as
@@ -473,7 +354,6 @@ macro(CreateReplaceVarCommand inputFile outputFile varName varValueFile commandC
 	if    (NOT AWK_FOUND)
 		message(FATAL_ERROR "AWK binary was not found. It is required for replacing var values in files!")
 	endif (NOT AWK_FOUND)
-	#set(commandComment "Replacing \@\@${varName}\@\@ with contents of ${varValueFile}")
 	set_source_files_properties("${outputFile}" PROPERTIES GENERATED TRUE)
 	GetParentDir(outputFileDir "${outputFile}")
 
@@ -520,17 +400,6 @@ macro(CreateChecksumDefineHeaderCommand sourceFile headerFile defineName command
 			"-v" "DEF_VALUE_FILE=${sourceFile}"
 			"-v" "DEF_AS_STRING=1"
 			">" "${headerFile}"
-		#COMMAND "${CMAKE_COMMAND}"
-		#	"-E" "echo_append"
-		#	"#define ${defineName} \"" ">" "${headerFile}"
-		#COMMAND "${CAT_BIN}"
-		#	"${sourceFile}" ">>" "${headerFile}"
-		#COMMAND "${CMAKE_COMMAND}"
-		#	"-E" "echo"
-		#	"\"" ">>" "${headerFile}"
-		#COMMAND "${CMAKE_COMMAND}"
-		#	"-E" "echo"
-		#	"" ">>" "${headerFile}" # new-line
 		DEPENDS
 			"${DEFINE_HEADER_SCRIPT}"
 			"${sourceFile}"
@@ -538,23 +407,4 @@ macro(CreateChecksumDefineHeaderCommand sourceFile headerFile defineName command
 			"${commandComment}" VERBATIM
 		)
 endmacro(CreateChecksumDefineHeaderCommand sourceFile headerFile defineName commandComment)
-
-# Creates the C headerFile, with a string define
-# which has the contents of the sourceFile as value.
-macro(CreateChecksumDefineHeader var_source headerFile defineName commandComment)
-	set_source_files_properties("${headerFile}" PROPERTIES GENERATED TRUE)
-	GetParentDir(headerFileDir "${headerFile}")
-
-	execute_process(
-		COMMAND "${CMAKE_COMMAND}"
-			"-E" "make_directory"
-			"${headerFileDir}"
-		COMMAND "${CMAKE_COMMAND}"
-			"-E" "echo"
-			"#define ${defineName} \"${${var_source}}\""
-		OUTPUT_FILE
-			"${headerFile}"
-		OUTPUT_QUIET
-		)
-endmacro(CreateChecksumDefineHeader var_source headerFile defineName commandComment)
 
