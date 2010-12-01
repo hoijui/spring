@@ -149,6 +149,8 @@ macro    (ConfigureJavaSkirmishAI wrapperNames)
 	set(myInstDataDir   "${SKIRMISH_AI_DATA}/${myName}/${myVersion}")
 	# CMAKE_CURRENT_BINARY_DIR: .../spring-build-dir/AI/Skirmish/${myName}
 	set(myBuildDir      "${CMAKE_CURRENT_BINARY_DIR}")
+	set(mySrcInfoFile   "${myDir}/data/AIInfo.lua")
+	set(myBinInfoFile   "${myBuildDir}/AIInfo.lua")
 
 	# Check if the user wants to compile the AI
 	if    (BUILD_Java_AIINTERFACE AND NOT myName MATCHES "${AI_EXCLUDE_REGEX}" AND CUSTOM_TARGET_SOURCES_SUPPORT)
@@ -242,8 +244,10 @@ macro    (ConfigureJavaSkirmishAI wrapperNames)
 				COMMENT
 					"  ${myTarget}: Running Maven ${MVN_PHASE} phase" VERBATIM
 				)
-			add_custom_target(${myTarget} ALL SOURCES "${myBuildDir}/${myBinJarFile}" ${myVersionDepFile})
+			PrepareInfoFile("${mySrcInfoFile}" "${myBinInfoFile}" "${myTarget}")
+			add_custom_target(${myTarget} ALL SOURCES "${myBuildDir}/${myBinJarFile}" "${myVersionDepFile}" "${myBinInfoFile}")
 			add_dependencies(${myTarget} ${myDependTargets})
+			add_dependencies(${myTarget} checksums-ai)
 		else  (configureMavenProject)
 			# If main Java package is "my.ai.pkg", this has to be set to "my".
 			GetFirstSubDirName(firstSrcSubDir ${mySourceDir})
@@ -261,8 +265,10 @@ macro    (ConfigureJavaSkirmishAI wrapperNames)
 			add_custom_target(${mySourceTarget}
 				SOURCES "${myBuildDir}/${mySrcJarFile}")
 
-			add_custom_target(${myTarget} ALL SOURCES ${myVersionDepFile})
+			PrepareInfoFile("${mySrcInfoFile}" "${myBinInfoFile}" "${myTarget}")
+			add_custom_target(${myTarget} ALL SOURCES "${myVersionDepFile}" "${myBinInfoFile}")
 			add_dependencies(${myTarget} ${myBinaryTarget} ${mySourceTarget})
+			add_dependencies(${myTarget} checksums-ai)
 
 			# Create our full Java class-path
 			CreateClasspath(myJavaLibs ${myJLibDir})
@@ -331,7 +337,8 @@ macro    (ConfigureJavaSkirmishAI wrapperNames)
 		endif (configureMavenProject)
 
 		# Install the data files
-		install(DIRECTORY "${myDir}/data/"                 DESTINATION ${myInstDataDir})
+		install(FILES     "${myBinInfoFile}"               DESTINATION ${myInstDataDir})
+		install(DIRECTORY "${myDir}/data/"                 DESTINATION ${myInstDataDir} FILES_MATCHING PATTERN REGEX "AIInfo\\.lua$" EXCLUDE PATTERN "*")
 		# Install the library
 		install(FILES    "${myBuildDir}/${myBinJarFile}"   DESTINATION ${myInstDataDir})
 		# Install the sources archive (optional)
@@ -466,6 +473,8 @@ if    (BUILD_${myName}_AIINTERFACE)
 	set(springSourceDir            "${PROJECT_SOURCE_DIR}")
 	set(springAIInterfaceSourceDir "${springSourceDir}/rts/ExternalAI/Interface")
 	set(myJavaBuildDir             "${myBuildDir}/classes")
+	set(mySrcInfoFile              "${myDir}/data/InterfaceInfo.lua")
+	set(myBinInfoFile              "${myBuildDir}/InterfaceInfo.lua")
 	set(myJarFile                  "AIInterface")
 	set(myBinJarFile               "${myJarFile}.jar")
 	set(mySrcJarFile               "${myJarFile}-src.jar")
@@ -675,10 +684,14 @@ if    (BUILD_${myName}_AIINTERFACE)
 		include_directories(BEFORE ${MINGWLIBS}/include/java)
 	endif (MINGW)
 	include_directories(BEFORE "${rts}/lib/streflop" "${myNativeSourceDir}" "${myNativeGeneratedSourceDir}")
-	add_library(${myTarget} MODULE ${myNativeSources} ${myNativeGeneratedSources} ${ai_common_SRC} ${CUtils_SRC} ${myVersionDepFile})
+	PrepareInfoFile("${mySrcInfoFile}" "${myBinInfoFile}" "${myTarget}")
+	set_source_files_properties("${CHECKSUM_HEADER_AI_INTERFACE}" PROPERTIES GENERATED TRUE)
+	set_source_files_properties("${CHECKSUM_HEADER_AI_SKIRMISH}" PROPERTIES GENERATED TRUE)
+	add_library(${myTarget} MODULE ${myNativeSources} ${myNativeGeneratedSources} ${ai_common_SRC} ${CUtils_SRC} "${myVersionDepFile}" "${CHECKSUM_HEADER_AI_INTERFACE}" "${CHECKSUM_HEADER_AI_SKIRMISH}" "${myBinInfoFile}")
 	target_link_libraries(${myTarget} streflop)
 	set_target_properties(${myTarget} PROPERTIES COMPILE_FLAGS "-DUSING_STREFLOP")
 	set_target_properties(${myTarget} PROPERTIES OUTPUT_NAME   "AIInterface")
+	add_dependencies(${myTarget} checksums-ai checksums-ai-header)
 	FixLibName(${myTarget})
 
 
@@ -735,8 +748,8 @@ if    (BUILD_${myName}_AIINTERFACE)
 	# Install the native library
 	install(TARGETS   ${myTarget} DESTINATION ${myInstLibsDir})
 	# Install the data files
-	install(DIRECTORY "${myDir}/data/" DESTINATION ${myInstLibsDir} FILES_MATCHING PATTERN REGEX "InterfaceInfo\\.lua$")
-	install(DIRECTORY "${myDir}/data/" DESTINATION ${myInstDataDir} FILES_MATCHING PATTERN REGEX "InterfaceInfo\\.lua$" EXCLUDE PATTERN "*")
+	install(FILES     "${myBinInfoFile}" DESTINATION "${myInstLibsDir}")
+	install(DIRECTORY "${myDir}/data/"   DESTINATION "${myInstDataDir}" FILES_MATCHING PATTERN REGEX "InterfaceInfo\\.lua$" EXCLUDE PATTERN "*")
 	# Install the library
 	install(FILES     "${myBuildDir}/${myBinJarFile}"  DESTINATION ${myInstDataDir})
 	# Install the sources archive

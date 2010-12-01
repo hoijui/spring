@@ -23,6 +23,12 @@ public:
 	virtual const std::string& GetDescriptionAt(size_t index) const;
 
 	virtual SkirmishAIKey GetKey() const;
+	/**
+	 * Returns true if this ais checksum matches the one compiled into
+	 * the currently executing binary, or the the ai uses the no-check
+	 * checksum "0".
+	 */
+	virtual bool ValidateApiChecksum() const;
 
 	virtual const std::string& GetDataDir() const;
 	virtual const std::string& GetDataDirCommon() const;
@@ -36,6 +42,7 @@ public:
 	virtual bool IsLuaAI() const;
 	virtual const std::string& GetInterfaceShortName() const;
 	virtual const std::string& GetInterfaceVersion() const;
+	virtual const std::string& GetApiChecksum() const;
 	virtual const std::string& GetInfo(const std::string& key) const;
 
 	virtual void SetDataDir(const std::string& dataDir);

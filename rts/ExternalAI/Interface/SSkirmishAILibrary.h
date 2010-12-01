@@ -80,6 +80,15 @@ extern "C" {
  */
 #define SKIRMISH_AI_PROPERTY_INTERFACE_VERSION       "interfaceVersion"
 
+/**
+ * [string]
+ * The MD5 hash that sums up the AI C API headers used to compile the AI.
+ * This is used by the engine to find out if the AI and engine are compatible.
+ * "0" means, no check will be performed.
+ * example: "0" "9bdb3fed50da8ca33c4680f1c21a9884"
+ */
+#define SKIRMISH_AI_PROPERTY_API_CHECKSUM            "apiChecksum"
+
 
 #include "ELevelOfSupport.h"
 #include "exportdefines.h"

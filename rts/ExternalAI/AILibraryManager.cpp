@@ -59,17 +59,23 @@ void CAILibraryManager::GetAllInfosFromCache() {
 			CAIInterfaceLibraryInfo* interfaceInfo =
 					new CAIInterfaceLibraryInfo(infoFile.at(0));
 
-			interfaceInfo->SetDataDir(FileSystemHandler::EnsureNoPathSepAtEnd(possibleDataDir));
-			interfaceInfo->SetDataDirCommon(
-					FileSystemHandler::GetParent(possibleDataDir) + "common");
+			if (interfaceInfo->ValidateApiChecksum()) {
+				interfaceInfo->SetDataDir(FileSystemHandler::EnsureNoPathSepAtEnd(possibleDataDir));
+				interfaceInfo->SetDataDirCommon(
+						FileSystemHandler::GetParent(possibleDataDir) + "common");
 
-			AIInterfaceKey interfaceKey = interfaceInfo->GetKey();
+				AIInterfaceKey interfaceKey = interfaceInfo->GetKey();
 
-			interfaceKeys.insert(interfaceKey);
-			interfaceInfos[interfaceKey] = interfaceInfo;
+				interfaceKeys.insert(interfaceKey);
+				interfaceInfos[interfaceKey] = interfaceInfo;
 
-			// so we can check if one interface is specified multiple times
-			duplicateInterfaceInfoCheck[interfaceKey].insert(infoFile.at(0));
+				// so we can check if one interface is specified multiple times
+				duplicateInterfaceInfoCheck[interfaceKey].insert(infoFile.at(0));
+			} else {
+				logOutput.Print("Note: AI Interface %s %s is not compatible with this engine version; different or unspecified API checksum.",
+						interfaceInfo->GetShortName().c_str(),
+						interfaceInfo->GetVersion().c_str());
+			}
 		}
 	}
 
@@ -114,26 +120,32 @@ void CAILibraryManager::GetAllInfosFromCache() {
 			CSkirmishAILibraryInfo* skirmishAIInfo =
 					new CSkirmishAILibraryInfo(infoFile.at(0), optionFileName);
 
-			skirmishAIInfo->SetDataDir(FileSystemHandler::EnsureNoPathSepAtEnd(possibleDataDir));
-			skirmishAIInfo->SetDataDirCommon(
-					FileSystemHandler::GetParent(possibleDataDir) + "common");
-			skirmishAIInfo->SetLuaAI(false);
+			if (skirmishAIInfo->ValidateApiChecksum()) {
+				skirmishAIInfo->SetDataDir(FileSystemHandler::EnsureNoPathSepAtEnd(possibleDataDir));
+				skirmishAIInfo->SetDataDirCommon(
+						FileSystemHandler::GetParent(possibleDataDir) + "common");
+				skirmishAIInfo->SetLuaAI(false);
 
-			SkirmishAIKey aiKey = skirmishAIInfo->GetKey();
-			AIInterfaceKey interfaceKey =
-					FindFittingInterfaceSpecifier(
-							skirmishAIInfo->GetInterfaceShortName(),
-							skirmishAIInfo->GetInterfaceVersion(),
-							interfaceKeys);
-			if (!interfaceKey.IsUnspecified()) {
-				SkirmishAIKey skirmishAIKey = SkirmishAIKey(aiKey, interfaceKey);
-				skirmishAIKeys.insert(skirmishAIKey);
-				skirmishAIInfos[skirmishAIKey] = skirmishAIInfo;
+				SkirmishAIKey aiKey = skirmishAIInfo->GetKey();
+				AIInterfaceKey interfaceKey =
+						FindFittingInterfaceSpecifier(
+								skirmishAIInfo->GetInterfaceShortName(),
+								skirmishAIInfo->GetInterfaceVersion(),
+								interfaceKeys);
+				if (!interfaceKey.IsUnspecified()) {
+					SkirmishAIKey skirmishAIKey = SkirmishAIKey(aiKey, interfaceKey);
+					skirmishAIKeys.insert(skirmishAIKey);
+					skirmishAIInfos[skirmishAIKey] = skirmishAIInfo;
 
-				// so we can check if one skirmish AI is specified multiple times
-				duplicateSkirmishAIInfoCheck[skirmishAIKey].insert(infoFile.at(0));
+					// so we can check if one skirmish AI is specified multiple times
+					duplicateSkirmishAIInfoCheck[skirmishAIKey].insert(infoFile.at(0));
+				} else {
+					logOutput.Print("Note: Required AI Interface for Skirmish AI %s %s not found.",
+							skirmishAIInfo->GetShortName().c_str(),
+							skirmishAIInfo->GetVersion().c_str());
+				}
 			} else {
-				logOutput.Print("Note: Required AI Interface for Skirmish AI %s %s not found.",
+				logOutput.Print("Note: Skirmish AI %s %s is not compatible with this engine version; different or unspecified API checksum.",
 						skirmishAIInfo->GetShortName().c_str(),
 						skirmishAIInfo->GetVersion().c_str());
 			}

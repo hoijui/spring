@@ -227,6 +227,8 @@ ENDIF (MINGW)
 # As the libs are required by all the other sub-projects, we add them first
 Add_Subdirectory(rts/lib)
 
+# includes rts/build/cmake/Checksums.cmake
+INCLUDE(Checksums)
 if    (NOT "${AI_TYPES}" STREQUAL "NONE")
 	Add_Subdirectory(AI)
 endif (NOT "${AI_TYPES}" STREQUAL "NONE")

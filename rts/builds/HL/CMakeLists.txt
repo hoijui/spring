@@ -56,7 +56,9 @@ ENDIF (MINGW)
 
 
 ### Build the executable
-ADD_EXECUTABLE(engine-headless ${engineSources} ${ENGINE_ICON_HL})
+set_source_files_properties(${CHECKSUM_HEADERS} PROPERTIES GENERATED TRUE)
+ADD_EXECUTABLE(engine-headless ${engineSources} ${CHECKSUM_HEADERS} "${ENGINE_ICON_HL}")
+ADD_DEPENDENCIES(engine-headless checksums-ai-header)
 TARGET_LINK_LIBRARIES(engine-headless ${engineHeadlessLibraries})
 SET_TARGET_PROPERTIES(engine-headless PROPERTIES OUTPUT_NAME "spring-headless")
 

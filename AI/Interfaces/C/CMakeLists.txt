@@ -37,6 +37,8 @@ macro    (ConfigureNativeSkirmishAI mySourceDirRel_var additionalSources_var add
 		set(myTarget      "${myName}")
 		set(myInstLibsDir "${SKIRMISH_AI_LIBS}/${myName}/${myVersion}")
 		set(myInstDataDir "${SKIRMISH_AI_DATA}/${myName}/${myVersion}")
+		set(mySrcInfoFile "${myDir}/data/AIInfo.lua")
+		set(myBinInfoFile "${CMAKE_CURRENT_BINARY_DIR}/AIInfo.lua")
 		MakeAbsolute(mySourceDir "${myDir}" "${mySourceDirRel}")
 
 		SkirmishAIMessage(STATUS "Found Skirmish AI: ${myName} ${myVersion}")
@@ -45,7 +47,10 @@ macro    (ConfigureNativeSkirmishAI mySourceDirRel_var additionalSources_var add
 		GetNativeSourcesRecursive(mySources "${mySourceDir}" "${myDir}")
 
 		# Compile the library
-		add_library(${myTarget} MODULE ${mySources} ${additionalSources} ${myVersionDepFile})
+		PrepareInfoFile("${mySrcInfoFile}" "${myBinInfoFile}" "${myTarget}")
+		set_source_files_properties("${CHECKSUM_HEADER_AI_SKIRMISH}" PROPERTIES GENERATED TRUE)
+		add_library(${myTarget} MODULE ${mySources} ${additionalSources} "${myVersionDepFile}" "${CHECKSUM_HEADER_AI_SKIRMISH}" "${myBinInfoFile}")
+		add_dependencies(${myTarget} checksums-ai checksums-ai-header)
 		FixLibName(${myTarget})
 
 		target_link_libraries(${myTarget} ${additionalLibraries})
@@ -53,10 +58,11 @@ macro    (ConfigureNativeSkirmishAI mySourceDirRel_var additionalSources_var add
 		set_target_properties(${myTarget} PROPERTIES OUTPUT_NAME   "SkirmishAI")
 
 		# Install the data files
-		install(DIRECTORY "${myDir}/data/" DESTINATION "${myInstLibsDir}" FILES_MATCHING PATTERN REGEX "AI(Info|Options)\\.lua$")
-		install(DIRECTORY "${myDir}/data/" DESTINATION "${myInstDataDir}" FILES_MATCHING PATTERN REGEX "AI(Info|Options)\\.lua$" EXCLUDE PATTERN "*")
+		install(FILES     "${myBinInfoFile}" DESTINATION "${myInstDataDir}")
+		install(DIRECTORY "${myDir}/data/"   DESTINATION "${myInstLibsDir}" FILES_MATCHING PATTERN REGEX "AIOptions\\.lua$")
+		install(DIRECTORY "${myDir}/data/"   DESTINATION "${myInstDataDir}" FILES_MATCHING PATTERN REGEX "AI(Info|Options)\\.lua$" EXCLUDE PATTERN "*")
 		# Install the library
-		install(TARGETS   ${myTarget}      DESTINATION "${myInstLibsDir}")
+		install(TARGETS   ${myTarget}        DESTINATION "${myInstLibsDir}")
 	endif (BUILD_THIS_SKIRMISHAI)
 endmacro (ConfigureNativeSkirmishAI mySourceDirRel_var additionalSources_var additionalCompileFlags_var additionalLibraries_var)
 
@@ -96,6 +102,8 @@ if    (BUILD_${myName}_AIINTERFACE)
 	set(myTarget      "${myName}-AIInterface")
 	set(myInstLibsDir ${AI_INTERFACES_LIBS}/${myName}/${myVersion})
 	set(myInstDataDir ${AI_INTERFACES_DATA}/${myName}/${myVersion})
+	set(mySrcInfoFile "${myDir}/data/InterfaceInfo.lua")
+	set(myBinInfoFile "${CMAKE_CURRENT_BINARY_DIR}/InterfaceInfo.lua")
 	MakeAbsolute(mySourceDir "${myDir}" "${mySourceDirRel}")
 
 	AIInterfaceMessage(STATUS "Found AI Interface: ${myTarget} ${myVersion}")
@@ -104,14 +112,17 @@ if    (BUILD_${myName}_AIINTERFACE)
 	SetGlobal(${myName}_AIINTERFACE_TARGET ${myTarget})
 
 	aux_source_directory(${mySourceDir} mySources)
-	add_library(${myTarget} MODULE ${mySources} ${ai_common_SRC} ${CUtils_SRC} ${myVersionDepFile})
+	PrepareInfoFile("${mySrcInfoFile}" "${myBinInfoFile}" "${myTarget}")
+	set_source_files_properties("${CHECKSUM_HEADER_AI_INTERFACE}" PROPERTIES GENERATED TRUE)
+	add_library(${myTarget} MODULE ${mySources} ${ai_common_SRC} ${CUtils_SRC} "${myVersionDepFile}" "${CHECKSUM_HEADER_AI_INTERFACE}" "${myBinInfoFile}")
+	add_dependencies(${myTarget} checksums-ai checksums-ai-header)
 	FixLibName(${myTarget})
 
 	set_target_properties(${myTarget} PROPERTIES OUTPUT_NAME "AIInterface")
 
 	# Install the data files
-	install(DIRECTORY "${myDir}/data/" DESTINATION "${myInstLibsDir}" FILES_MATCHING PATTERN REGEX "InterfaceInfo\\.lua$")
-	install(DIRECTORY "${myDir}/data/" DESTINATION "${myInstDataDir}" FILES_MATCHING PATTERN REGEX "InterfaceInfo\\.lua$" EXCLUDE PATTERN "*")
+	install(FILES     "${myBinInfoFile}" DESTINATION "${myInstLibsDir}")
+	install(DIRECTORY "${myDir}/data/"   DESTINATION "${myInstDataDir}" FILES_MATCHING PATTERN REGEX "InterfaceInfo\\.lua$" EXCLUDE PATTERN "*")
 	# Install the library
 	install(TARGETS   ${myTarget}      DESTINATION "${myInstLibsDir}")
 endif (BUILD_${myName}_AIINTERFACE)

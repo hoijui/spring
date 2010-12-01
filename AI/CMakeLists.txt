@@ -6,6 +6,7 @@
 # * DEPS_AI_ALL
 #
 # Functions and macros defined in this file:
+# * PrepareInfoFile
 # * AIMessage
 #
 
@@ -60,6 +61,42 @@ set(SKIRMISHAI_FIND_QUIETLY ${AI_FIND_QUIETLY})
 
 MakeGlobal(SKIRMISH_AI_LIBS SKIRMISH_AI_DATA SKIRMISHAI_FIND_QUIETLY)
 
+
+# Replaces a few variables; meant for InterfaceInfo.lua and AIInfo.lua.
+macro    (PrepareInfoFile inputFile outputFile targetName)
+	set(outputFile_tmpA "${outputFile}_tmpA")
+	set(outputFile_tmpB "${outputFile}_tmpB")
+	set(outputFile_tmpC "${outputFile}_tmpC")
+	set_source_files_properties(
+		"${outputFile}"
+		"${outputFile_tmpA}"
+		"${outputFile_tmpB}"
+		"${outputFile_tmpC}"
+		PROPERTIES GENERATED TRUE
+		)
+	CreateReplaceVarCommand("${inputFile}"       "${outputFile_tmpA}" "CHECKSUM_AI_ALL"       "${CHECKSUM_AI_ALL}"       "")
+	CreateReplaceVarCommand("${outputFile_tmpA}" "${outputFile_tmpB}" "CHECKSUM_AI_INTERFACE" "${CHECKSUM_AI_INTERFACE}" "")
+	CreateReplaceVarCommand("${outputFile_tmpB}" "${outputFile_tmpC}" "CHECKSUM_AI_SKIRMISH"  "${CHECKSUM_AI_SKIRMISH}"  "")
+	add_custom_command(
+		OUTPUT
+			"${outputFile}"
+		COMMAND "${CMAKE_COMMAND}"
+			"-E" "copy"
+			"${outputFile_tmpC}"
+			"${outputFile}"
+		# We can not delete these temporary files, as it would trigger the above
+		# commands for each build, even if not required.
+		#COMMAND "${CMAKE_COMMAND}"
+		#	"-E" "remove" "-f"
+		#	"${outputFile_tmpA}"
+		#	"${outputFile_tmpB}"
+		#	"${outputFile_tmpC}"
+		DEPENDS
+			"${outputFile_tmpC}"
+		COMMENT
+			"  ${targetName}: Finalizing *Info.lua preparation" VERBATIM
+		)
+endmacro (PrepareInfoFile inputFile outputFile targetName)
 
 # Print a message, but only if we are allowed to speak.
 macro    (AIMessage type msg)

@@ -12,14 +12,29 @@
 # * ABS_DIR_REGEX_H
 # * ABS_DIR_REGEX_T
 # * PIC_FLAG
+# * CAT_BIN
+# * SORT_SCRIPT
+# * STRIP_SCRIPT
+# * VAR_REPLACER_SCRIPT
+# * DEFINE_HEADER_SCRIPT
 #
 # Functions and macros defined in this file:
 # * FixLibName
 # * SetGlobal
+# * MakeGlobal 
+# * GetParentDir
 # * GetListOfSubModules
 # * GetVersionFromFile
 # * GetLastPathPart
 # * CheckMinCMakeVersion
+# * CreateStrippedCopiesCommand
+# * CreateStrippedCopiesCommands
+# * CreateStrippedCopies
+# * CreateFilesChecksumFileCommand
+# * CreateFilesChecksumVar
+# * CreateReplaceVarCommand
+# * CreateChecksumDefineHeaderCommand
+# * CreateChecksumDefineHeader
 #
 
 
@@ -27,10 +42,12 @@ if   (CMAKE_HOST_WIN32)
 	set(PATH_SEP_H      "\\")
 	set(PATH_DELIM_H    ";")
 	set(ABS_DIR_REGEX_H "^[a-zA-Z]:\\")
+	set(CAT_BIN "type")
 else (CMAKE_HOST_WIN32)
 	set(PATH_SEP_H      "/")
 	set(PATH_DELIM_H    ":")
 	set(ABS_DIR_REGEX_H "^/")
+	set(CAT_BIN "cat")
 endif (CMAKE_HOST_WIN32)
 if    (WIN32)
 	set(PATH_SEP_T      "\\")
@@ -51,6 +68,12 @@ elseif (MINGW)
 else   ()
 	set (PIC_FLAG "-fpic")
 endif  ()
+
+set(myAwkScriptsDir "${CMAKE_SOURCE_DIR}/tools/scripts")
+set(SORT_SCRIPT          "${myAwkScriptsDir}/checkSumSorter.awk")
+set(STRIP_SCRIPT         "${myAwkScriptsDir}/cSourceCompressor.awk")
+set(VAR_REPLACER_SCRIPT  "${myAwkScriptsDir}/varReplacer.awk")
+set(DEFINE_HEADER_SCRIPT "${myAwkScriptsDir}/cDefineHeaderComposer.awk")
 
 
 # This is needed because CMake, or at least some versions of it (eg. 2.8),
@@ -132,6 +155,12 @@ function    (MakeGlobal)
 		SetGlobal(${var} "${${var}}")
 	endforeach (var)
 endfunction (MakeGlobal)
+
+
+# Evaluates the parent dir of a path
+macro    (GetParentDir var_ret_parent path)
+	string(REGEX REPLACE "[\\/][^\\/]*$" "" ${var_ret_parent} "${path}")
+endmacro (GetParentDir)
 
 
 # Find all CMakeLists.txt files in sub-directories
@@ -229,4 +258,303 @@ macro    (CheckMinCMakeVersion res_var major minor patch)
 		ENDIF  ()
 	ENDIF  ()
 endmacro (CheckMinCMakeVersion res_var major minor patch)
+
+
+
+# XXX DEPRECATED, do not use this one, but the CreateStrippedCopiesCommands macro below! XXX
+# Creates a command that copies source files, stripping the logic irrelevant
+# stuff (comments, white-spaces) as much as possible in the process.
+macro(CreateStrippedCopiesCommand var_sourceFiles outputDir var_ret_outputFiles commandComment)
+	if    (NOT AWK_FOUND)
+		message(FATAL_ERROR "AWK binary was not found. It is required for stripping source files!")
+	endif (NOT AWK_FOUND)
+	foreach    (fileName ${${var_sourceFiles}})
+		set(currentSrcFile  "${fileName}")
+		string(REGEX REPLACE "^.*[\\/]" "" currentStrpFileName "${fileName}")
+		set(currentStrpFile "${outputDir}/${currentStrpFileName}")
+		list(APPEND ${var_ret_outputFiles} "${currentStrpFile}")
+		set(strpCommands
+			${strpCommands}
+			COMMAND "${AWK_BIN}" "-f" "${STRIP_SCRIPT}" "${currentSrcFile}" ">" "${currentStrpFile}"
+			)
+	endforeach (fileName)
+	set_source_files_properties(${${var_ret_outputFiles}} PROPERTIES GENERATED TRUE)
+
+	add_custom_command(
+		OUTPUT
+			${${var_ret_outputFiles}}
+		COMMAND "${CMAKE_COMMAND}"
+			"-E" "make_directory"
+			"${outputDir}"
+		${strpCommands}
+		DEPENDS
+			"${STRIP_SCRIPT}"
+			${${var_sourceFiles}}
+		COMMENT
+			"${commandComment}" VERBATIM
+		)
+endmacro(CreateStrippedCopiesCommand var_sourceFiles outputDir var_ret_outputFiles commandComment)
+
+
+# Creates commands that copy source files, stripping the logic irrelevant
+# stuff (comments, white-spaces) as much as possible in the process.
+macro(CreateStrippedCopiesCommands var_sourceFiles outputDir var_ret_outputFiles commandComment)
+	if    (NOT AWK_FOUND)
+		message(FATAL_ERROR "AWK binary was not found. It is required for stripping source files!")
+	endif (NOT AWK_FOUND)
+	set(${var_ret_outputFiles} )
+	foreach    (fileName ${${var_sourceFiles}})
+		set(currentSrcFile  "${fileName}")
+		string(REGEX REPLACE "^.*[\\/]" "" currentStrpFileName "${fileName}")
+		set(currentStrpFile "${outputDir}/${currentStrpFileName}")
+		list(APPEND ${var_ret_outputFiles} "${currentStrpFile}")
+
+		add_custom_command(
+			OUTPUT
+				"${currentStrpFile}"
+			COMMAND "${CMAKE_COMMAND}"
+				"-E" "make_directory"
+				"${outputDir}"
+			COMMAND "${AWK_BIN}"
+				"-f" "${STRIP_SCRIPT}"
+				"${currentSrcFile}" ">" "${currentStrpFile}"
+			DEPENDS
+				"${STRIP_SCRIPT}"
+				"${currentSrcFile}"
+			#COMMENT
+			#	"${commandComment} - ${currentStrpFileName}" VERBATIM
+			)
+	endforeach (fileName)
+	set_source_files_properties(${${var_ret_outputFiles}} PROPERTIES GENERATED TRUE)
+endmacro(CreateStrippedCopiesCommands var_sourceFiles outputDir var_ret_outputFiles commandComment)
+
+# Copy source files and strip the logic irrelevant stuff
+# (comments, white-spaces) as much as possible in the process.
+macro(CreateStrippedCopies var_sourceFiles outputDir var_ret_outputFiles commandComment)
+	if    (NOT AWK_FOUND)
+		message(FATAL_ERROR "AWK binary was not found. It is required for stripping source files!")
+	endif (NOT AWK_FOUND)
+	set(${var_ret_outputFiles} )
+	foreach    (fileName ${${var_sourceFiles}})
+		set(currentSrcFile  "${fileName}")
+		string(REGEX REPLACE "^.*[\\/]" "" currentStrpFileName "${fileName}")
+		set(currentStrpFile "${outputDir}/${currentStrpFileName}")
+		list(APPEND ${var_ret_outputFiles} "${currentStrpFile}")
+
+		execute_process(
+			COMMAND "${CMAKE_COMMAND}"
+				"-E" "make_directory"
+				"${outputDir}"
+			COMMAND "${AWK_BIN}"
+				"-f" "${STRIP_SCRIPT}"
+				"${currentSrcFile}"
+			OUTPUT_FILE
+				"${currentStrpFile}"
+			OUTPUT_QUIET
+			)
+	endforeach (fileName)
+	set_source_files_properties(${${var_ret_outputFiles}} PROPERTIES GENERATED TRUE)
+endmacro(CreateStrippedCopies var_sourceFiles outputDir var_ret_outputFiles commandComment)
+
+
+# Creates a command, with the outputFile as output, and the sourceFiles as
+# depends, which if executed, creates a checkSum string in the
+# outputFile (no new-line before EOF).
+macro(CreateFilesChecksumFileCommand var_sourceFiles outputFile commandComment)
+	if    (NOT AWK_FOUND)
+		message(FATAL_ERROR "AWK binary was not found. It is required for creating checksum files!")
+	endif (NOT AWK_FOUND)
+	set_source_files_properties("${outputFile}" PROPERTIES GENERATED TRUE)
+	set(sumsFile       "${outputFile}_sums")
+	set(sumsFileSorted "${sumsFile}_sorted")
+	set(sumsFileSingle "${sumsFile}_single")
+	set_source_files_properties(
+		"${outputFile}"
+		"${sumsFile}"
+		"${sumsFileSorted}"
+		"${sumsFileSingle}"
+		PROPERTIES
+			GENERATED TRUE
+		)
+	GetParentDir(outputFileDir "${outputFile}")
+
+	add_custom_command(
+		OUTPUT
+			"${outputFile}"
+		COMMAND "${CMAKE_COMMAND}"
+			"-E" "make_directory"
+			"${outputFileDir}"
+		COMMAND "${CMAKE_COMMAND}"
+			"-E" "md5sum"
+			${${var_sourceFiles}} ">" "${sumsFile}"
+		COMMAND "${AWK_BIN}"
+			"-f" "${SORT_SCRIPT}"
+			"${sumsFile}" ">" "${sumsFileSorted}"
+		COMMAND "${CMAKE_COMMAND}"
+			"-E" "md5sum"
+			"${sumsFileSorted}" ">" "${sumsFileSingle}"
+		COMMAND "${AWK_BIN}"
+			"-f" "${SORT_SCRIPT}"
+			"${sumsFileSingle}" ">" "${outputFile}"
+		# We can not delete these temporary files, as it would trigger the above
+		# commands for each build, even if not required.
+		#COMMAND "${CMAKE_COMMAND}"
+		#	"-E" "remove" "-f"
+		#	"${sumsFile}"
+		#	"${sumsFileSorted}"
+		#	"${sumsFileSingle}"
+		DEPENDS
+			"${SORT_SCRIPT}"
+			${${var_sourceFiles}}
+		COMMENT
+			"${commandComment}" VERBATIM
+		)
+endmacro(CreateFilesChecksumFileCommand var_sourceFiles outputFile commandComment)
+
+# Creates a checkSum string in the outputFile (no new-line before EOF),
+# describing the contents of the sourceFiles.
+macro(CreateFilesChecksumVar var_sourceFiles var_output commandComment)
+	if    (NOT AWK_FOUND)
+		message(FATAL_ERROR "AWK binary was not found. It is required for creating checksum files!")
+	endif (NOT AWK_FOUND)
+	set(outputFileDir  "${CMAKE_BINARY_DIR}/src-generated")
+	set(sumsFile       "${outputFileDir}/${var_output}_sums")
+	set(sumsFileSorted "${sumsFile}_sorted")
+	set(sumsFileSingle "${sumsFile}_single")
+
+	execute_process(
+		COMMAND "${CMAKE_COMMAND}"
+			"-E" "make_directory"
+			"${outputFileDir}"
+		COMMAND "${CMAKE_COMMAND}"
+			"-E" "md5sum"
+			${${var_sourceFiles}}
+		OUTPUT_FILE
+			"${sumsFile}"
+		OUTPUT_QUIET
+		)
+	execute_process(
+		COMMAND "${AWK_BIN}"
+			"-f" "${SORT_SCRIPT}"
+			"${sumsFile}"
+		OUTPUT_FILE
+			"${sumsFileSorted}"
+		OUTPUT_QUIET
+		)
+	execute_process(
+		COMMAND "${CMAKE_COMMAND}"
+			"-E" "md5sum"
+			"${sumsFileSorted}"
+		OUTPUT_FILE
+			"${sumsFileSingle}"
+		OUTPUT_QUIET
+		)
+	execute_process(
+		COMMAND "${AWK_BIN}"
+			"-f" "${SORT_SCRIPT}"
+			"${sumsFileSingle}"
+		COMMAND "${CMAKE_COMMAND}"
+			"-E" "remove" "-f"
+			"${sumsFile}"
+			"${sumsFileSorted}"
+			"${sumsFileSingle}"
+		OUTPUT_VARIABLE
+			"${var_output}"
+		OUTPUT_QUIET
+		OUTPUT_STRIP_TRAILING_WHITESPACE
+		)
+endmacro(CreateFilesChecksumVar var_sourceFiles var_output commandComment)
+
+
+# Creates a command, with the outputFile as output, and the inputFile as
+# depends, which if executed, replaces @@varName@@ with the content of
+# varValueFile.
+macro(CreateReplaceVarCommand inputFile outputFile varName varValueFile commandComment)
+	if    (NOT AWK_FOUND)
+		message(FATAL_ERROR "AWK binary was not found. It is required for replacing var values in files!")
+	endif (NOT AWK_FOUND)
+	#set(commandComment "Replacing \@\@${varName}\@\@ with contents of ${varValueFile}")
+	set_source_files_properties("${outputFile}" PROPERTIES GENERATED TRUE)
+	GetParentDir(outputFileDir "${outputFile}")
+
+	add_custom_command(
+		OUTPUT
+			"${outputFile}"
+		COMMAND "${CMAKE_COMMAND}"
+			"-E" "make_directory" "${outputFileDir}"
+		COMMAND "${AWK_BIN}"
+			"-f" "${VAR_REPLACER_SCRIPT}"
+			"-v" "VAR_SEPARATOR=@@"
+			"-v" "VAR_NAME=${varName}"
+			"-v" "VAR_VALUE_FILE=${varValueFile}"
+			"${inputFile}" ">" "${outputFile}"
+		DEPENDS
+			"${VAR_REPLACER_SCRIPT}"
+			"${inputFile}"
+			"${varValueFile}"
+		COMMENT
+			"${commandComment}" VERBATIM
+		)
+endmacro(CreateReplaceVarCommand inputFile outputFile varName varValueFile commandComment)
+
+
+# Creates a command, with the headerFile as output, and the sourceFile as
+# depends, which if executed, creates the C headerFile, with a string define
+# which has the contents of the sourceFile as value.
+macro(CreateChecksumDefineHeaderCommand sourceFile headerFile defineName commandComment)
+	if    (NOT AWK_FOUND)
+		message(FATAL_ERROR "AWK binary was not found. It is required for writing native define header files!")
+	endif (NOT AWK_FOUND)
+	set_source_files_properties("${headerFile}" PROPERTIES GENERATED TRUE)
+	GetParentDir(headerFileDir "${headerFile}")
+
+	add_custom_command(
+		OUTPUT
+			"${headerFile}"
+		COMMAND "${CMAKE_COMMAND}"
+			"-E" "make_directory"
+			"${headerFileDir}"
+		COMMAND "${AWK_BIN}"
+			"-f" "${DEFINE_HEADER_SCRIPT}"
+			"-v" "DEF_NAME=${defineName}"
+			"-v" "DEF_VALUE_FILE=${sourceFile}"
+			"-v" "DEF_AS_STRING=1"
+			">" "${headerFile}"
+		#COMMAND "${CMAKE_COMMAND}"
+		#	"-E" "echo_append"
+		#	"#define ${defineName} \"" ">" "${headerFile}"
+		#COMMAND "${CAT_BIN}"
+		#	"${sourceFile}" ">>" "${headerFile}"
+		#COMMAND "${CMAKE_COMMAND}"
+		#	"-E" "echo"
+		#	"\"" ">>" "${headerFile}"
+		#COMMAND "${CMAKE_COMMAND}"
+		#	"-E" "echo"
+		#	"" ">>" "${headerFile}" # new-line
+		DEPENDS
+			"${DEFINE_HEADER_SCRIPT}"
+			"${sourceFile}"
+		COMMENT
+			"${commandComment}" VERBATIM
+		)
+endmacro(CreateChecksumDefineHeaderCommand sourceFile headerFile defineName commandComment)
+
+# Creates the C headerFile, with a string define
+# which has the contents of the sourceFile as value.
+macro(CreateChecksumDefineHeader var_source headerFile defineName commandComment)
+	set_source_files_properties("${headerFile}" PROPERTIES GENERATED TRUE)
+	GetParentDir(headerFileDir "${headerFile}")
+
+	execute_process(
+		COMMAND "${CMAKE_COMMAND}"
+			"-E" "make_directory"
+			"${headerFileDir}"
+		COMMAND "${CMAKE_COMMAND}"
+			"-E" "echo"
+			"#define ${defineName} \"${${var_source}}\""
+		OUTPUT_FILE
+			"${headerFile}"
+		OUTPUT_QUIET
+		)
+endmacro(CreateChecksumDefineHeader var_source headerFile defineName commandComment)
 

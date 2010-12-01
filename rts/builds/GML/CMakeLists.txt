@@ -62,7 +62,9 @@ ENDIF (WIN32)
 
 
 ### Build the executable
-ADD_EXECUTABLE(engine-multithreaded ${engineSources} ${ENGINE_ICON_GML} ${engineHeaders})
+set_source_files_properties(${CHECKSUM_HEADERS} PROPERTIES GENERATED TRUE)
+ADD_EXECUTABLE(engine-multithreaded ${engineSources} ${engineHeaders} ${CHECKSUM_HEADERS} "${ENGINE_ICON_GML}")
+ADD_DEPENDENCIES(engine-multithreaded checksums-ai-header)
 TARGET_LINK_LIBRARIES(engine-multithreaded gml ${engineLibraries})
 SET_TARGET_PROPERTIES(engine-multithreaded PROPERTIES OUTPUT_NAME "spring-multithreaded")
 

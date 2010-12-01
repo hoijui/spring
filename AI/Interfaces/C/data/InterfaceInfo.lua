@@ -42,6 +42,13 @@ local infos = {
 		key    = 'supportedLanguages',
 		value  = 'C, C++',
 	},
+	{
+		key    = 'apiChecksum',
+		value  = '@@CHECKSUM_AI_INTERFACE@@',
+		desc   = [[
+Describes the C API headers used for engine <-> AI Interface communication.
+The value is calculated at build-time and injected by the build-system.]],
+	},
 }
 
 return infos

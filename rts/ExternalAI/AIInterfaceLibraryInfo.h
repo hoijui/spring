@@ -23,6 +23,12 @@ public:
 	virtual const std::string& GetDescriptionAt(size_t index) const;
 
 	virtual AIInterfaceKey GetKey() const;
+	/**
+	 * Returns true if this interfaces checksum matches the one compiled into
+	 * the currently executing binary, or the the interface uses the no-check
+	 * checksum "0".
+	 */
+	virtual bool ValidateApiChecksum() const;
 
 	virtual const std::string& GetDataDir() const;
 	virtual const std::string& GetDataDirCommon() const;
@@ -33,6 +39,7 @@ public:
 	virtual const std::string& GetName() const;
 	virtual const std::string& GetDescription() const;
 	virtual const std::string& GetURL() const;
+	virtual const std::string& GetApiChecksum() const;
 	virtual const std::string& GetInfo(const std::string& key) const;
 
 	virtual void SetDataDir(const std::string& dataDir);

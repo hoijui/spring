@@ -73,6 +73,17 @@ extern "C" {
  */
 #define AI_INTERFACE_PROPERTY_ENGINE_VERSION         "engineVersion"
 
+/**
+ * [string]
+ * The MD5 hash that sums up the AI C API headers used to compile
+ * the AI Interface.
+ * This is used by the engine to find out if the AI Interface and engine are
+ * compatible.
+ * "0" means, no check will be performed.
+ * example: "0" "9bdb3fed50da8ca33c4680f1c21a9884"
+ */
+#define AI_INTERFACE_PROPERTY_API_CHECKSUM           "apiChecksum"
+
 /*
  * Everything following is (code wise) only interesting for the engine,
  * not for AI Interfaces.

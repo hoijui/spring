@@ -49,7 +49,9 @@ ENDIF (WIN32)
 
 
 ### Build the executable
-ADD_EXECUTABLE(engine-default ${engineSources} ${ENGINE_ICON} ${engineHeaders})
+set_source_files_properties(${CHECKSUM_HEADERS} PROPERTIES GENERATED TRUE)
+ADD_EXECUTABLE(engine-default ${engineSources} ${engineHeaders} ${CHECKSUM_HEADERS} "${ENGINE_ICON}")
+ADD_DEPENDENCIES(engine-default checksums-ai-header)
 TARGET_LINK_LIBRARIES(engine-default ${engineLibraries})
 SET_TARGET_PROPERTIES(engine-default PROPERTIES OUTPUT_NAME "spring")
 
