@@ -107,6 +107,11 @@ if    (EXEC_AT_BUILD_TIME)
 	add_custom_target(checksum-ai-header-all       SOURCES "${CHECKSUM_HEADER_AI_ALL}")
 	add_custom_target(checksum-ai-header-interface SOURCES "${CHECKSUM_HEADER_AI_INTERFACE}")
 	add_custom_target(checksum-ai-header-skirmish  SOURCES "${CHECKSUM_HEADER_AI_SKIRMISH}")
+
+	add_dependencies(checksum-ai-header-all       checksum-ai-all)
+	add_dependencies(checksum-ai-header-interface checksum-ai-interface)
+	add_dependencies(checksum-ai-header-skirmish  checksum-ai-skirmish)
+
 	add_custom_target(checksums-ai)
 	add_dependencies( checksums-ai
 			checksum-ai-all
