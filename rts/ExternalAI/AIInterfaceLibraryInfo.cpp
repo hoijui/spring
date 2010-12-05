@@ -7,6 +7,7 @@
 #include "Interface/SAIInterfaceLibrary.h"
 #include "Util.h"
 #include "Info.h"
+#include "ChecksumUtil.h"
 #include "AIHeadersChecksumInterface.h" // generated
 
 #include "FileSystem/VFSModes.h"
@@ -74,22 +75,7 @@ AIInterfaceKey CAIInterfaceLibraryInfo::GetKey() const {
 }
 
 bool CAIInterfaceLibraryInfo::ValidateApiChecksum() const {
-
-	bool accepted = false;
-
-	const std::string& apiChecksum = GetApiChecksum();
-	if (apiChecksum.empty()) {
-		// checksum is empty or not defined
-		accepted = false;
-	} else if (apiChecksum.find_first_not_of("0") == std::string::npos) {
-		// checksum contains only zeros
-		accepted = true;
-	} else if (apiChecksum == CHECKSUM_AI_INTERFACE) {
-		// checksums match
-		accepted = true;
-	}
-
-	return accepted;
+	return ChecksumUtil::Validate(GetApiChecksum(), CHECKSUM_AI_INTERFACE);
 }
 
 const std::string& CAIInterfaceLibraryInfo::GetDataDir() const {

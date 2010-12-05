@@ -8,6 +8,7 @@
 #include "Util.h"
 #include "Info.h"
 #include "Option.h"
+#include "ChecksumUtil.h"
 #include "AIHeadersChecksumSkirmish.h" // generated
 
 #include "FileSystem/VFSModes.h"
@@ -81,22 +82,7 @@ SkirmishAIKey CSkirmishAILibraryInfo::GetKey() const {
 }
 
 bool CSkirmishAILibraryInfo::ValidateApiChecksum() const {
-
-	bool accepted = false;
-
-	const std::string& apiChecksum = GetApiChecksum();
-	if (apiChecksum.empty()) {
-		// checksum is empty or not defined
-		accepted = false;
-	} else if (apiChecksum.find_first_not_of("0") == std::string::npos) {
-		// checksum contains only zeros
-		accepted = true;
-	} else if (apiChecksum == CHECKSUM_AI_SKIRMISH) {
-		// checksums match
-		accepted = true;
-	}
-
-	return accepted;
+	return ChecksumUtil::Validate(GetApiChecksum(), CHECKSUM_AI_SKIRMISH);
 }
 
 const std::string& CSkirmishAILibraryInfo::GetDataDir() const {
