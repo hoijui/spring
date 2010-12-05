@@ -108,20 +108,8 @@ const std::string& CSkirmishAILibraryInfo::GetURL() const {
 }
 bool CSkirmishAILibraryInfo::IsLuaAI() const {
 
-	bool isLua = false;
-
 	const std::string& isLuaStr = GetInfo("isLuaAI");
-	if ((isLuaStr == "yes") ||
-		(isLuaStr == "Yes") ||
-		(isLuaStr == "YES") ||
-		(isLuaStr == "1") ||
-		(isLuaStr == "true") ||
-		(isLuaStr == "True") ||
-		(isLuaStr == "TRUE")) {
-		isLua = true;
-	}
-
-	return isLua;
+	return StringToBool(isLuaStr);
 }
 const std::string& CSkirmishAILibraryInfo::GetInterfaceShortName() const {
 	return GetInfo(SKIRMISH_AI_PROPERTY_INTERFACE_SHORT_NAME);
