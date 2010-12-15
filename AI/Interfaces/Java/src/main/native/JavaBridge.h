@@ -58,15 +58,14 @@ bool java_releaseStatic();
  * @param  className  fully qualified name of a Java class that implements
  *                    interface com.springrts.ai.AI, eg:
  *                    "com.myai.AI"
- * @param  teamId  The team that will be using this AI.
- *                 Multiple teams may use the same AI implementation.
- * @return  true, if the AI implementation is now loaded
+ * @param  skirmishAIId  The unique ID of this AI instance.
+ * @return true, if the AI implementation is now loaded
  */
 bool java_initSkirmishAIClass(
 		const char* const shortName,
 		const char* const version,
 		const char* const className,
-		int teamId);
+		int skirmishAIId);
 
 /**
  * Release the loaded AI specified through a class name.
@@ -74,19 +73,19 @@ bool java_initSkirmishAIClass(
  * @param  className  fully qualified name of a Java class that implements
  *                    interface com.springrts.ai.AI, eg:
  *                    "com.myai.AI"
- * @return  true, if the AI implementation was loaded and is now
- *          successfully unloaded
+ * @return true, if the AI implementation was loaded and is now
+ *         successfully unloaded
  */
 bool java_releaseSkirmishAIClass(const char* className);
 
 bool java_releaseAllSkirmishAIClasses();
 
-int java_skirmishAI_init(int teamId,
+int java_skirmishAI_init(int skirmishAIId,
 		const struct SSkirmishAICallback* callback);
 
-int java_skirmishAI_release(int teamId);
+int java_skirmishAI_release(int skirmishAIId);
 
-int java_skirmishAI_handleEvent(int teamId, int topic, const void* data);
+int java_skirmishAI_handleEvent(int skirmishAIId, int topic, const void* data);
 
 #ifdef __cplusplus
 } // extern "C"
