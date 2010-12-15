@@ -3,29 +3,25 @@
 #ifndef _CHECKSUM_UTIL_H
 #define _CHECKSUM_UTIL_H
 
-#include <string>
-
-/**
+/*
  * Utilities to classify and compare checksums.
  */
-class ChecksumUtil {
-public:
-	/**
-	 * Evaluate if two checksums fit.
-	 * @return true if they are equal or at least one of them is a blanco one
-	 */
-	static bool Validate(std::string checksumA, std::string checksumB);
 
-	/**
-	 * Returns true if a checksum is a blanco one.
-	 * @return true if the checksum is not empty and consists only of '0' chars
-	 */
-	static bool IsBlanco(const std::string& checksum);
+/**
+ * Evaluate if two checksums fit.
+ * @return true if they are equal or at least one of them is a blanco one
+ */
+bool checksumUtil_Validate(const char* checksumA, const char* checksumB);
 
-	/**
-	 * Returns the standard blanco checksum.
-	 */
-	static const std::string& GetBlanco();
-};
+/**
+ * Returns true if a checksum is a blanco one.
+ * @return true if the checksum is not empty and consists only of '0' chars
+ */
+bool checksumUtil_IsBlanco(const char* checksum);
+
+/**
+ * Returns the standard blanco checksum.
+ */
+const char* checksumUtil_GetBlanco();
 
 #endif // _CHECKSUM_UTIL_H

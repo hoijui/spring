@@ -2,25 +2,21 @@
 
 #include "ChecksumUtil.h"
 
-#include "Util.h"
+#include <string.h>
 
-#include <string>
-
-
-bool ChecksumUtil::Validate(std::string checksumA, std::string checksumB) {
+bool checksumUtil_Validate(const char* checksumA, const char* checksumB) {
 
 	bool accepted = false;
 
-	StringToLowerInPlace(checksumA);
-	StringToLowerInPlace(checksumB);
-
-	if (checksumA.empty() || checksumB.empty()) {
+	if ((strlen(checksumA) == 0) || (strlen(checksumB) == 0)) {
 		// checksum is empty or not defined
 		accepted = false;
-	} else if (IsBlanco(checksumA) || IsBlanco(checksumB)) {
+	} else if (checksumUtil_IsBlanco(checksumA)
+			|| checksumUtil_IsBlanco(checksumB))
+	{
 		// perform no check for a match, just assume "ok"
 		accepted = true;
-	} else if (checksumA == checksumB) {
+	} else if (strcasecmp(checksumA, checksumB) == 0) {
 		// checksums match
 		accepted = true;
 	}
@@ -28,14 +24,22 @@ bool ChecksumUtil::Validate(std::string checksumA, std::string checksumB) {
 	return accepted;
 }
 
-bool ChecksumUtil::IsBlanco(const std::string& checksum) {
-	return (!checksum.empty() &&
-			(checksum.find_first_not_of("0") == std::string::npos));
+bool checksumUtil_IsBlanco(const char* checksum) {
+
+	bool blanco;
+
+	const size_t checksum_size = strlen(checksum);
+	blanco = (checksum_size > 0);
+	for (size_t c = 0; blanco && (c < checksum_size); ++c) {
+		if (checksum[c] != '0') {
+			blanco = false;
+		}
+	}
+
+	return blanco;
 }
 
-const std::string& ChecksumUtil::GetBlanco() {
-
-	static std::string BLANCO_CHECKSUM = "0";
-	return BLANCO_CHECKSUM;
+const char* checksumUtil_GetBlanco() {
+	return "0";
 }
 

@@ -75,7 +75,7 @@ AIInterfaceKey CAIInterfaceLibraryInfo::GetKey() const {
 }
 
 bool CAIInterfaceLibraryInfo::ValidateApiChecksum() const {
-	return ChecksumUtil::Validate(GetApiChecksum(), CHECKSUM_AI_INTERFACE);
+	return checksumUtil_Validate(GetApiChecksum().c_str(), CHECKSUM_AI_INTERFACE);
 }
 
 const std::string& CAIInterfaceLibraryInfo::GetDataDir() const {

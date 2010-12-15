@@ -82,7 +82,7 @@ SkirmishAIKey CSkirmishAILibraryInfo::GetKey() const {
 }
 
 bool CSkirmishAILibraryInfo::ValidateApiChecksum() const {
-	return ChecksumUtil::Validate(GetApiChecksum(), CHECKSUM_AI_SKIRMISH);
+	return checksumUtil_Validate(GetApiChecksum().c_str(), CHECKSUM_AI_SKIRMISH);
 }
 
 const std::string& CSkirmishAILibraryInfo::GetDataDir() const {
