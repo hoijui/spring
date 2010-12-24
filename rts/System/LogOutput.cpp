@@ -15,19 +15,16 @@
 #endif
 
 #include "lib/gml/gml.h"
-#include "Util.h"
-#include "float3.h"
 #include "Sim/Misc/GlobalSynced.h"
 #include "Game/GameVersion.h"
-#include "ConfigHandler.h"
-#include "FileSystem/FileSystemHandler.h"
-#include "mmgr.h"
+#include "System/Util.h"
+#include "System/float3.h"
+#include "System/ConfigHandler.h"
+#include "System/FileSystem/FileSystemHandler.h"
+#include "System/mmgr.h"
 
 #include <string>
 #include <vector>
-
-using std::string;
-using std::vector;
 
 /******************************************************************************/
 /******************************************************************************/
@@ -37,7 +34,9 @@ static CLogSubsystem LOG_DEFAULT("", true);
 
 
 CLogSubsystem::CLogSubsystem(const char* name, bool enabled)
-: name(name), next(linkedList), enabled(enabled)
+	: name(name)
+	, next(linkedList)
+	, enabled(enabled)
 {
 	linkedList = this;
 }
@@ -51,19 +50,19 @@ namespace
 {
 	struct PreInitLogEntry
 	{
-		PreInitLogEntry(const CLogSubsystem* subsystem, string text)
+		PreInitLogEntry(const CLogSubsystem* subsystem, std::string text)
 			: subsystem(subsystem), text(text) {}
 
 		const CLogSubsystem* subsystem;
-		string text;
+		std::string text;
 	};
 }
 
 // wrapped in a function to prevent order of initialization problems
 // when logOutput is used before main() is entered.
-static vector<PreInitLogEntry>& preInitLog()
+static std::vector<PreInitLogEntry>& preInitLog()
 {
-	static vector<PreInitLogEntry> preInitLog;
+	static std::vector<PreInitLogEntry> preInitLog;
 	return preInitLog;
 }
 
@@ -217,17 +216,18 @@ void CLogOutput::Initialize()
 
 	InitializeSubsystems();
 
-	for (vector<PreInitLogEntry>::iterator it = preInitLog().begin(); it != preInitLog().end(); ++it)
-	{
-		if (!it->subsystem->enabled) return;
+	std::vector<PreInitLogEntry>::iterator entry;
+	std::vector<ILogSubscriber*>::iterator lsi;
+	for (entry = preInitLog().begin(); entry != preInitLog().end(); ++entry) {
+		if (!entry->subsystem->enabled) return;
 
 		// Output to subscribers
 		if (subscribersEnabled) {
-			for (vector<ILogSubscriber*>::iterator lsi = subscribers.begin(); lsi != subscribers.end(); ++lsi) {
-				(*lsi)->NotifyLogMsg(*(it->subsystem), it->text);
+			for (lsi = subscribers.begin(); lsi != subscribers.end(); ++lsi) {
+				(*lsi)->NotifyLogMsg(*(entry->subsystem), entry->text);
 			}
 		}
-		ToFile(*it->subsystem, it->text);
+		ToFile(*entry->subsystem, entry->text);
 	}
 	preInitLog().clear();
 }
@@ -249,13 +249,13 @@ void CLogOutput::InitializeSubsystems()
 	// and the ones specified in the configuration file.
 	// configHandler cannot be accessed here in unitsync since it may not exist.
 #ifndef UNITSYNC
-	string subsystems = "," + StringToLower(configHandler->GetString("LogSubsystems", "")) + ",";
+	std::string subsystems = "," + StringToLower(configHandler->GetString("LogSubsystems", "")) + ",";
 #else
 #  ifdef DEBUG
 	// unitsync logging in debug mode always on
-	string subsystems = ",unitsync,";
+	std::string subsystems = ",unitsync,";
 #  else
-	string subsystems = ",";
+	std::string subsystems = ",";
 #  endif
 #endif
 
@@ -269,12 +269,12 @@ void CLogOutput::InitializeSubsystems()
 		lo << "Enabled log subsystems: ";
 		for (CLogSubsystem* sys = CLogSubsystem::GetList(); sys; sys = sys->next) {
 			if (sys->name && *sys->name) {
-				const string name = StringToLower(sys->name);
-				const string::size_type index = subsystems.find("," + name + ",");
+				const std::string name = StringToLower(sys->name);
+				const std::string::size_type index = subsystems.find("," + name + ",");
 
 				// log subsystems which are enabled by default can not be disabled
 				// ("enabled by default" wouldn't make sense otherwise...)
-				if (!sys->enabled && index != string::npos)
+				if (!sys->enabled && index != std::string::npos)
 					sys->enabled = true;
 
 				if (sys->enabled) {
@@ -318,7 +318,8 @@ void CLogOutput::Output(const CLogSubsystem& subsystem, const std::string& str)
 
 	// Output to subscribers
 	if (subscribersEnabled) {
-		for (vector<ILogSubscriber*>::iterator lsi = subscribers.begin(); lsi != subscribers.end(); ++lsi) {
+		std::vector<ILogSubscriber*>::iterator lsi;
+		for (lsi = subscribers.begin(); lsi != subscribers.end(); ++lsi) {
 			(*lsi)->NotifyLogMsg(subsystem, msg);
 		}
 	}
@@ -343,7 +344,8 @@ void CLogOutput::SetLastMsgPos(const float3& pos)
 	GML_STDMUTEX_LOCK(log); // SetLastMsgPos
 
 	if (subscribersEnabled) {
-		for (vector<ILogSubscriber*>::iterator lsi = subscribers.begin(); lsi != subscribers.end(); ++lsi) {
+		std::vector<ILogSubscriber*>::iterator lsi;
+		for (lsi = subscribers.begin(); lsi != subscribers.end(); ++lsi) {
 			(*lsi)->SetLastMsgPos(pos);
 		}
 	}
