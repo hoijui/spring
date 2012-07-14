@@ -710,42 +710,36 @@ if    (BUILD_${myName}_AIINTERFACE)
 		# file (whichs path we could know), and thus we would not be able to
 		# create a nice dependency chain without this.
 		set(myMavenDir_global                   "${CMAKE_SOURCE_DIR}/rts/build/maven")
-		set(myMavenDir_globalCommon             "${myMavenDir_global}/support/common")
+		set(myMavenDir_parent                   "${myMavenDir_global}/modules/parent")
 		set(myMavenInstallStubFile_common       "${myBuildDir}/mavenInstallStub_common.txt")
-		set(myMavenInstallStubFile_commonSpring "${myBuildDir}/mavenInstallStub_commonSpring.txt")
 		set(myMavenInstallStubFile_interface    "${myBuildDir}/mavenInstallStub_interface.txt")
-		set(myMavenInstallStubFiles
-				"${myMavenInstallStubFile_common}"
-				"${myMavenInstallStubFile_commonSpring}"
-				"${myMavenInstallStubFile_interface}")
+		set(myMavenInstallStubFiles             "${myMavenInstallStubFile_interface}")
+		set(myMavenPom_parent_dep )
+		If     (EXISTS "${myMavenDir_parent}/pom.xml")
+			# As the maven parent is an optional SCM submodule,
+			# and is deployed to maven central,
+			# we only want to depend on it when it is locally checked out,
+			# which should in general only be the case for interface developers.
+			Set(myMavenInstallStubFiles
+					"${myMavenInstallStubFile_common}"
+					${myMavenInstallStubFiles})
+		EndIf  (EXISTS "${myMavenDir_parent}/pom.xml")
 		set_source_files_properties(${myMavenInstallStubFiles} PROPERTIES GENERATED TRUE)
-		add_custom_command(
-			OUTPUT
-				"${myMavenInstallStubFile_common}"
-			COMMAND "${MVN_BIN}" ${MVN_ATTRIBUTES_DEFAULT} "install"
-			COMMAND "${CMAKE_COMMAND}"
-				"-E" "touch" "${myMavenInstallStubFile_common}"
-			DEPENDS
-				"${myMavenDir_globalCommon}/pom.xml"
-			WORKING_DIRECTORY
-				"${myMavenDir_globalCommon}"
-			COMMENT
-				"  ${myTarget}: Installing to local maven repository (common)" VERBATIM
-			)
-		add_custom_command(
-			OUTPUT
-				"${myMavenInstallStubFile_commonSpring}"
-			COMMAND "${MVN_BIN}" ${MVN_ATTRIBUTES_DEFAULT} "install"
-			COMMAND "${CMAKE_COMMAND}"
-				"-E" "touch" "${myMavenInstallStubFile_commonSpring}"
-			DEPENDS
-				"${myMavenInstallStubFile_common}"
-				"${myMavenDir_globalCommon}/spring/pom.xml"
-			WORKING_DIRECTORY
-				"${myMavenDir_globalCommon}/spring"
-			COMMENT
-				"  ${myTarget}: Installing to local maven repository (common-spring)" VERBATIM
-			)
+		If     (EXISTS "${myMavenDir_parent}/pom.xml")
+			add_custom_command(
+				OUTPUT
+					"${myMavenInstallStubFile_common}"
+				COMMAND "${MVN_BIN}" ${MVN_ATTRIBUTES_DEFAULT} "install"
+				COMMAND "${CMAKE_COMMAND}"
+					"-E" "touch" "${myMavenInstallStubFile_common}"
+				DEPENDS
+					"${myMavenDir_parent}/pom.xml"
+				WORKING_DIRECTORY
+					"${myMavenDir_parent}"
+				COMMENT
+					"  ${myTarget}: Installing to local maven repository (parent)" VERBATIM
+				)
+		EndIf  (EXISTS "${myMavenDir_parent}/pom.xml")
 		add_custom_command(
 			OUTPUT
 				"${myMavenInstallStubFile_interface}"
@@ -758,7 +752,6 @@ if    (BUILD_${myName}_AIINTERFACE)
 			COMMAND "${CMAKE_COMMAND}"
 				"-E" "touch" "${myMavenInstallStubFile_interface}"
 			DEPENDS
-				"${myMavenInstallStubFile_commonSpring}"
 				"${myBuildDir}/pom-generated.xml"
 				"${myBuildDir}/${myBinJarFile}"
 				"${myBuildDir}/${mySrcJarFile}"
@@ -769,9 +762,7 @@ if    (BUILD_${myName}_AIINTERFACE)
 			)
 		add_custom_target(${myMavenInstallTarget}
 			DEPENDS
-				"${myMavenInstallStubFile_common}"
-				"${myMavenInstallStubFile_commonSpring}"
-				"${myMavenInstallStubFile_interface}"
+				${myMavenInstallStubFiles}
 			)
 		add_dependencies(${myMavenInstallTarget} ${myJavaTarget})
 		add_dependencies(${myTarget} ${myMavenInstallTarget})

@@ -19,9 +19,9 @@
 
 	<parent>
 		<groupId>com.springrts</groupId>
-		<artifactId>common-spring</artifactId>
-		<version>1.0</version>
-		<relativePath>../../../rts/build/maven/support/common/spring/pom.xml</relativePath>
+		<artifactId>parent</artifactId>
+		<version>1.1</version>
+		<relativePath>../../../rts/build/maven/modules/parent/pom.xml</relativePath>
 	</parent>
 
 	<groupId>com.springrts</groupId>
@@ -45,6 +45,24 @@
 		<developerConnection>scm:git:git@github.com:spring/spring.git</developerConnection>
 		<url>http://github.com/spring/spring/tree/master/AI/Wrappers/JavaOO/</url>
 	</scm>
+
+
+	<developers>
+		<developer>
+			<name>hoijui</name>
+			<email>hoijui.quaero@gmail.com</email>
+			<roles>
+				<role>main developer</role>
+			</roles>
+		</developer>
+
+		<developer>
+			<name>Spring Engine Developers</name>
+			<roles>
+				<role>maintainers</role>
+			</roles>
+		</developer>
+	</developers>
 
 
 	<dependencies>

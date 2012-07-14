@@ -1,0 +1,123 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<properties>
+		<!--
+			These are only default versions, and should be replaced by the
+			calling instance.
+		-->
+		<!--<interface.version>0.1</interface.version>-->
+		<wrapper.oo.version>0.1</wrapper.oo.version>
+	</properties>
+
+	<parent>
+		<groupId>com.springrts</groupId>
+		<artifactId>parent</artifactId>
+		<version>1.1</version>
+		<relativePath>../../../rts/build/maven/modules/parent/pom.xml</relativePath>
+	</parent>
+
+	<groupId>com.springrts</groupId>
+	<artifactId>ai-java-oo</artifactId>
+	<version>1.0</version>
+
+	<packaging>pom</packaging>
+
+	<description>Project parent for all Java Skirmish Artificial Intelligence plugins for the Spring RTS game engine</description>
+	<url>http://springrts.com/wiki/AI</url>
+	<inceptionYear>2011</inceptionYear>
+
+
+	<developers>
+		<developer>
+			<name>hoijui</name>
+			<email>hoijui.quaero@gmail.com</email>
+			<roles>
+				<role>main developer</role>
+			</roles>
+		</developer>
+
+		<developer>
+			<name>Spring Engine Developers</name>
+			<roles>
+				<role>maintainers</role>
+			</roles>
+		</developer>
+	</developers>
+
+
+	<profiles>
+		<profile>
+			<id>as-spring-subproject</id>
+			<!--
+				Optional properties for this profile:
+				* my.build.dir          (CAUTION: has to be relative to ${basedir};
+				                         will fail with an absolute path!)
+				* my.version
+			-->
+			<properties>
+				<my.build.dir>target</my.build.dir>
+			</properties>
+			<build>
+				<defaultGoal>package</defaultGoal>
+				<finalName>SkirmishAI</finalName>
+				<directory>${my.build.dir}</directory>
+			</build>
+		</profile>
+	</profiles>
+
+	<build>
+		<outputDirectory>${project.build.directory}/classes</outputDirectory>
+		<testOutputDirectory>${project.build.directory}/test-classes</testOutputDirectory>
+
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-dependency-plugin</artifactId>
+				<executions>
+					<!--
+						This copies the dependencies to the target/jlib dir
+						during the package phase.
+					-->
+					<execution>
+						<phase>generate-sources</phase>
+						<goals>
+							<goal>copy-dependencies</goal>
+						</goals>
+						<configuration>
+							<outputDirectory>${project.build.directory}/jlib</outputDirectory>
+							<excludeArtifactIds>ai-interface-java</excludeArtifactIds>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+
+	</build>
+
+
+	<dependencies>
+
+		<!--
+			We do not need to include this explicitly,
+			as the OO wrapper relies on it already.
+			You may use this, if you do not want to use the OO wrapper
+			(not recommended).
+		-->
+		<!--<dependency>
+			<groupId>com.springrts</groupId>
+			<artifactId>ai-interface-java</artifactId>
+			<version>${interface.version}</version>--> <!-- replaced by CMake or -Dinterface.version=X -->
+		<!--</dependency>-->
+
+		<dependency>
+			<groupId>com.springrts</groupId>
+			<artifactId>ai-wrapper-javaoo</artifactId>
+			<version>${wrapper.oo.version}</version> <!-- replaced by CMake or -Dwrapper.oo.version=X -->
+		</dependency>
+
+	</dependencies>
+
+</project>
