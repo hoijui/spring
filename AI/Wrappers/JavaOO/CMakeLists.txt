@@ -73,6 +73,9 @@ if    (BUILD_${myName}_AIWRAPPER)
 	SetGlobal(SOURCE_ROOT_${myName}_AIWRAPPER   "${myDir}")
 	SetGlobal(BUILD_ROOT_${myName}_AIWRAPPER    "${CMAKE_CURRENT_BINARY_DIR}")
 
+	set_source_files_properties("${myBuildDir}/${myBinJarFile}" PROPERTIES GENERATED TRUE)
+	set_source_files_properties("${myBuildDir}/${mySrcJarFile}" PROPERTIES GENERATED TRUE)
+
 	# Locate the manifest file
 	FindManifestFile("${myDir}" myManifestFile)
 	if    (myManifestFile)
