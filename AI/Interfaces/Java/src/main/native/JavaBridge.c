@@ -42,7 +42,7 @@ static jobject* skirmishAiImpl_instance;
 static jobject* skirmishAiImpl_classLoader;
 
 // vars used to integrate the JVM
-// it is loaded at runtime, not at loadtime
+// it is loaded at runtime, not at load-time
 static sharedLib_t jvmSharedLib = NULL;
 typedef jint (JNICALL JNI_GetDefaultJavaVMInitArgs_t)(void* vmArgs);
 typedef jint (JNICALL JNI_CreateJavaVM_t)(JavaVM** vm, void** jniEnv, void* vmArgs);
@@ -190,7 +190,7 @@ static size_t java_createClassPath(char* classPathStr, const size_t classPathStr
 	}
 	FREE(jarDirs);
 
-	// concat the classpath entries
+	// concatenate the classpath entries
 	classPathStr[0] = '\0';
 	if (classPath[0] != NULL) {
 		STRCAT_T(classPathStr, classPathStr_sizeMax, classPath[0]);
@@ -264,7 +264,7 @@ static size_t java_createAIClassPath(const char* shortName, const char* version,
 	// add to classpath ...
 
 	// {spring-data-dir}/Skirmish/MyJavaAI/0.1/SkirmishAI/
-	// this can be usefull for AI devs while testing,
+	// this can be useful for AI devs while testing,
 	// if they do not want to put everything into a jar all the time
 	jarDirs[jarDirs_size++] = util_allocStrCatFSPath(2, skirmDD, "SkirmishAI");
 
@@ -583,17 +583,17 @@ static bool java_createJavaVMInitArgs(struct JavaVMInitArgs* vm_args, const stru
 	}
 
 	// ### create the Java class-path option ###
-	// autogenerate the class path
+	// auto-generate the class path
 	static const size_t classPath_sizeMax = 8 * 1024;
 	char* classPath = util_allocStr(classPath_sizeMax);
-	// ..., autogenerate it ...
+	// ..., auto-generate it ...
 	if (!java_createClassPath(classPath, classPath_sizeMax)) {
 		simpleLog_logL(SIMPLELOG_LEVEL_ERROR,
 				"Failed creating Java class-path.");
 		return false;
 	}
 	if (jvmProps != NULL) {
-		// ..., and append the part from the jvm options properties file,
+		// ..., and append the part from the JVM options properties file,
 		// if it is specified there
 		const char* clsPathFromCfg = java_getValueByKey(jvmProps,
 				"jvm.option.java.class.path");
@@ -610,17 +610,17 @@ static bool java_createJavaVMInitArgs(struct JavaVMInitArgs* vm_args, const stru
 	FREE(classPath);
 
 	// ### create the Java library-path option ###
-	// autogenerate the java library path
+	// auto-generate the Java library path
 	static const size_t libraryPath_sizeMax = 4 * 1024;
 	char* libraryPath = util_allocStr(libraryPath_sizeMax);
-	// ..., autogenerate it ...
+	// ..., auto-generate it ...
 	if (!java_createNativeLibsPath(libraryPath, libraryPath_sizeMax)) {
 		simpleLog_logL(SIMPLELOG_LEVEL_ERROR,
 				"Failed creating Java library-path.");
 		return false;
 	}
 	if (jvmProps != NULL) {
-		// ..., and append the part from the jvm options properties file,
+		// ..., and append the part from the JVM options properties file,
 		// if it is specified there
 		const char* libPathFromCfg = java_getValueByKey(jvmProps,
 				"jvm.option.java.library.path");
@@ -629,8 +629,8 @@ static bool java_createJavaVMInitArgs(struct JavaVMInitArgs* vm_args, const stru
 			STRCAT_T(libraryPath, libraryPath_sizeMax, libPathFromCfg);
 		}
 	}
-	// create the java.library.path option ...
-	// autogenerate it, and append the part from the jvm options file,
+	// create the Java.library.path option ...
+	// auto-generate it, and append the part from the JVM options file,
 	// if it is specified there
 	static const size_t libraryPathOpt_sizeMax = 4 * 1024;
 	char* libraryPathOpt = util_allocStr(libraryPathOpt_sizeMax);
@@ -767,7 +767,7 @@ static JNIEnv* java_getJNIEnv() {
 		// cause they could be initialized with other
 		// JVM-arguments then we need.
 		// But as we can not use DestroyJavaVM, cause it makes
-		// creating a new one for hte same process impossible
+		// creating a new one for the same process impossible
 		// (a (SUN?) JVM limitation), we have to do it this way,
 		// to support /aireload and /aicontrol for Java Skirmish AIs.
 		simpleLog_logL(SIMPLELOG_LEVEL_FINE, "looking for existing JVMs ...");
@@ -829,7 +829,7 @@ end:
 			}
 			if (jvm != NULL) {
 				// Never destroy the JVM, because it can not be created again
-				// for the same thread; would allways fail with return value -1
+				// for the same thread; would always fail with return value -1
 				//res = (*jvm)->DestroyJavaVM(jvm);
 			}
 			g_jvm = NULL;
@@ -877,9 +877,9 @@ bool java_unloadJNIEnv() {
 		}
 
 		// Never destroy the JVM, because it can not be created again
-		// for the same thread; would allways fail with return value -1,
+		// for the same thread; would always fail with return value -1,
 		// which would be a problem when using the /aicontrol or /aireload
-		// commands on java AIs
+		// commands on Java AIs
 		/*res = (*g_jvm)->DestroyJavaVM(g_jvm);
 		if (res != 0) {
 			simpleLog_logL(SIMPLELOG_LEVEL_ERROR,
@@ -914,7 +914,7 @@ bool java_initStatic(int _interfaceId,
 	interfaceId = _interfaceId;
 	callback = _callback;
 
-	// Read the jvm properties config file
+	// Read the JVM properties config file
 	jvmCfgProps = (struct Properties*) malloc(sizeof(struct Properties));
 	java_readJvmCfgFile(jvmCfgProps);
 
