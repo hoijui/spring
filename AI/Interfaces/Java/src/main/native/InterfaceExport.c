@@ -20,73 +20,80 @@
 #include <string.h>   // strlen(), strcat(), strcpy()
 #include <stdlib.h>   // malloc(), calloc(), free()
 
-#define INTERFACE_PROPERTIES_FILE "interface.properties"
 
 static int interfaceId = -1;
 static const struct SAIInterfaceCallback* callback = NULL;
 
-EXPORT(int) initStatic(int _interfaceId,
-		const struct SAIInterfaceCallback* _callback) {
+/**
+ * Replaces "${home-dir}" with the actual value of the writable data-dir.
+ */
+static void interfaceExport_replaceVars(const int propSize, char** propValues)
+{
+	// replace "${home-dir}" with the actual value of the writable data-dir
+	static const unsigned int ddw_sizeMax = 1024;
+	char ddw[ddw_sizeMax];
+	// eg: "~/.spring/AI/Interfaces/Java/${INTERFACE_PROPERTIES_FILE}"
+	bool ddwFetched = callback->DataDirs_locatePath(interfaceId,
+			ddw, ddw_sizeMax,
+			"", true, true, true, false);
+	if (!ddwFetched) {
+		simpleLog_logL(SIMPLELOG_LEVEL_ERROR,
+				"Failed locating writable data-dir \"%s\"", ddw);
+	}
+	int p;
+	for (p=0; p < propSize; ++p) {
+		char* propValue_tmp = util_allocStrReplaceStr(propValues[p],
+				"${home-dir}", ddw);
+// 			char* propValue_tmp = util_allocStrReplaceStr(propValues[p],
+// 					"${home-dir}/", "");
+		free(propValues[p]);
+		propValues[p] = propValue_tmp;
+	}
+}
 
-	bool success = false;
+/**
+ * Locates and reads the interface configuration file (key-value pairs).
+ * NOTE the interface configuration file  is optional
+ * NOTE you need to <code>free(propFilePath);</code> (if it is not NULL)
+ */
+static int interfaceExport_readConfigFile(const int propSizeMax,
+		const char** propKeys, char** propValues, char** propFilePath)
+{
+	int propSize = 0;
 
-	// initialize C part of the interface
-	interfaceId = _interfaceId;
-	callback = _callback;
-
-	const char* const myShortName = callback->AIInterface_Info_getValueByKey(interfaceId,
-			AI_INTERFACE_PROPERTY_SHORT_NAME);
-	const char* const myVersion = callback->AIInterface_Info_getValueByKey(interfaceId,
-			AI_INTERFACE_PROPERTY_VERSION);
-
-	static const int maxProps = 64;
-	const char* propKeys[maxProps];
-	char* propValues[maxProps];
-	int numProps = 0;
-
-	// ### read the interface config file (optional) ###
-	static const unsigned int propFilePath_sizeMax = 1024;
-	char propFilePath[propFilePath_sizeMax];
+	static const unsigned int propFilePathSizeMax = 1024;
+	*propFilePath = util_allocStr(propFilePathSizeMax);
 	// eg: "~/.spring/AI/Interfaces/Java/${INTERFACE_PROPERTIES_FILE}"
 	bool propFileFetched = callback->DataDirs_locatePath(interfaceId,
-			propFilePath, propFilePath_sizeMax,
+			*propFilePath, propFilePathSizeMax,
 			INTERFACE_PROPERTIES_FILE, false, false, false, false);
 	if (!propFileFetched) {
 		// if the version specific file does not exist,
 		// try to get the common one
 		propFileFetched = callback->DataDirs_locatePath(interfaceId,
-				propFilePath, propFilePath_sizeMax,
+				*propFilePath, propFilePathSizeMax,
 				INTERFACE_PROPERTIES_FILE, false, false, false, true);
 	}
 	if (propFileFetched) {
-		numProps = util_parsePropertiesFile(propFilePath,
-				propKeys, (const char**)propValues, maxProps);
+		// load the properties
+		propSize = util_parsePropertiesFile(*propFilePath,
+				propKeys, (const char**)propValues, propSizeMax);
 
-		static const unsigned int ddw_sizeMax = 1024;
-		char ddw[ddw_sizeMax];
-		// eg: "~/.spring/AI/Interfaces/Java/${INTERFACE_PROPERTIES_FILE}"
-		bool ddwFetched = callback->DataDirs_locatePath(interfaceId,
-				ddw, ddw_sizeMax,
-				"", true, true, true, false);
-		if (!ddwFetched) {
-			simpleLog_logL(SIMPLELOG_LEVEL_ERROR,
-					"Failed locating writable data-dir \"%s\"", ddw);
-		}
-		int p;
-		for (p=0; p < numProps; ++p) {
-			char* propValue_tmp = util_allocStrReplaceStr(propValues[p],
-					"${home-dir}", ddw);
-// 			char* propValue_tmp = util_allocStrReplaceStr(propValues[p],
-// 					"${home-dir}/", "");
-			free(propValues[p]);
-			propValues[p] = propValue_tmp;
-		}
+		interfaceExport_replaceVars(propSize, propValues);
+	} else {
+		FREE(*propFilePath);
 	}
 
-	// ### try to fetch the log-level from the properties ###
+	return propSize;
+}
+
+static void interfaceExport_initLogging(const int propSize,
+		const char** propKeys, const char** propValues)
+{
+	// try to fetch the log-level from the properties
 	int logLevel = SIMPLELOG_LEVEL_NORMAL;
 	const char* logLevel_str =
-			util_map_getValueByKey(numProps, propKeys, (const char**)propValues,
+			util_map_getValueByKey(propSize, propKeys, propValues,
 			"log.level");
 	if (logLevel_str != NULL) {
 		int logLevel_tmp = atoi(logLevel_str);
@@ -96,23 +103,24 @@ EXPORT(int) initStatic(int _interfaceId,
 		}
 	}
 
-	// ### try to fetch whether to use time-stamps from the properties ###
+	// try to fetch whether to use time-stamps from the properties
 	bool useTimeStamps = true;
 	const char* useTimeStamps_str =
-			util_map_getValueByKey(numProps, propKeys, (const char**)propValues,
+			util_map_getValueByKey(propSize, propKeys, propValues,
 			"log.useTimeStamps");
 	if (useTimeStamps_str != NULL) {
 		useTimeStamps = util_strToBool(useTimeStamps_str);
 	}
 
-	// ### init the log file ###
+	// fetch or create the log file path
 	char* logFile = util_allocStrCpy(
-			util_map_getValueByKey(numProps, propKeys, (const char**)propValues,
+			util_map_getValueByKey(propSize, propKeys, propValues,
 			"log.file"));
 	if (logFile == NULL) {
 		logFile = util_allocStrCatFSPath(2, "log", MY_LOG_FILE);
 	}
 
+	// try locating the log file
 	static const unsigned int logFilePath_sizeMax = 1024;
 	char logFilePath[logFilePath_sizeMax];
 	// eg: "~/.spring/AI/Interfaces/Java/${INTERFACE_PROPERTIES_FILE}"
@@ -121,18 +129,65 @@ EXPORT(int) initStatic(int _interfaceId,
 			logFile, true, true, false, false);
 
 	if (logFileFetched) {
+		// initialize the log file
 		simpleLog_init(logFilePath, useTimeStamps, logLevel, false);
 	} else {
+		// print log init failure to the console
 		simpleLog_logL(SIMPLELOG_LEVEL_ERROR,
-				"Failed initializing log-file \"%s\"", logFileFetched);
+				"Failed initializing log-file (path not found): \"%s\"",
+				logFile);
 	}
 
-	// log settings loaded from interface config file
-	if (propFileFetched) {
+	FREE(logFile);
+}
+
+/**
+ * Initializes the Java part of the interface.
+ */
+static bool interfaceExport_initJava()
+{
+	// initialized the C part managing the JVM and things loaded therein
+	bool success = java_initStatic(interfaceId, callback);
+
+	// loads the JVM
+	success = success && java_preloadJNIEnv();
+
+	if (success) {
+		simpleLog_logL(SIMPLELOG_LEVEL_FINE, "Initialization successful.");
+	} else {
+		simpleLog_logL(SIMPLELOG_LEVEL_ERROR, "Initialization failed.");
+	}
+
+	return success;
+}
+
+EXPORT(int) initStatic(int _interfaceId,
+		const struct SAIInterfaceCallback* _callback)
+{
+	// initialize the C part of the interface
+	interfaceId = _interfaceId;
+	callback = _callback;
+
+	const char* const myShortName = callback->AIInterface_Info_getValueByKey(
+			interfaceId, AI_INTERFACE_PROPERTY_SHORT_NAME);
+	const char* const myVersion = callback->AIInterface_Info_getValueByKey(
+			interfaceId, AI_INTERFACE_PROPERTY_VERSION);
+
+	static const int propSizeMax = 64;
+	const char* propKeys[propSizeMax];
+	char* propValues[propSizeMax];
+	char* propFilePath = NULL;
+	const int propSize = interfaceExport_readConfigFile(
+			propSizeMax, propKeys, propValues, &propFilePath);
+
+	interfaceExport_initLogging(propSize, propKeys, (const char**)propValues);
+
+	// log the configuration properties
+	if (propFilePath != NULL) {
 		simpleLog_logL(SIMPLELOG_LEVEL_FINE, "settings loaded from: %s",
 				propFilePath);
 		int p;
-		for (p=0; p < numProps; ++p) {
+		for (p=0; p < propSize; ++p) {
 			simpleLog_logL(SIMPLELOG_LEVEL_FINE, "\t%i: %s = %s",
 					p, propKeys[p], propValues[p]);
 		}
@@ -147,23 +202,13 @@ EXPORT(int) initStatic(int _interfaceId,
 			callback->DataDirs_getWriteableDir(interfaceId));
 	simpleLog_log("Using config-file: %s", propFilePath);
 
-	FREE(logFile);
+	FREE(propFilePath);
 
-	// initialize Java part of the interface
-	success = java_initStatic(interfaceId, callback);
-	// load the JVM
-	success = success && java_preloadJNIEnv();
-	if (success) {
-		simpleLog_logL(SIMPLELOG_LEVEL_FINE, "Initialization successfull.");
-	} else {
-		simpleLog_logL(SIMPLELOG_LEVEL_ERROR, "Initialization failed.");
-	}
-
-	return success ? 0 : -1;
+	return interfaceExport_initJava() ? 0 : -1;
 }
 
-EXPORT(int) releaseStatic() {
-
+EXPORT(int) releaseStatic()
+{
 	bool success = false;
 
 	// release Java part of the interface
@@ -177,8 +222,8 @@ EXPORT(int) releaseStatic() {
 }
 
 EXPORT(enum LevelOfSupport) getLevelOfSupportFor(
-		const char* engineVersion, int engineAIInterfaceGeneratedVersion) {
-
+		const char* engineVersion, int engineAIInterfaceGeneratedVersion)
+{
 /*
 	if (strcmp(engineVersionString, ENGINE_VERSION_STRING) == 0 &&
 			engineVersionNumber <= ENGINE_VERSION_NUMBER) {
@@ -190,21 +235,23 @@ EXPORT(enum LevelOfSupport) getLevelOfSupportFor(
 	return LOS_Unknown;
 }
 
+
+
 // skirmish AI methods
 static struct SSkirmishAILibrary* mySSkirmishAILibrary = NULL;
-
 
 
 enum LevelOfSupport CALLING_CONV proxy_skirmishAI_getLevelOfSupportFor(
 		const char* aiShortName, const char* aiVersion,
 		const char* engineVersionString, int engineVersionNumber,
-		const char* aiInterfaceShortName, const char* aiInterfaceVersion) {
-
+		const char* aiInterfaceShortName, const char* aiInterfaceVersion)
+{
 	return LOS_Unknown;
 }
 
-int CALLING_CONV proxy_skirmishAI_init(int skirmishAIId, const struct SSkirmishAICallback* aiCallback) {
-
+int CALLING_CONV proxy_skirmishAI_init(int skirmishAIId,
+		const struct SSkirmishAICallback* aiCallback)
+{
 	int ret = -1;
 
 	const char* const shortName = aiCallback->SkirmishAI_Info_getValueByKey(
@@ -215,9 +262,10 @@ int CALLING_CONV proxy_skirmishAI_init(int skirmishAIId, const struct SSkirmishA
 			skirmishAIId, JAVA_SKIRMISH_AI_PROPERTY_CLASS_NAME);
 
 	if (className != NULL) {
-		ret = java_initSkirmishAIClass(shortName, version, className, skirmishAIId) ? 0 : 1;
+		ret = java_initSkirmishAIClass(shortName, version, className,
+				skirmishAIId) ? 0 : 1;
 	}
-	bool ok = (ret == 0);
+	const bool ok = (ret == 0);
 	if (ok) {
 		funcPntBrdg_addCallback(skirmishAIId, aiCallback);
 		ret = java_skirmishAI_init(skirmishAIId, aiCallback);
@@ -226,26 +274,26 @@ int CALLING_CONV proxy_skirmishAI_init(int skirmishAIId, const struct SSkirmishA
 	return ret;
 }
 
-int CALLING_CONV proxy_skirmishAI_release(int skirmishAIId) {
-
+int CALLING_CONV proxy_skirmishAI_release(int skirmishAIId)
+{
 	int failure = java_skirmishAI_release(skirmishAIId);
 	funcPntBrdg_removeCallback(skirmishAIId);
 	return failure;
 }
 
-int CALLING_CONV proxy_skirmishAI_handleEvent(
-		int skirmishAIId, int topicId, const void* data) {
+int CALLING_CONV proxy_skirmishAI_handleEvent(int skirmishAIId, int topicId,
+		const void* data)
+{
 	return java_skirmishAI_handleEvent(skirmishAIId, topicId, data);
 }
 
 
 EXPORT(const struct SSkirmishAILibrary*) loadSkirmishAILibrary(
-		const char* const shortName,
-		const char* const version) {
-
+		const char* const shortName, const char* const version)
+{
 	if (mySSkirmishAILibrary == NULL) {
-		mySSkirmishAILibrary =
-				(struct SSkirmishAILibrary*) malloc(sizeof(struct SSkirmishAILibrary));
+		mySSkirmishAILibrary = (struct SSkirmishAILibrary*)
+				malloc(sizeof(struct SSkirmishAILibrary));
 
 		mySSkirmishAILibrary->getLevelOfSupportFor =
 				&proxy_skirmishAI_getLevelOfSupportFor;
@@ -260,16 +308,18 @@ EXPORT(const struct SSkirmishAILibrary*) loadSkirmishAILibrary(
 
 	return mySSkirmishAILibrary;
 }
-EXPORT(int) unloadSkirmishAILibrary(
-		const char* const shortName,
-		const char* const version) {
 
+EXPORT(int) unloadSkirmishAILibrary(
+		const char* const shortName, const char* const version)
+{
 	const char* const className = callback->SkirmishAIs_Info_getValueByKey(
 			interfaceId, shortName, version,
 			JAVA_SKIRMISH_AI_PROPERTY_CLASS_NAME);
 
 	return java_releaseSkirmishAIClass(className) ? 0 : -1;
 }
-EXPORT(int) unloadAllSkirmishAILibraries() {
+
+EXPORT(int) unloadAllSkirmishAILibraries()
+{
 	return java_releaseAllSkirmishAIClasses() ? 0 : -1;
 }

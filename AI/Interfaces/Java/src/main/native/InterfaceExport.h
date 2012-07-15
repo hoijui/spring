@@ -38,9 +38,12 @@ struct SAIInterfaceCallback;
 
 EXPORT(int) initStatic(int interfaceId,
 		const struct SAIInterfaceCallback* callback);
+
 EXPORT(int) releaseStatic();
+
 //EXPORT(enum LevelOfSupport) getLevelOfSupportFor(
 //		const char* engineVersion, int engineAIInterfaceGeneratedVersion);
+
 
 
 // skirmish AI related methods
@@ -48,9 +51,11 @@ EXPORT(int) releaseStatic();
 EXPORT(const struct SSkirmishAILibrary*) loadSkirmishAILibrary(
 		const char* const shortName,
 		const char* const version);
+
 EXPORT(int) unloadSkirmishAILibrary(
 		const char* const shortName,
 		const char* const version);
+
 EXPORT(int) unloadAllSkirmishAILibraries();
 
 

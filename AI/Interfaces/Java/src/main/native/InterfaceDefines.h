@@ -13,6 +13,7 @@ extern "C" {
 #define JAVA_AI_INTERFACE_LIBRARY_FILE_NAME "AIInterface.jar"
 #define NATIVE_LIBS_DIR   "lib"
 #define JRE_LOCATION_FILE "jre-location.txt"
+#define INTERFACE_PROPERTIES_FILE "interface.properties"
 
 #include <stddef.h> // for NULL
 
