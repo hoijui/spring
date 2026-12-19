@@ -78,8 +78,6 @@ function doWrapp(ind_cmdStructs_dw) {
 
 	if (match(cmdsName[ind_cmdStructs_dw], /SharedMemArea/)) {
 		doWrp_dw = 0;
-	} else if (match(cmdsName[ind_cmdStructs_dw], /^SCallLuaRulesCommand$/)) {
-		doWrp_dw = 0;
 	}
 
 	return doWrp_dw;

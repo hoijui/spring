@@ -411,6 +411,13 @@ EXPORT(int) skirmishAiCallback_Engine_handleCommand(int skirmishAIId, int toId, 
 		#undef SSAICALLBACK_CALL_LUA
 
 
+		case COMMAND_SEND_LUA_MESSAGE_RESPONSE:
+		{
+			const SSendLuaMessageResponseCommand* cmd =
+					(SSendLuaMessageResponseCommand*) commandData;
+			clb->SendLuaMessageResponse(cmd->data, cmd->originalMessageId);
+			break;
+		}
 		case COMMAND_DRAWER_ADD_NOTIFICATION:
 		{
 			const SAddNotificationDrawerCommand* cmd =

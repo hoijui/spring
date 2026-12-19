@@ -140,8 +140,9 @@ enum CommandTopic {
 	COMMAND_DEBUG_DRAWER_OVERLAYTEXTURE_SET_LABEL = 94,
 	COMMAND_TRACE_RAY_FEATURE                     = 95,
 	COMMAND_CALL_LUA_UI                           = 96,
+	COMMAND_SEND_LUA_MESSAGE_RESPONSE             = 97,
 };
-const int NUM_CMD_TOPICS = 97;
+const int NUM_CMD_TOPICS = 98;
 
 
 /**
@@ -409,7 +410,10 @@ struct SCallLuaRulesCommand {
 	const char* inData;
 	/// If this is less than 0, the data size is calculated using strlen()
 	int inSize;
-	/// this is subject to Lua garbage collection, copy it if you wish to continue using it
+	/**
+	 * This is subject to Lua garbage collection,
+	 * copy it if you wish to continue using it
+	 */
 	const char* ret_outData;
 }; //$ COMMAND_CALL_LUA_RULES Lua_callRules
 
@@ -418,9 +422,27 @@ struct SCallLuaUICommand {
 	const char* inData;
 	/// If this is less than 0, the data size is calculated using strlen()
 	int inSize;
-	/// this is subject to Lua garbage collection, copy it if you wish to continue using it
+	/**
+	 * This is subject to Lua garbage collection,
+	 * copy it if you wish to continue using it
+	 */
 	const char* ret_outData;
 }; //$ COMMAND_CALL_LUA_UI Lua_callUI
+
+/**
+ * This allows AIs to send a response to a message reseived throug an
+ * EVENT_LUA_MESSAGE.
+ * This may only be called during the processing of such an event message.
+ */
+struct SSendLuaMessageResponseCommand {
+	/// Can be set to NULL to skip passing in a string
+	const char* data;
+	/**
+	 * The ID of the original message sent to the AI from Lua
+	 * to which we are responding.
+	 */
+	int originalMessageId;
+}; //$ COMMAND_SEND_LUA_MESSAGE_RESPONSE Lua_sendMessageResponse
 
 struct SSendStartPosCommand {
 	bool ready;

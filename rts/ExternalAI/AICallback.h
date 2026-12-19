@@ -253,6 +253,7 @@ public:
 	//    copy it if you wish to continue using it
 	const char* CallLuaRules(const char* inData, int inSize = -1);
 	const char* CallLuaUI(const char* inData, int inSize = -1);
+	void SendLuaMessageResponse(const char* data, int originalMessageId);
 
 	// never called, implemented in SSkirmishAICallbackImpl
 	std::map<std::string, std::string> GetMyInfo() { return std::map<std::string, std::string>(); }

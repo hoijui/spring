@@ -383,8 +383,8 @@ void CSkirmishAIWrapper::SendChatMessage(const char* msg, int fromPlayerId) {
 	ai->HandleEvent(EVENT_MESSAGE, &evtData);
 }
 
-void CSkirmishAIWrapper::SendLuaMessage(const char* inData, const char** outData) {
-	SLuaMessageEvent evtData = {inData /*outData*/};
+void CSkirmishAIWrapper::SendLuaMessage(int messageId, const char* inData) {
+	SLuaMessageEvent evtData = {messageId, inData};
 	ai->HandleEvent(EVENT_LUA_MESSAGE, &evtData);
 }
 

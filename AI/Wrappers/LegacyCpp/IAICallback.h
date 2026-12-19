@@ -518,6 +518,12 @@ public:
 	 */
 	virtual const char* CallLuaRules(const char* inData, int inSize = -1, int* outSize = NULL) = 0;
 	virtual const char* CallLuaUI(const char* inData, int inSize = -1, int* outSize = NULL) = 0;
+	/**
+	 * This allows AIs to send a response to a message reseived throug an
+	 * EVENT_LUA_MESSAGE.
+	 * This may only be called during the processing of such an event message.
+	 */
+	virtual void SendLuaMessageResponse(const char* data, int originalMessageId = -1) = 0;
 
 	virtual std::map<std::string, std::string> GetMyInfo() = 0;
 	virtual std::map<std::string, std::string> GetMyOptionValues() = 0;

@@ -59,7 +59,7 @@ public:
 	virtual void EnemyDamaged(int enemyUnitId, int attackerUnitId, float damage, const float3& dir, int weaponDefId, bool paralyzer);
 	virtual void Update(int frame);
 	virtual void SendChatMessage(const char* msg, int fromPlayerId);
-	virtual void SendLuaMessage(const char* inData, const char** outData);
+	virtual void SendLuaMessage(int messageId, const char* inData);
 	virtual void WeaponFired(int unitId, int weaponDefId);
 	virtual void PlayerCommandGiven(const std::vector<int>& selectedUnits, const Command& c, int playerId);
 	virtual void CommandFinished(int unitId, int commandId, int commandTopicId);

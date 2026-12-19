@@ -2099,6 +2099,13 @@ AIAICALLBACK_CALL_LUA(UI, UI)
 #undef AIAICALLBACK_CALL_LUA
 
 
+void springLegacyAI::CAIAICallback::SendLuaMessageResponse(const char* data, int originalMessageId)
+{
+	SSendLuaMessageResponseCommand cmd = {data, originalMessageId};
+	sAICallback->Engine_handleCommand(skirmishAIId, COMMAND_TO_ID_ENGINE, -1, COMMAND_SEND_LUA_MESSAGE_RESPONSE, &cmd);
+}
+
+
 
 std::map<std::string, std::string> springLegacyAI::CAIAICallback::GetMyInfo()
 {

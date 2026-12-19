@@ -526,7 +526,9 @@ bool CEngineOutHandler::SendLuaMessages(int aiTeam, const char* inData, std::vec
 			const size_t aiID = aiIDs[*aiIDsIter];
 
 			CSkirmishAIWrapper* wrapperAI = id_skirmishAI[aiID];
-			wrapperAI->SendLuaMessage(inData, &outData[n++]);
+			int messageId = aiID * sizeof(char); // XXX add a random num to this, in case we add actual asynchronous message support
+			wrapperAI->SendLuaMessage(messageId, inData);
+//			wrapperAI->SendLuaMessage(inData, &outData[n++]); FIXME fetch return from AICallback.getResponse(messageId) and add it to outData under index n++
 		}
 	} else {
 		outData.resize(id_skirmishAI.size(), "");
@@ -538,7 +540,9 @@ bool CEngineOutHandler::SendLuaMessages(int aiTeam, const char* inData, std::vec
 		// in calling order
 		for (it = id_skirmishAI.begin(); it != id_skirmishAI.end(); ++it) {
 			CSkirmishAIWrapper* wrapperAI = it->second;
-			wrapperAI->SendLuaMessage(inData, &outData[n++]);
+			int messageId = it->first * sizeof(char); // XXX add a random num to this, in case we add actual asynchronous message support
+			wrapperAI->SendLuaMessage(messageId, inData);
+//			wrapperAI->SendLuaMessage(inData, &outData[n++]); FIXME fetch return from AICallback.getResponse(messageId) and add it to outData under
 		}
 	}
 

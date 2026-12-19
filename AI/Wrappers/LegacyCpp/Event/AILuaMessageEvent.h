@@ -4,6 +4,8 @@
 #define	_AI_LUA_MESSAGE_EVENT_H
 
 #include "AIEvent.h"
+#include "../IGlobalAICallback.h"
+#include "../IAICallback.h"
 
 
 namespace springLegacyAI {
@@ -14,7 +16,12 @@ public:
 	~CAILuaMessageEvent() {}
 
 	void Run(IGlobalAI& ai, IGlobalAICallback* globalAICallback = NULL) {
-		ai.RecvLuaMessage(event.inData, NULL /*event.outData*/);
+
+		const char** response = NULL;
+		ai.RecvLuaMessage(event.data, response);
+		if ((response != NULL) && (*response != event.data)) {
+			globalAICallback->GetAICallback()->SendLuaMessageResponse(*response, event.id);
+		}
 	}
 
 private:

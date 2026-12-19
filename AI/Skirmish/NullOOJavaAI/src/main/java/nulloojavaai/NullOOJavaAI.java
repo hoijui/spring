@@ -199,6 +199,26 @@ public class NullOOJavaAI extends OOAI implements AI {
 		return 0; // signaling: OK
 	}
 
+
+
+	/**
+	 * I am trying to use the following code to recieve messages from LUA ...
+	 * Any idea why it does not work?????
+	 */
+	@Override
+	public int luaMessage(int id, String data) {
+
+		//sendTextMsg(inData);
+		sendTextMsg("I AM AI WHATS UP????????????????????????????????????????????????");
+		//for(String l : outData)
+		// sendTextMsg(l);
+
+		clb.getLua().sendMessageResponse("response to Lua from AI this is", id);
+
+		return 0;
+	}
+
+
 	@Override
 	public int unitCreated(Unit unit, Unit builder) {
 

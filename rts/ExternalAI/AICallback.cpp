@@ -1901,3 +1901,10 @@ AICALLBACK_CALL_LUA(Rules)
 AICALLBACK_CALL_LUA(UI)
 
 #undef AICALLBACK_CALL_LUA
+
+
+void CAICallback::SendLuaMessageResponse(const char* data, int originalMessageId)
+{
+//	saveToStorage(data, originalMessageId); // FIXME implement this and a fetch method to be used in eoh
+}
+

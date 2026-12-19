@@ -138,9 +138,15 @@ struct SMessageEvent {
 /**
  * This AI event triggers whenever any message
  * is sent by a Lua widget or unsynced gadget.
+ * The AI may send a response through by COMMAND_CALL_LUA_MESSAGE_RESPONSE.
  */
 struct SLuaMessageEvent {
-	const char* inData;
+	/**
+	 * The ID of this message.
+	 * This is used for being able to assign responses by AIs to this message.
+	 */
+	int id;
+	const char* data;
 }; //$ EVENT_LUA_MESSAGE
 
 /**

@@ -239,6 +239,7 @@ public:
 
 	const char* CallLuaRules(const char* inData, int inSize, int* outSize);
 	const char* CallLuaUI(const char* inData, int inSize, int* outSize);
+	void SendLuaMessageResponse(const char* data, int originalMessageId);
 
 	std::map<std::string, std::string> GetMyInfo();
 	std::map<std::string, std::string> GetMyOptionValues();
