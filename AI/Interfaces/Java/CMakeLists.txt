@@ -516,9 +516,9 @@ if    (BUILD_${myName}_AIINTERFACE)
 			"  ${myTarget}: Cleanup & create generated source directories" VERBATIM
 		)
 
-Set(AWK_BIN "java" "-jar" "/home/robin/src/jawk/target/jawk-1.03-SNAPSHOT-stand-alone.jar")
+Set(AWK_BIN "java" "-jar" "/home/robin/Projects/Jawk/repos/master/target/jawk-1.03-SNAPSHOT-stand-alone.jar")
 
-	# 1. & 2. Wrap Callback (native->native)
+	# 1. & 2. Wrap Callback (& Commands) (native->native)
 	add_custom_command(
 		OUTPUT
 			"${myNativeGeneratedSourceDir}/CallbackFunctionPointerBridge.h"

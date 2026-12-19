@@ -52,6 +52,7 @@ BEGIN {
 # 	commandMkdir " " NATIVE_GENERATED_SOURCE_DIR | getline
 print("now making dir...");
 	mkdirRecursive(NATIVE_GENERATED_SOURCE_DIR);
+print("dir done!(?)");
 }
 
 
