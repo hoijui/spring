@@ -44,6 +44,14 @@ BEGIN {
 	ind_cmdTopics = 0;
 	ind_cmdStructs = 0;
 	insideCmdStruct = 0;
+
+# 	commandMkdir = "mkdir";
+# 	if () {
+# 		commandMkdir = commandMkdir " -p";
+# 	}
+# 	commandMkdir " " NATIVE_GENERATED_SOURCE_DIR | getline
+print("now making dir...");
+	mkdirRecursive(NATIVE_GENERATED_SOURCE_DIR);
 }
 
 

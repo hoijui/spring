@@ -18,9 +18,8 @@
 package nulloojavaai;
 
 
-import com.springrts.ai.AI;
 import com.springrts.ai.oo.AIFloat3;
-import com.springrts.ai.oo.OOAI;
+import com.springrts.ai.oo.AbstractOOAI;
 import com.springrts.ai.oo.clb.*;
 
 import java.text.DateFormat;
@@ -35,7 +34,7 @@ import java.util.logging.*;
  *
  * @author	hoijui
  */
-public class NullOOJavaAI extends OOAI implements AI {
+public class NullOOJavaAI extends AbstractOOAI {
 
 	private static class MyCustomLogFormatter extends Formatter {
 
@@ -202,11 +201,29 @@ public class NullOOJavaAI extends OOAI implements AI {
 	@Override
 	public int unitCreated(Unit unit, Unit builder) {
 
-		int ret = sendTextMsg("unitCreated: " + unit.toString());
-		sendTextMsg("unitCreated def: " + unit.getDef().getName());
-		List<UnitDef> buildOptions = unit.getDef().getBuildOptions();
-		for (UnitDef unitDef : buildOptions) {
-			sendTextMsg("\tbuildOption x: " + unitDef.getName() + "\t" + unitDef.getHumanName() + "\t" + unitDef.toString() + "\t" + unitDef.hashCode());
+		int ret = -1;
+
+		try {
+			log.info("unitCreated (" + teamId + " " + skirmishAIId + ")...");
+			log.info("unit: " + unit);
+			if (unit != null) {
+				log.info("unit.getDef(): " + unit.getDef());
+			}
+			log.info("clb.getCheats().isEnabled(): " + clb.getCheats().isEnabled());
+			log.info("clb.getCheats().isOnlyPassive(): " + clb.getCheats().isOnlyPassive());
+			log.info("unit.getTeam(): " + unit.getTeam());
+				log.info("");
+			//log.info("builder: " + builder);
+			ret = sendTextMsg("unitCreated: " + unit.toString());
+			sendTextMsg("unitCreated def: " + unit.getDef().getName());
+			List<UnitDef> buildOptions = unit.getDef().getBuildOptions();
+			for (UnitDef unitDef : buildOptions) {
+				sendTextMsg("\tbuildOption x: " + unitDef.getName() + "\t" + unitDef.getHumanName() + "\t" + unitDef.toString() + "\t" + unitDef.hashCode());
+			}
+		} catch (Exception ex) {
+			System.out.println("NullOOJavaAI: Failed in unitCreated!");
+			ex.printStackTrace();
+			ret = -36;
 		}
 
 		return ret;

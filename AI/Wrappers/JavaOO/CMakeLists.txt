@@ -40,6 +40,7 @@ if    (BUILD_${myName}_AIWRAPPER)
 	set(myJavaTarget "${myTarget}-java")
 	set(myPomTarget  "${myTarget}-pom")
 	set(myMavenInstallTarget "${myTarget}-mavenInstall")
+	set(mySdkTarget  "${myTarget}-sdk")
 	set(mySourceDirRel     "src/main/java")
 	MakeAbsolute(mySourceDir "${myDir}" "${mySourceDirRel}")
 
@@ -51,8 +52,10 @@ if    (BUILD_${myName}_AIWRAPPER)
 	set(myParentPkg                  "${myPkgFirstPart}/springrts/ai")
 	set(myPkg                        "${myParentPkg}/oo")
 	set(myBinDir                     "${myDir}/bin")
+	set(myResourcesDir               "${myDir}/src/main/resources")
 	set(commonAwkScriptsDir          "${CMAKE_SOURCE_DIR}/AI/Wrappers/CUtils/bin")
 	set(myBuildDir                   "${CMAKE_CURRENT_BINARY_DIR}")
+	set(mySdkDir                     "${myBuildDir}/sdk")
 	set(myGeneratedSourceDir         "${myBuildDir}/src-generated/main/java")
 	set(myJavaBuildDir               "${myBuildDir}/classes")
 	set(myJarFile                    "${myName}-AIWrapper")
@@ -181,7 +184,7 @@ if    (BUILD_${myName}_AIWRAPPER)
 	set(myGeneratedEventSources
 		"${myGeneratedSourceDir}/${myPkg}/AbstractOOAI.java"
 		"${myGeneratedSourceDir}/${myPkg}/IOOAI.java"
-		"${myGeneratedSourceDir}/${myPkg}/OOAI.java"
+		"${myGeneratedSourceDir}/${myPkg}/OOAIFactory.java"
 		"${myGeneratedSourceDir}/${myPkg}/IOOEventAI.java"
 		"${myGeneratedSourceDir}/${myPkg}/OOEventAI.java"
 		"${myGeneratedSourceDir}/${myPkg}/evt/UnitAIEvent.java"
@@ -357,8 +360,11 @@ if    (BUILD_${myName}_AIWRAPPER)
 
 	# This sets the version in pom.xml
 	# as we have no separate version for the wrapper,
-	# we use the one from the interrface
-	set(myMavenProperties "-Dmy.version=${Java_AIINTERFACE_VERS}")
+	# we use the one from the interface
+	set(myMavenProperties
+			"-Dmy.version=${Java_AIINTERFACE_VERS}"
+			"-Dmy.build.directory=${myBuildDir}/target"
+		)
 	add_custom_command(
 		OUTPUT
 			"${myBuildDir}/pom-generated.xml"
@@ -404,9 +410,9 @@ if    (BUILD_${myName}_AIWRAPPER)
 				# We have to handle these through target level dependencies, or
 				# else their generating custom commands may be executed multiple
 				# times.
-				#"${myBuildDir}/pom-generated.xml"
-				#"${myBuildDir}/${myBinJarFile}"
-				#"${myBuildDir}/${mySrcJarFile}"
+				"${myBuildDir}/pom-generated.xml"
+				"${myBuildDir}/${myBinJarFile}"
+				"${myBuildDir}/${mySrcJarFile}"
 			WORKING_DIRECTORY
 				"${myDir}"
 			COMMENT
@@ -421,5 +427,96 @@ if    (BUILD_${myName}_AIWRAPPER)
 	else  (MAVEN_FOUND)
 		add_dependencies(${myTarget} ${myJavaTarget})
 	endif (MAVEN_FOUND)
+
+	# Create the Java(-OO) AI SDK
+	set(interfaceInstallScriptProperties
+			"-DpomFile=Java-AIInterface-pom.xml"
+			"-Dfile=Java-AIInterface.jar"
+			"-Dsources=Java-AIInterface-SRC.jar"
+		)
+	set(myInstallScriptProperties
+			"-DpomFile=JavaOO-AIWrapper-pom.xml"
+			"-Dfile=JavaOO-AIWrapper.jar"
+			"-Dsources=JavaOO-AIWrapper-SRC.jar"
+		)
+	set(myResourcesSdkDir "${myResourcesDir}/sdk")
+	set(mySdkApiDir "${mySdkDir}/api")
+	set(mySdkFiles
+#			"${mySdkDir}/README.markdown"
+#			"${mySdkDir}/README.html"
+#			"${mySdkDir}/ai/pom-template-minimal.xml"
+#			"${mySdkDir}/ai/pom-template-oo.xml"
+#			"${mySdkDir}/ai/pom.xml"
+			"${mySdkApiDir}/Java-AIInterface-pom.xml"
+			"${mySdkApiDir}/Java-AIInterface.jar"
+			"${mySdkApiDir}/Java-AIInterface-SRC.jar"
+			"${mySdkApiDir}/Java-AIInterface-mvnInstall.sh"
+			"${mySdkApiDir}/Java-AIInterface-mvnInstall.bat"
+			"${mySdkApiDir}/JavaOO-AIWrapper-pom.xml"
+			"${mySdkApiDir}/JavaOO-AIWrapper.jar"
+			"${mySdkApiDir}/JavaOO-AIWrapper-SRC.jar"
+			"${mySdkApiDir}/JavaOO-AIWrapper-mvnInstall.sh"
+			"${mySdkApiDir}/JavaOO-AIWrapper-mvnInstall.bat"
+		)
+	add_custom_command(
+		OUTPUT
+			${mySdkFiles}
+		COMMAND "${CMAKE_COMMAND}"
+			"-E" "remove_directory" "${mySdkDir}"
+		COMMAND "${CMAKE_COMMAND}"
+			"-E" "make_directory" "${mySdkApiDir}"
+		COMMAND "${CMAKE_COMMAND}"
+			"-E" "copy" "${Java_AIINTERFACE_POM}"     "${mySdkApiDir}/Java-AIInterface-pom.xml"
+		COMMAND "${CMAKE_COMMAND}"
+			"-E" "copy" "${Java_AIINTERFACE_JAR_BIN}" "${mySdkApiDir}/Java-AIInterface.jar"
+		COMMAND "${CMAKE_COMMAND}"
+			"-E" "copy" "${Java_AIINTERFACE_JAR_SRC}" "${mySdkApiDir}/Java-AIInterface-SRC.jar"
+		COMMAND "${CMAKE_COMMAND}"
+			"-Dfile.in=${myResourcesSdkDir}/mvnInstall.sh"
+			"-Dfile.out=${mySdkApiDir}/Java-AIInterface-mvnInstall.sh"
+			${interfaceInstallScriptProperties}
+			"-P" "${CMAKE_MODULES_SPRING}/ConfigureFile.cmake"
+		COMMAND "${CMAKE_COMMAND}"
+			"-Dfile.in=${myResourcesSdkDir}/mvnInstall.bat"
+			"-Dfile.out=${mySdkApiDir}/Java-AIInterface-mvnInstall.bat"
+			${interfaceInstallScriptProperties}
+			"-P" "${CMAKE_MODULES_SPRING}/ConfigureFile.cmake"
+		COMMAND "${CMAKE_COMMAND}"
+			"-E" "copy" "${myBuildDir}/pom-generated.xml" "${mySdkApiDir}/JavaOO-AIWrapper-pom.xml"
+		COMMAND "${CMAKE_COMMAND}"
+			"-E" "copy" "${myBuildDir}/${myBinJarFile}"   "${mySdkApiDir}/JavaOO-AIWrapper.jar"
+		COMMAND "${CMAKE_COMMAND}"
+			"-E" "copy" "${myBuildDir}/${mySrcJarFile}"   "${mySdkApiDir}/JavaOO-AIWrapper-SRC.jar"
+		COMMAND "${CMAKE_COMMAND}"
+			"-Dfile.in=${myResourcesSdkDir}/mvnInstall.sh"
+			"-Dfile.out=${mySdkApiDir}/JavaOO-AIWrapper-mvnInstall.sh"
+			${myInstallScriptProperties}
+			"-P" "${CMAKE_MODULES_SPRING}/ConfigureFile.cmake"
+		COMMAND "${CMAKE_COMMAND}"
+			"-Dfile.in=${myResourcesSdkDir}/mvnInstall.bat"
+			"-Dfile.out=${mySdkApiDir}/JavaOO-AIWrapper-mvnInstall.bat"
+			${myInstallScriptProperties}
+			"-P" "${CMAKE_MODULES_SPRING}/ConfigureFile.cmake"
+		DEPENDS
+			#"${Java_AIINTERFACE_POM}"
+			# We can not depend on the raw jar files here, because that is only
+			# possible if the custom command having them as output is defined in
+			# the same CMakeLists.txt, so we depend on the target instead.
+			#"${Java_AIINTERFACE_TARGET}"
+			#"${myBuildDir}/pom-generated.xml"
+			#"${myBuildDir}/${myBinJarFile}"
+			#"${myBuildDir}/${mySrcJarFile}"
+			"${myResourcesSdkDir}/mvnInstall.sh"
+			"${myResourcesSdkDir}/mvnInstall.bat"
+		WORKING_DIRECTORY
+			"${myDir}"
+		COMMENT
+			"  ${myTarget}: Create Java(-OO) AI SDK" VERBATIM
+		)
+	set_source_files_properties(${mySdkFiles} PROPERTIES GENERATED TRUE)
+
+	add_custom_target(${mySdkTarget} DEPENDS ${mySdkFiles})
+	add_dependencies(${mySdkTarget} ${myJavaTarget} ${Java_AIINTERFACE_TARGET}  ${myPomTarget})
+	add_dependencies(${myTarget} ${mySdkTarget})
 
 endif (BUILD_${myName}_AIWRAPPER)

@@ -3,20 +3,6 @@
 		xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
 	<modelVersion>4.0.0</modelVersion>
 
-	<!--
-		You may not use this file to build this project!
-		It acts only as a container for certain meta-info, and is used with:
-		> mvn install:install-file -DpomFile=.../pom.xml -Dmy.version=X
-	-->
-
-	<properties>
-		<!--
-			These are only defaults, and should be replaced
-			by the calling instance.
-		-->
-		<my.version>0.1</my.version>
-	</properties>
-
 	<parent>
 		<groupId>com.springrts</groupId>
 		<artifactId>parent</artifactId>
@@ -24,11 +10,11 @@
 		<relativePath>../../../rts/build/maven/modules/parent/pom.xml</relativePath>
 	</parent>
 
-	<groupId>com.springrts</groupId>
+	<groupId>com.springrts.ai</groupId>
 	<artifactId>ai-interface-java</artifactId>
-	<version>${my.version}</version> <!-- replaced by CMake or -Dmy.version=X -->
+	<version>0.1</version>
 
-	<packaging>jar</packaging>
+	<packaging>pom</packaging>
 
 	<name>Java AI Interface</name>
 	<description>Java Artificial Intelligence interface plugin for the Spring RTS engine</description>
@@ -63,5 +49,13 @@
 			</roles>
 		</developer>
 	</developers>
+
+
+	<modules>
+		<module>modules/util</module>
+		<module>modules/api</module>
+		<module>modules/manager</module>
+		<module>modules/core</module>
+	</modules>
 
 </project>

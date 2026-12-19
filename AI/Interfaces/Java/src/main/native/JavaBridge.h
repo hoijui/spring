@@ -5,9 +5,9 @@
 
 #define JVM_PROPERTIES_FILE "jvm.properties"
 
-#define PKG_AI         "com/springrts/ai/"
-#define INT_AI          PKG_AI"AI"
-#define CLS_AI_CALLBACK PKG_AI"JniAICallback"
+#define PKG_AI           "com/springrts/ai/"
+#define CLS_AI_EVTS_REC  PKG_AI"AIEventsReceiver"
+#define CLS_AI_CALLBACK  PKG_AI"JniAICallback"
 
 // define path entry delimiter, used eg. for the Java class-path
 #ifdef WIN32

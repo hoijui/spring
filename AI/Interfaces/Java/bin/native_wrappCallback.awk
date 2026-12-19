@@ -196,6 +196,7 @@ function wrappFunction(funcDef, commentEolTot) {
 		paramList_c = "";
 		paramList = "";
 
+#		for (i=3; i<=size_funcParts && !match(funcParts[i], ".*//.*"); i++) {
 		for (i=3; i<=size_funcParts && !match(funcParts[i], /.*\/\/.*/); i++) {
 			type_c   = extractParamType(funcParts[i]);
 			type_c   = cleanupCType(type_c);
@@ -226,7 +227,7 @@ function wrappFunction(funcDef, commentEolTot) {
 # can be deleted.
 # If there is no special condition you want to apply,
 # it should always return true (1),
-# cause there are additional mechanism to prevent accidential deleting.
+# cause there are additional mechanism to prevent accidental deleting.
 # see: commonDoc.awk
 function canDeleteDocumentation() {
 	return isMultiLineFunc != 1;

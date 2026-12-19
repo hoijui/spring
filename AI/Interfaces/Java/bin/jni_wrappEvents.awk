@@ -174,7 +174,7 @@ function printNativeEventStaticInit(evtIndex) {
 
 	eName          = evtsName[evtIndex];
 	eNameLowerized = lowerize(eName);
-	eSignature     = "(";
+	eSignature     = "(I";
 	for (m=0; m < evtsNumMembers[evtIndex]; m++) {
 		type_c     = evtsMembers_type_c[evtIndex, m];
 		type_jni   = convertCToJNIType(type_c);
@@ -273,7 +273,7 @@ function printNativeEventCase(evtIndex) {
 	print("\t\t" "case " topicName ": {") >> outFile_nc;
 	print("\t\t\t" "const struct " eStruct "* evt = (const struct "eStruct"*) data;") >> outFile_nc;
 
-	paramsEvt       = "";
+	paramsEvt       = "skirmishAIId";
 	conversion_pre  = "";
 	for (m=0; m < evtsNumMembers[evtIndex]; m++) {
 		type_c   = evtsMembers_type_c[evtIndex, m];
@@ -306,9 +306,9 @@ function printNativeEventCase(evtIndex) {
 
 		paramsEvt = paramsEvt ", " name_jni;
 	}
-	sub(/^\, /, "", paramsEvt);
 	if (eNameLowerized == "init") {
-		sub(/evt->callback/, "skirmishAIId_callback[evt->skirmishAIId]", paramsEvt);
+		#sub(/evt->callback/, "skirmishAIId_callback[evt->skirmishAIId]", paramsEvt);
+		paramsEvt = "evt->skirmishAIId, skirmishAIId_callback[evt->skirmishAIId]";
 	}
 
 	print(conversion_pre) >> outFile_nc;
@@ -417,7 +417,7 @@ function printJavaEvent(evtIndex) {
 	}
 	evtsDocComment[evtIndex, "*"] = numEvtDocLines;
 
-	paramsTypes = "";
+	paramsTypes = "int skirmishAIId";
 	for (m=0; m < evtsNumMembers[evtIndex]; m++) {
 		name_c    = evtsMembers_name[evtIndex, m];
 		type_c    = evtsMembers_type_c[evtIndex, m];
@@ -425,7 +425,6 @@ function printJavaEvent(evtIndex) {
 
 		paramsTypes = paramsTypes ", " type_java " " name_c;
 	}
-	sub(/^\, /, "", paramsTypes);
 	if (eNameLowerized == "init") {
 		paramsTypes = "int skirmishAIId, AICallback callback";
 	}

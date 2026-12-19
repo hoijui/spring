@@ -75,6 +75,28 @@ public class NullJavaAI extends AbstractAI implements AI {
 
 
 	@Override
+	public int unitCreated(int skirmishAIId, int unit, int builder) {
+
+		int ret = -1;
+
+		try {
+			int teamId = clb.SkirmishAI_getTeamId();
+			log.info("unitCreated (" + teamId + " " + skirmishAIId + ")...");
+			log.info("unit:    " + unit);
+			log.info("unit-def:    " + clb.Unit_getDef(unit));
+			log.info("unit-team:    " + clb.Unit_getTeam(unit));
+			log.info("builder: " + builder);
+			ret = 0;
+		} catch (Exception ex) {
+			System.out.println("NullJavaAI: Failed in unitCreated!");
+			ex.printStackTrace();
+			ret = -34;
+		}
+
+		return ret;
+	}
+
+	@Override
 	public int init(int skirmishAIId, AICallback callback) {
 
 		int ret = -1;
@@ -156,7 +178,7 @@ public class NullJavaAI extends AbstractAI implements AI {
 	}
 
 	@Override
-	public int update(int frame) {
+	public int update(int skirmishAIId, int frame) {
 
 		try {
 			log.finer("update event ...");
@@ -170,7 +192,7 @@ public class NullJavaAI extends AbstractAI implements AI {
 	}
 
 	@Override
-	public int release(int reason) {
+	public int release(int skirmishAIId, int reason) {
 
 		int ret = -1;
 

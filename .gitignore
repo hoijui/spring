@@ -89,3 +89,7 @@ progress.make
 #installer downloaded/generated stuff
 /installer/Springlobby/
 /installer/*.exe
+/AI/Interfaces/Java/modules/core/target/
+/AI/Interfaces/Java/modules/util/target/
+/AI/Interfaces/Java/modules/api/target/
+/AI/Interfaces/Java/modules/manager/target/

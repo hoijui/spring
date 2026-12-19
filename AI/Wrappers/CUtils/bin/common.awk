@@ -131,6 +131,35 @@ function regexEscape(str__common) {
 	return strEscaped__common;
 }
 
+# Creates a directory recursively (equal to "mkdir -p" on Unix)
+function mkdirRecursive(path__common) {
+
+print("mkdirRecursive (" path__common ")...");
+	pathPartsSize__common = split(path__common, pathParts__common, "/");
+print("parts: " pathPartsSize__common);
+
+	pathSoFar__common = "";
+	if (match(path__common, "^/")) {
+		pathSoFar__common = "/";
+	}
+print("pathSoFar__common: " pathSoFar__common);
+	for (i__common = 1; i__common <= pathPartsSize__common; i__common++) {
+print(".");
+		pathSoFar__common = pathSoFar__common pathParts__common[i__common] "/";
+		gsub(/\/\//, "/", pathSoFar__common); # in case of an (initial) empty path part
+print("   dir part: " pathSoFar__common);
+if ((getline testVar < pathSoFar__common) > 0) {
+print("   exists");
+} else {
+print("   !exists");
+}
+		mkdirCommand__common = "mkdir " pathSoFar__common;# " 2>&-";
+print("   mkdirCommand__common: " mkdirCommand__common);
+#		mkdirCommand__common | getline;
+		system(mkdirCommand__common);
+	}
+}
+
 ### END: Misc functions
 ################################################################################
 
@@ -313,6 +342,8 @@ function convertJNIToSignatureType(jniType__common) {
 	sub(/jshort/,   "S", signatureType__common);
 
 	sub(/jstring/, "Ljava/lang/String;", signatureType__common);
+	# NOTE there is no jstringArray type
+	sub(/jobject/, "Ljava/lang/String;", signatureType__common);
 
 	if (isArray) {
 		signatureType__common = "[" signatureType__common;
@@ -352,7 +383,7 @@ function convertCToJNIType(cType__common) {
 	arrDims__common = gsub(/\[[^\]]*\]/, "[]", jniType__common);
 	arrDims__common = gsub(/\[\]/, "Array", jniType__common);
 
-	# there is no jstringArray type
+	# NOTE there is no jstringArray type
 	sub(/jstringArray/, "jobjectArray", jniType__common);
 
 	jniType__common = noSpaces(jniType__common);

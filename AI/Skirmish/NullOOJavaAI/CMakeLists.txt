@@ -1,4 +1,4 @@
 ### Generic Java Skirmish AI config
 #
 
-ConfigureJavaSkirmishAI("JavaOO")
+ConfigureMavenJavaSkirmishAI("JavaOO")

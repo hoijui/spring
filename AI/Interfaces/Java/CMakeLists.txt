@@ -449,8 +449,20 @@ if    (BUILD_${myName}_AIINTERFACE)
 		)
 
 	set(myJavaSources
-		"${myJavaSourceDir}/${myPkg}/Util.java"
+		"${myDir}/modules/core/src/main/java/com/springrts/ai/core/KarafHandler.java"
+		"${myDir}/modules/core/src/main/java/com/springrts/ai/core/OSGiFrameworkHandler.java"
+		"${myDir}/modules/util/src/main/java/com/springrts/ai/util/impl/UtilImpl.java"
+		"${myDir}/modules/util/src/main/java/com/springrts/ai/util/Util.java"
+		"${myDir}/modules/manager/src/main/java/com/springrts/ai/manager/Instance.java"
+		"${myDir}/modules/manager/src/main/java/com/springrts/ai/manager/Implementation.java"
+		"${myDir}/modules/manager/src/main/java/com/springrts/ai/manager/Implementations.java"
+		"${myDir}/modules/manager/src/main/java/com/springrts/ai/manager/ImplementationSpecifier.java"
+		"${myDir}/modules/manager/src/main/java/com/springrts/ai/manager/impl/ImplementationsImpl.java"
+		"${myDir}/modules/api/src/main/java/com/springrts/ai/AIFactory.java"
 		)
+	#set(myJavaSources
+	#	"${myJavaSourceDir}/${myPkg}/Util.java"
+	#	)
 	set(myJavaGeneratedSources
 		"${myJavaGeneratedSourceDir}/${myPkg}/AI.java"
 		"${myJavaGeneratedSourceDir}/${myPkg}/AbstractAI.java"
@@ -504,16 +516,18 @@ if    (BUILD_${myName}_AIINTERFACE)
 			"  ${myTarget}: Cleanup & create generated source directories" VERBATIM
 		)
 
-	# 1. & 2. Wrapp Callback (native->native)
+Set(AWK_BIN "java" "-jar" "/home/robin/src/jawk/target/jawk-1.03-SNAPSHOT-stand-alone.jar")
+
+	# 1. & 2. Wrap Callback (native->native)
 	add_custom_command(
 		OUTPUT
 			"${myNativeGeneratedSourceDir}/CallbackFunctionPointerBridge.h"
 			"${myNativeGeneratedSourceDir}/CallbackFunctionPointerBridge.c"
-		COMMAND "${AWK_BIN}"
+		COMMAND ${AWK_BIN}
 			${commonAwkScriptArgs}
 			"-f" "${myAwkScriptsDir}/native_wrappCallback.awk"
 			"${springAIInterfaceSourceDir}/SSkirmishAICallback.h"
-		COMMAND "${AWK_BIN}"
+		COMMAND ${AWK_BIN}
 			${commonAwkScriptArgs}
 			"-f" "${myAwkScriptsDir}/native_wrappCommands.awk"
 			"${springAIInterfaceSourceDir}/AISCommands.h"
@@ -531,14 +545,14 @@ if    (BUILD_${myName}_AIINTERFACE)
 			"  ${myTarget}: Generating native callback wrapper sources" VERBATIM
 		)
 
-	# 3. Wrapp AI Callback (native-JNI->Java)
+	# 3. Wrap AI Callback (native-JNI->Java)
 	add_custom_command(
 		OUTPUT
 			"${myNativeGeneratedSourceDir}/CallbackJNIBridge.h"
 			"${myNativeGeneratedSourceDir}/CallbackJNIBridge.c"
 			"${myJavaGeneratedSourceDir}/${myPkg}/AICallback.java"
 			"${myJavaGeneratedSourceDir}/${myPkg}/JniAICallback.java"
-		COMMAND "${AWK_BIN}"
+		COMMAND ${AWK_BIN}
 			${commonAwkScriptArgs}
 			"-f" "${myAwkScriptsDir}/jni_wrappCallback.awk"
 			"${myNativeGeneratedSourceDir}/CallbackFunctionPointerBridge.h"
@@ -554,14 +568,14 @@ if    (BUILD_${myName}_AIINTERFACE)
 			"  ${myTarget}: Generating JNI callback wrapper sources" VERBATIM
 		)
 
-	# 4. Wrapp AI Events (native-JNI->Java)
+	# 4. Wrap AI Events (native-JNI->Java)
 	add_custom_command(
 		OUTPUT
 			"${myNativeGeneratedSourceDir}/EventsJNIBridge.h"
 			"${myNativeGeneratedSourceDir}/EventsJNIBridge.c"
 			"${myJavaGeneratedSourceDir}/${myPkg}/AI.java"
 			"${myJavaGeneratedSourceDir}/${myPkg}/AbstractAI.java"
-		COMMAND "${AWK_BIN}"
+		COMMAND ${AWK_BIN}
 			${commonAwkScriptArgs}
 			"-f" "${myAwkScriptsDir}/jni_wrappEvents.awk"
 			"${springAIInterfaceSourceDir}/AISEvents.h"
@@ -605,7 +619,7 @@ if    (BUILD_${myName}_AIINTERFACE)
 	FixLibName(${myNativeTarget})
 
 
-	# Build the java part
+	# Build the Java part
 	# -------------------
 
 	# Write list of source files to an arg-file
@@ -635,12 +649,12 @@ if    (BUILD_${myName}_AIINTERFACE)
 			"-C" "${myJavaBuildDir}" "${myPkgFirstPart}"
 		DEPENDS
 			${myJavaSources}
-			# Using the native target reduces paralellism slightly
-			# (less then 1s per build => negliable), but prevetns multiple
+			# Using the native target reduces parallelism slightly
+			# (less then 1s per build => negligible), but prevents multiple
 			# execution of the source generating custom-commands
 			# (which results in wrongly generated source files with "make -j <X>")
-			#${myJavaGeneratedSources}
-			${myNativeTarget}
+			${myJavaGeneratedSources}
+			#${myNativeTarget}
 		WORKING_DIRECTORY
 			"${myJavaGeneratedSourceDir}"
 		COMMENT
@@ -667,12 +681,12 @@ if    (BUILD_${myName}_AIINTERFACE)
 			"-C" "${myDir}"                    "VERSION"
 		DEPENDS
 			${myJavaSources}
-			# Using the native target reduces paralellism slightly
-			# (less then 1s per build => negliable), but prevetns multiple
+			# Using the native target reduces parallelism slightly
+			# (less then 1s per build => negligible), but prevents multiple
 			# execution of the source generating custom-commands
 			# (which results in wrongly generated source files with "make -j <X>")
-			#${myJavaGeneratedSources}
-			${myNativeTarget}
+			${myJavaGeneratedSources}
+			#${myNativeTarget}
 		WORKING_DIRECTORY
 			"${myBuildDir}"
 		COMMENT
@@ -688,24 +702,24 @@ if    (BUILD_${myName}_AIINTERFACE)
 	add_custom_target(${myTarget} ALL)
 	add_dependencies(${myTarget} ${myNativeTarget})
 
-	# this sets the version in pom.xml
-	set(myMavenProperties "-Dmy.version=${myVersion}")
-	add_custom_command(
-		OUTPUT
-			"${myBuildDir}/pom-generated.xml"
-		COMMAND "${CMAKE_COMMAND}"
-			"-Dfile.in=${myDir}/pom.xml"
-			"-Dfile.out=${myBuildDir}/pom-generated.xml"
-			${myMavenProperties}
-			"-P" "${CMAKE_MODULES_SPRING}/ConfigureFile.cmake"
-		DEPENDS
-			"${myDir}/pom.xml"
-		WORKING_DIRECTORY
-			"${myDir}"
-		COMMENT
-			"  ${myTarget}: Configure pom.xml" VERBATIM
-		)
-	set_source_files_properties("${myBuildDir}/pom-generated.xml" PROPERTIES GENERATED TRUE)
+# 	# this sets the version in pom.xml
+# 	set(myMavenProperties "-Dmy.version=${myVersion}")
+# 	add_custom_command(
+# 		OUTPUT
+# 			"${myBuildDir}/pom-generated.xml"
+# 		COMMAND "${CMAKE_COMMAND}"
+# 			"-Dfile.in=${myDir}/pom.xml"
+# 			"-Dfile.out=${myBuildDir}/pom-generated.xml"
+# 			${myMavenProperties}
+# 			"-P" "${CMAKE_MODULES_SPRING}/ConfigureFile.cmake"
+# 		DEPENDS
+# 			"${myDir}/pom.xml"
+# 		WORKING_DIRECTORY
+# 			"${myDir}"
+# 		COMMENT
+# 			"  ${myTarget}: Configure pom.xml" VERBATIM
+# 		)
+# 	set_source_files_properties("${myBuildDir}/pom-generated.xml" PROPERTIES GENERATED TRUE)
 
 	Find_Package(Maven)
 	if    (MAVEN_FOUND)
@@ -748,14 +762,16 @@ if    (BUILD_${myName}_AIINTERFACE)
 				"${myMavenInstallStubFile_interface}"
 			COMMAND "${MVN_BIN}"
 				${MVN_ATTRIBUTES_DEFAULT}
-				"-DpomFile=${myBuildDir}/pom-generated.xml"
+#				"-DpomFile=${myBuildDir}/pom-generated.xml"
+				"-DpomFile=${myBuildDir}/pom.xml"
 				"-Dfile=${myBuildDir}/${myBinJarFile}"
 				"-Dsources=${myBuildDir}/${mySrcJarFile}"
+				"-Dversion=${myVersion}"
 				"install:install-file"
 			COMMAND "${CMAKE_COMMAND}"
 				"-E" "touch" "${myMavenInstallStubFile_interface}"
 			DEPENDS
-				"${myBuildDir}/pom-generated.xml"
+#				"${myBuildDir}/pom-generated.xml"
 				"${myBuildDir}/${myBinJarFile}"
 				"${myBuildDir}/${mySrcJarFile}"
 			WORKING_DIRECTORY

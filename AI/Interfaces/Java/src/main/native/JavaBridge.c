@@ -33,13 +33,13 @@ static const struct SAIInterfaceCallback* callback = NULL;
 static struct Properties* jvmCfgProps = NULL;
 
 static size_t  skirmishAIId_sizeMax = 0;
-static size_t* skirmishAIId_skirmishAiImpl;
-
-static size_t   skirmishAiImpl_sizeMax = 0;
-static size_t   skirmishAiImpl_size = 0;
-static char**   skirmishAiImpl_className;
-static jobject* skirmishAiImpl_instance;
-static jobject* skirmishAiImpl_classLoader;
+// static size_t* skirmishAIId_skirmishAiImpl;
+// 
+// static size_t   skirmishAiImpl_sizeMax = 0;
+// static size_t   skirmishAiImpl_size = 0;
+// static char**   skirmishAiImpl_className;
+// static jobject* skirmishAiImpl_instance;
+// static jobject* skirmishAiImpl_classLoader;
 
 // vars used to integrate the JVM
 // it is loaded at runtime, not at load-time
@@ -62,8 +62,10 @@ static jclass g_cls_aiCallback = NULL;
 /// AI Callback Constructor: AICallback(int skirmishAIId)
 static jmethodID g_m_aiCallback_ctor_I = NULL;
 
-/// Basic AI interface.
-static jclass g_cls_ai_int = NULL;
+// /// Global AI-events receiver class.
+// static jclass g_cls_ai_evts_rec = NULL;
+/// Global AI-events receiver instance.
+static jobject g_obj_ai_evts_rec = NULL;
 
 
 // ### General helper functions following ###
@@ -231,7 +233,7 @@ static size_t java_createClassPath(char* classPathStr, const size_t classPathStr
  * {spring-data-dir}/{SKIRMISH_AI_DATA_DIR}/{ai-name}/common/jlib/
  * {spring-data-dir}/{SKIRMISH_AI_DATA_DIR}/{ai-name}/common/jlib/[*].jar
  */
-static size_t java_createAIClassPath(const char* shortName, const char* version,
+/*static size_t java_createAIClassPath(const char* shortName, const char* version,
 		char** classPathParts, const size_t classPathParts_sizeMax) {
 
 	size_t classPathParts_size = 0;
@@ -336,70 +338,70 @@ static size_t java_createAIClassPath(const char* shortName, const char* version,
 	FREE(jarFiles);
 
 	return classPathParts_size;
-}
+}*/
 
-static jobject java_createAIClassLoader(JNIEnv* env,
-		const char* shortName, const char* version) {
-
-
-	jobject o_jClsLoader = NULL;
-
-	static const size_t classPathParts_sizeMax = 512;
-	char**              classPathParts = (char**) calloc(classPathParts_sizeMax, sizeof(char*));
-	const size_t        classPathParts_size =
-			java_createAIClassPath(shortName, version, classPathParts, classPathParts_sizeMax);
-
-	jobjectArray o_cppURLs = jniUtil_createURLArray(env, classPathParts_size);
-	if (o_cppURLs != NULL) {
-#ifdef _WIN32
-		static const char* FILE_URL_PREFIX = "file:///";
-#else // _WIN32
-		static const char* FILE_URL_PREFIX = "file://";
-#endif // _WIN32
-		size_t cpp;
-		for (cpp = 0; cpp < classPathParts_size; ++cpp) {
-			#ifdef _WIN32
-			// we can not use windows path separators in file URLs
-			util_strReplaceChar(classPathParts[cpp], '\\', '/');
-			#endif
-
-			char* str_fileUrl = util_allocStrCat(2, FILE_URL_PREFIX, classPathParts[cpp]);
-			// TODO: check/test if this is allowed/ok
-			FREE(classPathParts[cpp]);
-			simpleLog_logL(SIMPLELOG_LEVEL_FINE,
-					"Skirmish AI %s %s class-path part %i: \"%s\"",
-					shortName, version, cpp, str_fileUrl);
-			jobject jurl_fileUrl = jniUtil_createURLObject(env, str_fileUrl);
-			FREE(str_fileUrl);
-			if (jurl_fileUrl == NULL) {
-				simpleLog_logL(SIMPLELOG_LEVEL_ERROR,
-						"Skirmish AI %s %s class-path part %i (\"%s\"): failed to create a URL",
-						shortName, version, cpp, str_fileUrl);
-				o_cppURLs = NULL;
-				break;
-			}
-			const bool inserted = jniUtil_insertURLIntoArray(env, o_cppURLs, cpp, jurl_fileUrl);
-			if (!inserted) {
-				simpleLog_logL(SIMPLELOG_LEVEL_ERROR,
-						"Skirmish AI %s %s class-path part %i (\"%s\"): failed to insert",
-						shortName, version, cpp, str_fileUrl);
-				o_cppURLs = NULL;
-				break;
-			}
-		}
-	}
-
-	if (o_cppURLs != NULL) {
-		o_jClsLoader = jniUtil_createURLClassLoader(env, o_cppURLs);
-		if (o_jClsLoader != NULL) {
-			o_jClsLoader = jniUtil_makeGlobalRef(env, o_jClsLoader, "Skirmish AI class-loader");
-		}
-	}
-
-	FREE(classPathParts);
-
-	return o_jClsLoader;
-}
+// static jobject java_createAIClassLoader(JNIEnv* env,
+// 		const char* shortName, const char* version) {
+// 
+// #ifdef _WIN32
+// 	static const char* FILE_URL_PREFIX = "file:///";
+// #else // _WIN32
+// 	static const char* FILE_URL_PREFIX = "file://";
+// #endif // _WIN32
+// 
+// 	jobject o_jClsLoader = NULL;
+// 
+// 	static const size_t classPathParts_sizeMax = 512;
+// 	char**              classPathParts = (char**) calloc(classPathParts_sizeMax, sizeof(char*));
+// 	const size_t        classPathParts_size =
+// 			java_createAIClassPath(shortName, version, classPathParts, classPathParts_sizeMax);
+// 
+// 	jobjectArray o_cppURLs = jniUtil_createURLArray(env, classPathParts_size);
+// 	if (o_cppURLs != NULL) {
+// 		size_t cpp;
+// 		for (cpp = 0; cpp < classPathParts_size; ++cpp) {
+// 			#ifdef _WIN32
+// 			// we can not use windows path separators in file URLs
+// 			util_strReplaceChar(classPathParts[cpp], '\\', '/');
+// 			#endif
+// 
+// 			char* str_fileUrl = util_allocStrCat(2, FILE_URL_PREFIX, classPathParts[cpp]);
+// 			// TODO: check/test if this is allowed/ok
+// 			FREE(classPathParts[cpp]);
+// 			simpleLog_logL(SIMPLELOG_LEVEL_FINE,
+// 					"Skirmish AI %s %s class-path part %i: \"%s\"",
+// 					shortName, version, cpp, str_fileUrl);
+// 			jobject jurl_fileUrl = jniUtil_createURLObject(env, str_fileUrl);
+// 			FREE(str_fileUrl);
+// 			if (jurl_fileUrl == NULL) {
+// 				simpleLog_logL(SIMPLELOG_LEVEL_ERROR,
+// 						"Skirmish AI %s %s class-path part %i (\"%s\"): failed to create a URL",
+// 						shortName, version, cpp, str_fileUrl);
+// 				o_cppURLs = NULL;
+// 				break;
+// 			}
+// 			const bool inserted = jniUtil_insertURLIntoArray(env, o_cppURLs, cpp, jurl_fileUrl);
+// 			if (!inserted) {
+// 				simpleLog_logL(SIMPLELOG_LEVEL_ERROR,
+// 						"Skirmish AI %s %s class-path part %i (\"%s\"): failed to insert",
+// 						shortName, version, cpp, str_fileUrl);
+// 				o_cppURLs = NULL;
+// 				break;
+// 			}
+// 		}
+// 	}
+// 
+// 	if (o_cppURLs != NULL) {
+// 		o_jClsLoader = jniUtil_createURLClassLoader(env, o_cppURLs);
+// 		if (o_jClsLoader != NULL) {
+// 			o_jClsLoader = jniUtil_makeGlobalRef(env, o_jClsLoader, "Skirmish AI class-loader");
+// 		}
+// 	}
+// 
+// 	FREE(classPathParts);
+// 
+// 	return o_jClsLoader;
+// }
 
 /**
  * Load the interfaces JVM properties file.
@@ -506,6 +508,7 @@ static bool java_createNativeLibsPath(char* libraryPath, const size_t libraryPat
 
 	return true;
 }
+
 static bool java_createJavaVMInitArgs(struct JavaVMInitArgs* vm_args, const struct Properties* jvmProps) {
 
 	// ### evaluate JNI version to use ###
@@ -908,37 +911,15 @@ bool java_preloadJNIEnv() {
 }
 
 
-bool java_initStatic(int _interfaceId,
-		const struct SAIInterfaceCallback* _callback) {
-
-	interfaceId = _interfaceId;
-	callback = _callback;
+/**
+ * Loads the JVM dynamically (at run-time, instead of at link-/startup-time).
+ */
+static bool java_loadJVM() {
 
 	// Read the JVM properties config file
 	jvmCfgProps = (struct Properties*) malloc(sizeof(struct Properties));
 	java_readJvmCfgFile(jvmCfgProps);
 
-	skirmishAIId_sizeMax   = callback->SkirmishAIs_getSize(interfaceId);
-	skirmishAiImpl_sizeMax = skirmishAIId_sizeMax;
-	skirmishAiImpl_size    = 0;
-
-	skirmishAIId_skirmishAiImpl = (size_t*) calloc(skirmishAIId_sizeMax, sizeof(size_t));
-	size_t t;
-	for (t = 0; t < skirmishAIId_sizeMax; ++t) {
-		skirmishAIId_skirmishAiImpl[t] = 999999;
-	}
-
-	skirmishAiImpl_className   = (char**)      calloc(skirmishAiImpl_sizeMax, sizeof(char*));
-	skirmishAiImpl_instance    = (jobject*)    calloc(skirmishAiImpl_sizeMax, sizeof(jobject));
-	skirmishAiImpl_classLoader = (jobject*)    calloc(skirmishAiImpl_sizeMax, sizeof(jobject));
-	size_t sai;
-	for (sai = 0; sai < skirmishAiImpl_sizeMax; ++sai) {
-		skirmishAiImpl_className[sai]   = NULL;
-		skirmishAiImpl_instance[sai]    = NULL;
-		skirmishAiImpl_classLoader[sai] = NULL;
-	}
-
-	// dynamically load the JVM
 	char* jreLocationFile = callback->DataDirs_allocatePath(interfaceId,
 			JRE_LOCATION_FILE, false, false, false, false);
 
@@ -1010,6 +991,44 @@ bool java_initStatic(int _interfaceId,
 		}
 	}
 
+	return true;
+}
+
+bool java_initStatic(int _interfaceId,
+		const struct SAIInterfaceCallback* _callback) {
+
+	interfaceId = _interfaceId;
+	callback = _callback;
+
+	// Read the JVM properties config file
+	jvmCfgProps = (struct Properties*) malloc(sizeof(struct Properties));
+	java_readJvmCfgFile(jvmCfgProps);
+
+ 	skirmishAIId_sizeMax   = callback->SkirmishAIs_getSize(interfaceId);
+// 	skirmishAiImpl_sizeMax = skirmishAIId_sizeMax;
+// 	skirmishAiImpl_size    = 0;
+// 
+// 	skirmishAIId_skirmishAiImpl = (size_t*) calloc(skirmishAIId_sizeMax, sizeof(size_t));
+// 	size_t t;
+// 	for (t = 0; t < skirmishAIId_sizeMax; ++t) {
+// 		skirmishAIId_skirmishAiImpl[t] = 999999;
+// 	}
+// 
+// 	skirmishAiImpl_className   = (char**)      calloc(skirmishAiImpl_sizeMax, sizeof(char*));
+// 	skirmishAiImpl_instance    = (jobject*)    calloc(skirmishAiImpl_sizeMax, sizeof(jobject));
+// 	skirmishAiImpl_classLoader = (jobject*)    calloc(skirmishAiImpl_sizeMax, sizeof(jobject));
+// 	size_t sai;
+// 	for (sai = 0; sai < skirmishAiImpl_sizeMax; ++sai) {
+// 		skirmishAiImpl_className[sai]   = NULL;
+// 		skirmishAiImpl_instance[sai]    = NULL;
+// 		skirmishAiImpl_classLoader[sai] = NULL;
+// 	}
+
+	const bool jvmLoaded = java_loadJVM();
+	if (!jvmLoaded) {
+		return false;
+	}
+
 	java_establishJavaEnv();
 	JNIEnv* env = java_getJNIEnv();
 	bool success = (env != NULL);
@@ -1053,11 +1072,11 @@ static jobject java_createAICallback(JNIEnv* env, const struct SSkirmishAICallba
 
 bool java_releaseStatic() {
 
-	FREE(skirmishAIId_skirmishAiImpl);
-
-	FREE(skirmishAiImpl_className);
-	FREE(skirmishAiImpl_instance);
-	FREE(skirmishAiImpl_classLoader);
+// 	FREE(skirmishAIId_skirmishAiImpl);
+//
+// 	FREE(skirmishAiImpl_className);
+// 	FREE(skirmishAiImpl_instance);
+// 	FREE(skirmishAiImpl_classLoader);
 
 	sharedLib_unload(jvmSharedLib);
 	jvmSharedLib = NULL;
@@ -1080,32 +1099,46 @@ static bool java_loadSkirmishAI(JNIEnv* env,
 	STRCPY_T(classNameP, classNameP_sizeMax, className);
 	util_strReplaceChar(classNameP, '.', '/');*/
 
-	// get the AIs private class-loader
-	jobject o_global_aiClassLoader =
-			java_createAIClassLoader(env, shortName, version);
-	if (o_global_aiClassLoader == NULL) { return false; }
-	*o_aiClassLoader = o_global_aiClassLoader;
+// 	// get the AIs private class-loader
+// 	jobject o_global_aiClassLoader =
+// 			java_createAIClassLoader(env, shortName, version);
+// 	if (o_global_aiClassLoader == NULL) { return false; }
+// 	*o_aiClassLoader = o_global_aiClassLoader;
 
-	// get the AI interface (from AIInterface.jar)
-	if (g_cls_ai_int == NULL) {
-		g_cls_ai_int = jniUtil_findClass(env, INT_AI);
-		if (g_cls_ai_int == NULL) { return false; }
-		g_cls_ai_int = jniUtil_makeGlobalRef(env, g_cls_ai_int, "AI interface class");
-		if (g_cls_ai_int == NULL) { return false; }
+	// get the global AI-events receiver class (from AIInterface.jar)
+	if (g_obj_ai_evts_rec == NULL) {
+		
+		START FELIX
+
+		START AI INTERFACE BUNDLE
+
+		FETCH AI EVENTS RECEIVER SERVICE:
+		jclass cls_ai_evts_rec = jniUtil_findClass(env, CLS_AI_EVTS_REC);
+		if (cls_ai_evts_rec == NULL) { return false; }
+		g_obj_ai_evts_rec = ;
+		/*g_cls_ai_evts_rec = jniUtil_makeGlobalRef(env, g_cls_ai_evts_rec, "AI -events receiver class");
+		if*/ (g_cls_ai_evts_rec == NULL) { return false; }
 	}
 
 	// get the AI implementation class (from SkirmishAI.jar)
+	//jclass cls_ai = jniUtil_findClassThroughLoader(env, o_global_aiClassLoader,
+	//		className);
+	// HACK first try the OO AI Factory, which instantiates className internally; if not available, use className directly (probably only NullJavaAI)
 	jclass cls_ai = jniUtil_findClassThroughLoader(env, o_global_aiClassLoader,
-			className);
-	if (cls_ai == NULL) { return false; }
+			"com.springrts.ai.oo.OOAIFactory");
+	if (cls_ai == NULL) {
+		cls_ai = jniUtil_findClassThroughLoader(env, o_global_aiClassLoader,
+				className);
+		if (cls_ai == NULL) { return false; }
+	}
 
-	const bool implementsAIInt = (bool) (*env)->IsAssignableFrom(env, cls_ai, g_cls_ai_int);
+	const bool implementsAIInt = (bool) (*env)->IsAssignableFrom(env, cls_ai, g_cls_ai_evts_rec);
 	bool hasException = (*env)->ExceptionCheck(env);
 	if (!implementsAIInt || hasException) {
 		simpleLog_logL(SIMPLELOG_LEVEL_ERROR,
-				"AI class not assignable from interface "INT_AI": %s", className);
+				"AI class not assignable from interface "CLS_AI_EVTS_REC": %s", className);
 		simpleLog_logL(SIMPLELOG_LEVEL_ERROR, "possible reasons (this list could be incomplete):");
-		simpleLog_logL(SIMPLELOG_LEVEL_ERROR, "* "INT_AI" interface not implemented");
+		simpleLog_logL(SIMPLELOG_LEVEL_ERROR, "* "CLS_AI_EVTS_REC" interface not implemented");
 		simpleLog_logL(SIMPLELOG_LEVEL_ERROR, "* The AI is not compiled for the Java AI Interface version in use");
 		if (hasException) {
 			(*env)->ExceptionDescribe(env);

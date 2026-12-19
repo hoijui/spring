@@ -54,18 +54,19 @@ BEGIN {
 
 	aiFloat3Class       = "AIFloat3";
 
-	myOOAIClass          = "OOAI";
-	myOOAIInterface      = "I" myOOAIClass;
+	myOOAIClassBase       = "OOAI";
+	myOOAIFactoryClass   = myOOAIClassBase "Factory";
+	myOOAIInterface      = "I" myOOAIClassBase;
 	myOOAIAbstractClass  = "AbstractOOAI";
 	myOOEventAIClass     = "OOEventAI";
 	myOOEventAIInterface = "I" myOOEventAIClass;
-	myOOAIFile               = JAVA_GENERATED_SOURCE_DIR "/" myMainPkgD "/" myOOAIClass ".java";
+	myOOAIFactoryFile        = JAVA_GENERATED_SOURCE_DIR "/" myMainPkgD "/" myOOAIFactoryClass ".java";
 	myOOAIInterfaceFile      = JAVA_GENERATED_SOURCE_DIR "/" myMainPkgD "/" myOOAIInterface ".java";
 	myOOAIAbstractFile       = JAVA_GENERATED_SOURCE_DIR "/" myMainPkgD "/" myOOAIAbstractClass ".java";
 	myOOEventAIFile          = JAVA_GENERATED_SOURCE_DIR "/" myMainPkgD "/" myOOEventAIClass ".java";
 	myOOEventAIInterfaceFile = JAVA_GENERATED_SOURCE_DIR "/" myMainPkgD "/" myOOEventAIInterface ".java";
 
-	printOOAIHeader(myOOAIFile, myOOAIClass);
+	printOOAIHeader(myOOAIFactoryFile, myOOAIFactoryClass);
 	printOOAIHeader(myOOAIInterfaceFile, myOOAIInterface);
 	printOOAIHeader(myOOAIAbstractFile, myOOAIAbstractClass);
 	printOOEventAIHeader(myOOEventAIFile);
@@ -86,7 +87,7 @@ function printOOAIHeader(outFile, clsName) {
 	if (clsName != myOOAIInterface) {
 		print("import " myParentPkgA ".AI;") >> outFile;
 	}
-	if (clsName == myOOAIClass) {
+	if (clsName == myOOAIFactoryClass) {
 		print("import " myParentPkgA ".AICallback;") >> outFile;
 		print("import " myMainPkgA ".clb.WrappOOAICallback;") >> outFile;
 		print("import " myMainPkgA ".clb.WrappUnit;") >> outFile;
@@ -106,9 +107,11 @@ function printOOAIHeader(outFile, clsName) {
 
 	_type       = "abstract class";
 	_extends    = "";
-	_implements = " implements " myOOAIInterface ", AI";
-	if (clsName == myOOAIAbstractClass) {
-		_extends = " extends " myOOAIClass;
+	_implements = " implements ";
+	if (clsName == myOOAIFactoryClass) {
+		_implements = _implements "AI";
+	} else {
+		_implements = _implements myOOAIInterface;
 	}
 	if (clsName == myOOAIInterface) {
 		_type       = "interface";
@@ -117,9 +120,10 @@ function printOOAIHeader(outFile, clsName) {
 	print("public " _type " " clsName _extends _implements " {") >> outFile;
 	print("") >> outFile;
 
-	if (clsName == myOOAIClass) {
+	if (clsName == myOOAIFactoryClass) {
 		print("\t" "private AICallback   clb   = null;") >> outFile;
 		print("\t" "private OOAICallback clbOO = null;") >> outFile;
+		print("\t" "private java.util.Map<Integer, " myOOAIInterface "> aiInstances = new java.util.HashMap<Integer, " myOOAIInterface ">();") >> outFile;
 		print("") >> outFile;
 	}
 }
@@ -137,7 +141,7 @@ function printOOEventAIHeader(outFile) {
 	print("") >> outFile;
 	print("") >> outFile;
 	print("import " myParentPkgA ".AI;") >> outFile;
-	print("import " myMainPkgA "." myOOAIClass ";") >> outFile;
+	print("import " myMainPkgA "." myOOAIAbstractClass ";") >> outFile;
 	print("import " myPkgEvtA ".*;") >> outFile;
 	print("import " myPkgClbA ".*;") >> outFile;
 	print("") >> outFile;
@@ -148,7 +152,7 @@ function printOOEventAIHeader(outFile) {
 	print(" * @version	GENERATED") >> outFile;
 	print(" */") >> outFile;
 	if (outFile == myOOEventAIFile) {
-		print("public abstract class " myOOEventAIClass " extends " myOOAIClass " implements " myOOEventAIInterface ", AI {") >> outFile;
+		print("public abstract class " myOOEventAIClass " extends " myOOAIAbstractClass " implements " myOOEventAIInterface ", AI {") >> outFile;
 	} else {
 		print("public interface " myOOEventAIInterface " {") >> outFile;
 	}
@@ -315,45 +319,75 @@ function printEventOO(ind_evt_em) {
 		_condRet = "_ret = ";
 	}
 
-	print("") >> myOOAIFile;
+	print("") >> myOOAIFactoryFile;
 
 	if (!_equalMethod) {
 		ooParamNames_em = removeParamTypes(ooParams_em);
-		print("\t" "@Override") >> myOOAIFile;
-		print("\t" "public final " retType_em " " name_em "(" params_em ") {") >> myOOAIFile;
-		print("") >> myOOAIFile;
+		print("\t" "@Override") >> myOOAIFactoryFile;
+		print("\t" "public final " retType_em " " name_em "(" params_em ") {") >> myOOAIFactoryFile;
+		print("") >> myOOAIFactoryFile;
 
 		if (!_isVoid) {
-			print("\t\t" retType_em " _ret;") >> myOOAIFile;
-			print("") >> myOOAIFile;
+			print("\t\t" retType_em " _ret;") >> myOOAIFactoryFile;
+			print("") >> myOOAIFactoryFile;
 		}
 		if (conversionCode_pre != "") {
-			print(conversionCode_pre) >> myOOAIFile;
+			print(conversionCode_pre) >> myOOAIFactoryFile;
 		}
 
-		print("\t\t" _condRet "this." name_em "(" ooParamNames_em ");") >> myOOAIFile;
+		print("\t\t" _condRet "this." name_em "(" ooParamNames_em ");") >> myOOAIFactoryFile;
 
 		if (conversionCode_post != "") {
-			print(conversionCode_post) >> myOOAIFile;
+			print(conversionCode_post) >> myOOAIFactoryFile;
 		}
 		if (!_isVoid) {
-			print("") >> myOOAIFile;
-			print("\t\t" "return _ret;") >> myOOAIFile;
+			print("") >> myOOAIFactoryFile;
+			print("\t\t" "return _ret;") >> myOOAIFactoryFile;
 		}
 
-		print("\t" "}") >> myOOAIFile;
+		print("\t" "}") >> myOOAIFactoryFile;
 	}
 
-	printFunctionComment_Common(myOOAIFile, evts_docComment, ind_evt_em, "\t");
-	print("\t" "@Override") >> myOOAIFile;
-	if (retType_em == "int") {
-		print("\t" "public " retType_em " " name_em "(" ooParams_em ") { return 0; }") >> myOOAIFile;
+	ooParamsNoId_em = ooParams_em;
+	if (name_em != "init") {
+		sub(/^int skirmishAIId/, "", ooParamsNoId_em);
+	}
+	sub(/^, /, "", ooParamsNoId_em);
+	ooParamNamesNoId_em = removeParamTypes(ooParamsNoId_em);
+
+	printFunctionComment_Common(myOOAIFactoryFile, evts_docComment, ind_evt_em, "\t");
+	if (_isVoid) {
+		_condHasRet = "";
 	} else {
-		print("Warning: No default return value given for event return-type " retType_em);
-		print("\t" "public abstract " retType_em " " name_em "(" ooParams_em ");") >> myOOAIFile;
+		_condHasRet = "return ";
 	}
+	if (_equalMethod) {
+		print("\t" "@Override") >> myOOAIFactoryFile;
+	}
+	print("\t" "public " retType_em " " name_em "(" ooParams_em ") {") >> myOOAIFactoryFile;
+	if (name_em == "init") {
+		print("") >> myOOAIFactoryFile;
+		print("\t\t" "try {") >> myOOAIFactoryFile;
+		print("\t\t\t" "String aiClassName = oo_callback.getSkirmishAI().getInfo().getValueByKey(\"className\");") >> myOOAIFactoryFile;
+		print("\t\t\t" "Class<" myOOAIInterface "> aiClass = (Class<" myOOAIInterface ">) Class.forName(aiClassName);") >> myOOAIFactoryFile;
+		print("\t\t\t" "java.lang.reflect.Constructor aiCtor = aiClass.getConstructor();") >> myOOAIFactoryFile;
+		print("\t\t\t" myOOAIInterface " aiInstance = (" myOOAIInterface ") aiCtor.newInstance();") >> myOOAIFactoryFile;
+		print("\t\t\t" "aiInstances.put(skirmishAIId, aiInstance);") >> myOOAIFactoryFile;
+		print("\t\t" "} catch (Exception ex) {") >> myOOAIFactoryFile;
+		print("\t\t\t" "return -37;") >> myOOAIFactoryFile;
+		print("\t\t" "}") >> myOOAIFactoryFile;
+	}
+	if (name_em == "release") {
+		print("") >> myOOAIFactoryFile;
+		print("\t\t" "int _ret = aiInstances.get(skirmishAIId)." name_em "(" ooParamNamesNoId_em ");") >> myOOAIFactoryFile;
+		print("\t\t" "aiInstances.remove(skirmishAIId);") >> myOOAIFactoryFile;
+		print("\t\t" "return _ret;") >> myOOAIFactoryFile;
+	} else {
+		print("\t\t" _condHasRet "aiInstances.get(skirmishAIId)." name_em "(" ooParamNamesNoId_em ");") >> myOOAIFactoryFile;
+	}
+	print("\t" "}") >> myOOAIFactoryFile;
 
-	ooParamsCleaned_em = ooParams_em;
+	ooParamsCleaned_em = ooParamsNoId_em;
 	gsub(/ oo_/, " ", ooParamsCleaned_em);
 
 	print("") >> myOOAIInterfaceFile;
@@ -363,9 +397,14 @@ function printEventOO(ind_evt_em) {
 	print("") >> myOOAIAbstractFile;
 	printFunctionComment_Common(myOOAIAbstractFile, evts_docComment, ind_evt_em, "\t");
 	print("\t" "@Override") >> myOOAIAbstractFile;
-	print("\t" "public " retType_em " " name_em "(" ooParamsCleaned_em ") {") >> myOOAIAbstractFile;
-	print("\t\t" "return 0; // signaling: OK") >> myOOAIAbstractFile;
-	print("\t" "}") >> myOOAIAbstractFile;
+	if (retType_em == "int") {
+		print("\t" "public " retType_em " " name_em "(" ooParamsCleaned_em ") {") >> myOOAIAbstractFile;
+		print("\t\t" "return 0; // signaling: OK") >> myOOAIAbstractFile;
+		print("\t" "}") >> myOOAIAbstractFile;
+	} else {
+		print("Warning: No default return value given for event return-type " retType_em);
+		print("\t" "public abstract " retType_em " " name_em "(" ooParamsNoId_em ");") >> myOOAIAbstractFile;
+	}
 
 	printOOEventWrapper(retType_em, name_em, ooParamsCleaned_em, meta_em, ind_evt_em);
 }
@@ -613,13 +652,13 @@ END {
 
 	printEventsOO();
 
-	printOOAIEnd(myOOAIFile);
+	printOOAIEnd(myOOAIFactoryFile);
 	printOOAIEnd(myOOAIInterfaceFile);
 	printOOAIEnd(myOOAIAbstractFile);
 	printOOEventAIEnd(myOOEventAIFile);
 	printOOEventAIEnd(myOOEventAIInterfaceFile);
 
-	close(myOOAIFile);
+	close(myOOAIFactoryFile);
 	close(myOOAIInterfaceFile);
 	close(myOOAIAbstractFile);
 	close(myOOEventAIFile);
