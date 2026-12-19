@@ -1,7 +1,7 @@
 /* This file is part of the Spring engine (GPL v2 or later), see LICENSE.html */
 
-#ifndef PATHFINDER_H
-#define PATHFINDER_H
+#ifndef _PATH_FINDER_H
+#define _PATH_FINDER_H
 
 #include <cstdlib>
 #include "IPath.h"
@@ -26,40 +26,33 @@ public:
 #endif
 
 	/**
-	Gives a detailed path from given starting location to target defined in CPathFinderDef,
-	whenever any such are available.
-	If no complete path was found, any path leading as "close" to target as possible will be
-	created, and SearchResult::OutOfRange will be returned.
-	Only when no "closer" position than the given starting location could be found no path
-	is created, and SearchResult::CantGetCloser is returned.
-	Path resolution: 2*SQUARE_SIZE
-	Params:
-		moveData
-			MoveData defining the footprint of the unit requesting the path.
-
-		startPos
-			The starting location of the path. (Projected onto (x,z).)
-
-		pfDef
-			Object defining the target/goal of the search.
-			Could also be used to put constraints on the searchspace used.
-
-		path
-			If any path could be found, it will be generated and put into this structure.
-
-		moveMathOpt
-			MoveMath options. Used to tell what types of objects that could be considered
-			as blocking objects.
-
-		exactPath
-			Overrides the return of the "closest" path. If this option is true, a path is
-			returned only if it's completed all the way to the goal defined in pfDef.
-			All SearchResult::OutOfRange are then turned into SearchResult::CantGetCloser.
-
-		maxSearchedNodes
-			The maximum number of nodes/squares the search are allowed to analyze.
-			This restriction could be used in cases where CPU-consumption are critical.
-	*/
+	 * Gives a detailed path from given starting location to target defined in CPathFinderDef,
+	 * whenever any such are available.
+	 * If no complete path was found, any path leading as "close" to target as possible will be
+	 * created, and SearchResult::OutOfRange will be returned.
+	 * Only when no "closer" position than the given starting location could be found no path
+	 * is created, and SearchResult::CantGetCloser is returned.
+	 * Path resolution: 2*SQUARE_SIZE
+	 * @param moveData
+	 *        MoveData defining the footprint of the unit requesting the path.
+	 * @param startPos
+	 *        The starting location of the path. (Projected onto (x,z).)
+	 * @param pfDef
+	 *        Object defining the target/goal of the search.
+	 *        Could also be used to put constraints on the searchspace used.
+	 * @param path
+	 *        If any path could be found, it will be generated and put into this structure.
+	 * @param moveMathOpt
+	 *        MoveMath options. Used to tell what types of objects that could be considered
+	 *        as blocking objects.
+	 * @param exactPath
+	 *        Overrides the return of the "closest" path. If this option is true, a path is
+	 *        returned only if it's completed all the way to the goal defined in pfDef.
+	 *        All SearchResult::OutOfRange are then turned into SearchResult::CantGetCloser.
+	 * @param maxSearchedNodes
+	 *        The maximum number of nodes/squares the search are allowed to analyze.
+	 *        This restriction could be used in cases where CPU-consumption are critical.
+	 */
 	SearchResult GetPath(const MoveData& moveData, const float3 startPos,
 	                     const CPathFinderDef& pfDef, Path& path,
 	                     bool testMobile, bool exactPath = false,
@@ -69,15 +62,15 @@ public:
 	SearchResult GetPath(const MoveData& moveData, const std::vector<float3>& startPos,
 	                     const CPathFinderDef& pfDef, Path& path, int ownerId = 0);
 
-	//Minimum distance between two waypoints.
+	/// Minimum distance between two waypoints.
 	enum { PATH_RESOLUTION = 2 * SQUARE_SIZE };
 
-	/** Enable/disable heat mapping.
-
-	Heat mapping makes the pathfinder value unused paths more. Less path overlap should
-	make units behave more intelligently.
-
-	*/
+	/**
+	 * Enable/disable heat mapping.
+	 *
+	 * Heat mapping makes the pathfinder value unused paths more. Less path overlap should
+	 * make units behave more intelligently.
+	 */
 	void InitHeatMap();
 	void SetHeatMapState(bool enabled);
 	bool GetHeatMapState() { return heatMapping; }
@@ -103,9 +96,9 @@ private:
 		float currentCost;
 		int2 square;
 		int sqr;
-		inline bool operator< (const OpenSquare& os){return cost < os.cost;};
-		inline bool operator> (const OpenSquare& os){return cost > os.cost;};
-		inline bool operator==(const OpenSquare& os){return sqr == os.sqr;};
+		inline bool operator< (const OpenSquare& os) { return cost < os.cost; };
+		inline bool operator> (const OpenSquare& os) { return cost > os.cost; };
+		inline bool operator==(const OpenSquare& os) { return sqr == os.sqr; };
 	};
 
 	struct lessCost : public std::binary_function<OpenSquare*, OpenSquare*, bool> {
@@ -119,7 +112,7 @@ private:
 		float cost;
 	};
 
-	class myVector{
+	class myVector {
 	public:
 		typedef OpenSquare* value_type;
 		typedef int size_type;
@@ -226,10 +219,10 @@ private:
 
 	bool heatMapping;
 	std::vector<std::vector<HeatMapValue> > heatmap;
-	int heatMapOffset;  // heatmap values are relative to this
+	int heatMapOffset;  ///< heatmap values are relative to this
 
 public:
-	void Draw(void);
+	void Draw();
 };
 
 class CPathFinderDef {
@@ -261,4 +254,4 @@ private:
 	int searchRadiusSq;
 };
 
-#endif // PATHFINDER_H
+#endif // _PATH_FINDER_H

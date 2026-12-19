@@ -847,7 +847,7 @@ boost::uint32_t CPathEstimator::GetPathChecksum()
 	return pathChecksum;
 }
 
-void CPathEstimator::Draw(void)
+void CPathEstimator::Draw()
 {
 	GML_RECMUTEX_LOCK(sel); // Draw
 

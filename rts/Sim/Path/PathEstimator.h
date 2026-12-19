@@ -1,7 +1,7 @@
 /* This file is part of the Spring engine (GPL v2 or later), see LICENSE.html */
 
-#ifndef PATHESTIMATOR_H
-#define PATHESTIMATOR_H
+#ifndef _PATH_ESTIMATOR_H
+#define _PATH_ESTIMATOR_H
 
 #include "IPath.h"
 #include "PathFinder.h"
@@ -51,7 +51,7 @@ public:
 	inline void operator delete(void* p, size_t size) { pfDealloc(p, size); }
 #endif
 
-	void Draw(void);
+	void Draw();
 
 
 	/**
@@ -195,7 +195,7 @@ private:
 
 	CPathCache* pathCache;
 
-	boost::uint32_t pathChecksum; ///< currently crc from the zip
+	boost::uint32_t pathChecksum; ///< currently CRC from the zip
 
 	boost::barrier *pathBarrier;
 
@@ -204,4 +204,4 @@ private:
 	int lastOffsetMessage, lastCostMessage;
 };
 
-#endif
+#endif // _PATH_ESTIMATOR_H

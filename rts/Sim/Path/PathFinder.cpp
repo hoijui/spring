@@ -769,7 +769,7 @@ void CPathFinderDef::Draw() const {
 	glSurfaceCircle(goal, sqrt(sqGoalRadius), 20);
 }
 
-void CPathFinder::Draw(void)
+void CPathFinder::Draw()
 {
 	glColor3f(0.7f,0.2f,0.2f);
 	glDisable(GL_TEXTURE_2D);
