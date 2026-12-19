@@ -238,7 +238,7 @@ sRAIUnitDef::sRAIUnitDef(const UnitDef *unitdef, IAICallback* cb, GlobalResource
 				CheckBuildOptions();
 			}
 		}
-		else if( ud->extractsMetal > 0 && !RM->isMetalMap )
+		else if( ud->extractsMetal > 0 && !RM->isResourceMap )
 		{
 			int NewUnitLimit=0;
 			for( int i=0; i<RM->RSize[0]; i++ )
@@ -1077,7 +1077,7 @@ for(map<int,sRAIUnitDef>::iterator iU=UDR.begin(); iU!=UDR.end(); iU++ )
 			case 4:
 				BLMetalL = BL[BLSize];
 				BL[BLSize]->Name="Metal Production (Extractor)";
-				if( ud->extractsMetal <= 0 || RM->isMetalMap ) break;
+				if( ud->extractsMetal <= 0 || RM->isResourceMap ) break;
 
 				fValue=2.0*UE[i][METALP] + 0.1*UE[i][ARMOR]*UE[i][METALP];
 
@@ -1087,7 +1087,7 @@ for(map<int,sRAIUnitDef>::iterator iU=UDR.begin(); iU!=UDR.end(); iU++ )
 			case 5:
 				BLMetal = BL[BLSize];
 				BL[BLSize]->Name="Metal Production";
-				if( UE[i][METALP] <= 0.0 || ud->needGeo || (ud->extractsMetal > 0.0 && !RM->isMetalMap) ) break;
+				if( UE[i][METALP] <= 0.0 || ud->needGeo || (ud->extractsMetal > 0.0 && !RM->isResourceMap) ) break;
 
 				fValue=2.0*UE[i][METALP] + 0.1*UE[i][ARMOR]*UE[i][METALP];
 				if( UE[i][ENERGYP] < 0.0f )
@@ -1467,7 +1467,7 @@ for(map<int,sRAIUnitDef>::iterator iud=UDR.begin(); iud!=UDR.end(); iud++ )
 	}
 
 	// Adjusts the buildlist for useage on a metalmap
-	if( RM->isMetalMap )
+	if( RM->isResourceMap )
 	{
 		*l<<"\n Check '"+BLMetal->Name+" Build-List' for usage on a metal map.";
 		float Low=-1.0;

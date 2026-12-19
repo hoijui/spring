@@ -317,7 +317,7 @@ GlobalTerrainMap::GlobalTerrainMap(IAICallback* cb, cLogFile* l)
 	{
 		*l<<"\n   ";
 		*l<<"("<<i+1<<"), occupying "<<areaIU[i]->percentOfMap<<"% of the map ("<<areaIU[i]->percentMetal<<"% Metal) ";
-		if( areaIU[i]->isMetalMap ) *l<<"(MetalMap)";
+		if( areaIU[i]->isResourceMap ) *l<<"(ResourceMap)";
 		*l<<", has been detected with "<<areaIU[i]->sector.size()<<" sectors.";
 	}
 */

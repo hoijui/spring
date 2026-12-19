@@ -17,7 +17,6 @@
 #include "Map/Ground.h"
 #include "Sim/Misc/QuadField.h"
 #include "Sim/Misc/TeamHandler.h"
-#include "Sim/Misc/ResourceHandler.h"
 #include "Sim/MoveTypes/MoveType.h"
 #include "Sim/Units/UnitHandler.h"
 #include "Sim/Units/CommandAI/CommandAI.h"
@@ -394,13 +393,7 @@ void CSelectedUnitsAI::CreateUnitOrder(std::multimap<float,int>& out,int player)
 				// give weaponless units a long range to make them go to the back
 				range = 2000;
 			}
-			float cost = 0;
-			size_t ri = 0;
-			for (std::vector<float>::const_iterator rci = ud->resourceCost.begin(); rci != ud->resourceCost.end(); ++rci) {
-				cost += (*rci) * resourceHandler->GetResource(ri)->normalizationFactor;
-				ri++;
-			}
-			const float value = cost / unit->maxHealth * range;
+			const float value = ud->CalcCost() / unit->maxHealth * range;
 			out.insert(std::pair<float, int>(value, *ui));
 		}
 	}

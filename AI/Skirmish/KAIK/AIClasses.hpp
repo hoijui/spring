@@ -14,7 +14,7 @@ struct UnitDef;
 class IGlobalAICallback;
 class IAICallback;
 class IAICheats;
-class CMetalMap;
+class CResourceMap;
 class CMaths;
 class CPathFinder;
 class CUnitTable;
@@ -50,7 +50,7 @@ public:
 
 	CEconomyTracker* GetEcoTracker() { return ecoTracker; }
 	CBuildUp* GetBuildUp() { return buildupHandler; }
-	CMetalMap* GetMetalMap() { return metalMap; }
+	CResourceMap* GetResourceMap() { return resourceMap; }
 	CMaths* GetMathHandler() { return mathHandler; }
 	CPathFinder* GetPathFinder() { return pathFinder; }
 	CUnitTable* GetUnitTable() { return unitTable; }
@@ -73,7 +73,7 @@ private:
 
 	CEconomyTracker*        ecoTracker;
 	CBuildUp*               buildupHandler;
-	CMetalMap*              metalMap;
+	CResourceMap*              resourceMap;
 	CMaths*                 mathHandler;
 	CPathFinder*            pathFinder;
 	CUnitTable*             unitTable;
@@ -98,7 +98,7 @@ private:
 #define ccb GetCheatCallbackHandler()
 
 #define econTracker GetEcoTracker()
-#define mm GetMetalMap()
+#define mm GetResourceMap()
 #define bu GetBuildUp()
 #define math GetMathHandler()
 #define pather GetPathFinder()

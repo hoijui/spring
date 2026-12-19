@@ -21,6 +21,9 @@
 #include "System/Platform/errorhandler.h"
 #include "System/Util.h"
 
+#include <string>
+#include <vector>
+
 using namespace std;
 
 CR_BIND_DERIVED(CSmfReadMap, CReadMap, (""))
@@ -57,6 +60,11 @@ CSmfReadMap::CSmfReadMap(std::string mapname): file(mapname)
 	const float mod = (maxH - minH) / 65536.0f;
 
 	file.ReadHeightmap(heightmap, base, mod);
+
+	infoMapTypes.push_back("height");
+	infoMapTypes.push_back("grass");
+	infoMapTypes.push_back("metal");
+	infoMapTypes.push_back("type");
 
 	CReadMap::Initialize();
 
@@ -573,6 +581,10 @@ const char* CSmfReadMap::GetFeatureTypeName (int typeID)
 	return file.GetFeatureTypeName(typeID);
 }
 
+
+const std::vector<std::string>& CSmfReadMap::GetInfoMapNames() const {
+	return infoMapTypes;
+}
 
 unsigned char* CSmfReadMap::GetInfoMap(const std::string& name, MapBitmapInfo* bmInfo)
 {

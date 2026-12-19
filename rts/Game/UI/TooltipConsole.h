@@ -13,9 +13,9 @@ class float3;
 
 class CTooltipConsole : public CInputReceiver {
 	public:
-		CTooltipConsole(void);
-		~CTooltipConsole(void);
-		void Draw(void);
+		CTooltipConsole();
+		~CTooltipConsole();
+		void Draw();
 		bool IsAbove(int x,int y);
 		bool disabled;
 

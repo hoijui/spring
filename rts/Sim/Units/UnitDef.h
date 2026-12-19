@@ -10,6 +10,8 @@
 #include "float3.h"
 #include "Rendering/Icon.h"
 #include "Sim/Misc/GuiSoundSet.h"
+#include "Sim/Misc/ResourceEventListener.h"
+#include "Sim/Misc/ResourceVal.h"
 
 struct MoveData;
 struct WeaponDef;
@@ -27,10 +29,27 @@ struct UnitModelDef
 	std::map<std::string, std::string> textures;
 };
 
-struct UnitDef
+class UnitDef : public IResourceEventListener
 {
 public:
-	UnitDef() : valid(false) {}
+	UnitDef()
+		: valid(false)
+		, resourceUpkeep(0.0f)
+		, makeResource(0.0f)
+		//, convertResource(ResourceVal<float>(0.0f))
+		//, isResourceConverter(ResourceVal<bool>(false)))
+		, resourceCost(0.0f)
+		, extractsResource(false)
+		, extractRange(0.0f)
+		, windGenerator(0.0f)
+		, tidalGenerator(0.0f)
+		, resourceStorage(0.0f)
+		, extractSquare(false)
+		, cloakCost(0.0f)
+		, cloakCostMoving(0.0f)
+		, resourceCost_real(0.0f)
+		, resourceUpkeep_real(0.0f)
+	{}
 	~UnitDef();
 	S3DModel* LoadModel() const;
 
@@ -49,24 +68,30 @@ public:
 	int techLevel;
 	std::string gaia;
 
-	std::vector<float> resourceUpkeep;
-	std::vector<float> makeResource;		///< resource will always be created
+	ResourceVal<float> resourceUpkeep;
+	ResourceVal<float> makeResource;		///< resource will always be created
 	/**
 	 * Resource i will be converted to resource j at ratio convertResource[i][j]
 	 * when unit is on and enough of resource i can be drained.
 	 */
-	std::vector<std::vector<float> > convertResource;
-	std::vector<std::vector<bool> > isResourceConverter;
+	ResourceVal<ResourceVal<float> > convertResource;
+	ResourceVal<ResourceVal<bool> > isResourceConverter;
 	/// how much of each resource it costs to build this unit; has a cousin in CUnit
-	std::vector<float> resourceCost;
+	ResourceVal<float> resourceCost;
+	/**
+	 * Calculates a combined resources costs value,
+	 * using the nromalization factors for the resources.
+	 * This may be used for total cost comparison in statistics or by AIs.
+	 */
+	float CalcCost() const;
 	/// how long it takes to build this unit; has a cousin in CUnit
 	float buildTime;
-	std::vector<bool> extractsResource;
-	std::vector<float> extractRange;
-	std::vector<float> windGenerator;
-	std::vector<float> tidalGenerator;
-	std::vector<float> resourceStorage;
-	std::vector<bool> extractSquare;
+	ResourceVal<bool> extractsResource;
+	ResourceVal<float> extractRange;
+	ResourceVal<float> windGenerator;
+	ResourceVal<float> tidalGenerator;
+	ResourceVal<float> resourceStorage;
+	ResourceVal<bool> extractSquare;
 
 	float autoHeal;     ///< amount autohealed
 	float idleAutoHeal; ///< amount autohealed only during idling
@@ -289,8 +314,8 @@ public:
 
 	bool canCloak;									///< if the unit can cloak
 	bool startCloaked;								///< if the units want to start out cloaked
-	std::vector<float> cloakCost;					///< resource cost per second to stay cloaked when stationary
-	std::vector<float> cloakCostMoving;				///< resource cost per second when moving
+	ResourceVal<float> cloakCost;					///< resource cost per second to stay cloaked when stationary
+	ResourceVal<float> cloakCostMoving;				///< resource cost per second when moving
 	float decloakDistance;							///< if enemy unit come within this range decloaking is forced
 	bool decloakSpherical;							///< use a spherical test instead of a cylindrical test?
 	bool decloakOnFire;								///< should the unit decloak upon firing
@@ -398,8 +423,8 @@ public:
 	}
 
 private:
-	std::vector<float> resourceCost_real;
-	std::vector<float> resourceUpkeep_real;
+	ResourceVal<float> resourceCost_real;
+	ResourceVal<float> resourceUpkeep_real;
 	float buildTime_real;
 };
 

@@ -1,15 +1,19 @@
 /* This file is part of the Spring engine (GPL v2 or later), see LICENSE.html */
 
-#ifndef _RESOURCEHANDLER_H
-#define _RESOURCEHANDLER_H
+#ifndef _RESOURCE_HANDLER_H
+#define _RESOURCE_HANDLER_H
 
-#include <vector>
-#include <map>
 #include <boost/noncopyable.hpp>
 #include "creg/creg_cond.h"
 #include "Resource.h"
 
+#include <string>
+#include <vector>
+#include <set>
+#include <map>
+
 class CResourceMapAnalyzer;
+class IResourceEventListener;
 
 class CResourceHandler : public boost::noncopyable
 {
@@ -51,6 +55,20 @@ public:
 	 * Accesses a resource by name
 	 */
 	int GetResourceId(const std::string& resourceName) const;
+
+	/**
+	 * Registers a new resource event listener.
+	 * @param	listener the event listener to add
+	 * @param	initialize if true, the listener to be registered will receive
+	 *                     a ResourceAdded event for each resource that is
+	 *                     already enlisted
+	 */
+	void AddListener(IResourceEventListener* listener, bool initialize = true);
+	/**
+	 * Removes a registered resource event listener.
+	 * @param	listener the event listener to remove
+	 */
+	void RemoveListener(IResourceEventListener* listener);
 
 	/**
 	 * @brief	resource map
@@ -95,8 +113,6 @@ public:
 
 	size_t GetNumResources() const;
 
-//	bool IsMetal(int resourceId) const;
-//	bool IsEnergy(int resourceId) const;
 	int GetMetalId() const;
 	int GetEnergyId() const;
 
@@ -111,10 +127,12 @@ private:
 	std::vector<CResource> resources;
 	std::map<int, CResourceMapAnalyzer*> resourceMapAnalyzers;
 
+	std::set<IResourceEventListener*> listeners;
+
 	int metalResourceId;
 	int energyResourceId;
 };
 
 #define resourceHandler CResourceHandler::GetInstance()
 
-#endif // _RESOURCEHANDLER_H
+#endif // _RESOURCE_HANDLER_H

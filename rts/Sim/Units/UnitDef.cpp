@@ -52,6 +52,19 @@ S3DModel* UnitDef::LoadModel() const
 	return (udef->modelDef.model);
 }
 
+
+float UnitDef::CalcCost() const
+{
+	float cost = 0;
+
+	for (size_t ri = 0; ri < resourceHandler->GetNumResources(); ++ri) {
+		cost += resourceCost[ri] * resourceHandler->GetResource(ri)->normalizationFactor;
+		ri++;
+	}
+
+	return cost;
+}
+
 BuildInfo::BuildInfo(const std::string& name, const float3& p, int facing)
 {
 	def = unitDefHandler->GetUnitDefByName(name);

@@ -47,9 +47,10 @@ public:
 	virtual bool Update(void);
 	bool UpdatePosition(void);
 	void StartFire(void);
-	float RemainingResource(float res) const;
-	float RemainingMetal(void) const;
-	float RemainingEnergy(void) const;
+private:
+	float CalcRemainingResource(float res) const;
+public:
+	float RemainingResource(int resourceId) const;
 	int ChunkNumber(float f);
 	void CalculateTransform();
 	void DependentDied(CObject *o);

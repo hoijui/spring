@@ -4,18 +4,17 @@
 
 #include "Platform/byteorder.h"
 
+#include <vector>
+
 void TeamStatistics::swab()
 {
-	metalUsed        = swabfloat(metalUsed);
-	energyUsed       = swabfloat(energyUsed);
-	metalProduced    = swabfloat(metalProduced);
-	energyProduced   = swabfloat(energyProduced);
-	metalExcess      = swabfloat(metalExcess);
-	energyExcess     = swabfloat(energyExcess);
-	metalReceived    = swabfloat(metalReceived);
-	energyReceived   = swabfloat(energyReceived);
-	metalSent        = swabfloat(metalSent);
-	energySent       = swabfloat(energySent);
+	for (int r = 0; r < resourceUsed.size(); ++r) {
+		resourceUsed[r]     = swabfloat(resourceUsed[r]);
+		resourceProduced[r] = swabfloat(resourceProduced[r]);
+		resourceExcess[r]   = swabfloat(resourceExcess[r]);
+		resourceReceived[r] = swabfloat(resourceReceived[r]);
+		resourceSent[r]     = swabfloat(resourceSent[r]);
+	}
 	damageDealt      = swabfloat(damageDealt);
 	damageReceived   = swabfloat(damageReceived);
 	unitsProduced    = swabdword(unitsProduced);

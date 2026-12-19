@@ -1,20 +1,22 @@
 /* This file is part of the Spring engine (GPL v2 or later), see LICENSE.html */
 
-#ifndef TEAMSTATISTICS_H
-#define TEAMSTATISTICS_H
+#ifndef _TEAM_STATISTICS_H_
+#define _TEAM_STATISTICS_H_
 
 #include "Platform/byteorder.h"
+
+#include <vector>
 
 #pragma pack(push, 1)
 
 struct TeamStatistics
 {
 	TeamStatistics() {
-		/*metalUsed     = energyUsed     = 0.0f;
-		metalProduced = energyProduced = 0.0f;
-		metalExcess   = energyExcess   = 0.0f;
-		metalReceived = energyReceived = 0.0f;
-		metalSent     = energySent     = 0.0f;
+		/*resourceUsed     = energyUsed     = 0.0f;
+		resourceProduced = energyProduced = 0.0f;
+		resourceExcess   = energyExcess   = 0.0f;
+		resourceReceived = energyReceived = 0.0f;
+		resourceSent     = energySent     = 0.0f;
 		damageDealt   = damageReceived = 0.0f;
 		unitsProduced    = 0;
 		unitsDied        = 0;
@@ -30,11 +32,11 @@ struct TeamStatistics
 
 	int frame;
 
-	float metalUsed,     energyUsed;
-	float metalProduced, energyProduced;
-	float metalExcess,   energyExcess;
-	float metalReceived, energyReceived; ///< received from allies
-	float metalSent,     energySent;     ///< sent to allies
+	std::vector<float> resourceUsed;
+	std::vector<float> resourceProduced;
+	std::vector<float> resourceExcess;
+	std::vector<float> resourceReceived; ///< received from allies
+	std::vector<float> resourceSent;     ///< sent to allies
 
 	float damageDealt,   damageReceived; ///< Damage taken and dealt to enemy units
 
@@ -55,4 +57,4 @@ struct TeamStatistics
 
 #pragma pack(pop)
 
-#endif
+#endif // _TEAM_STATISTICS_H_

@@ -3,21 +3,22 @@
 #include "StdAfx.h"
 #include "mmgr.h"
 
-#include "MetalMap.h"
+#include "ResourceMap.h"
 #include "ReadMap.h"
 #include "ConfigHandler.h"
 
-CR_BIND(CMetalMap,(NULL, 0, 0, 0.0f));
+#include <vector>
 
-CR_REG_METADATA(CMetalMap,(
+CR_BIND(CResourceMap,(NULL, 0, 0, 0.0f));
+
+CR_REG_METADATA(CResourceMap,(
 				CR_MEMBER(extractionMap)
 				));
 
-/** Receiving a map over all metal, and creating a map over extraction. */
-CMetalMap::CMetalMap(unsigned char* map,
-                     int _sizeX, int _sizeZ, float _metalScale):
-	metalMap(map),
-	metalScale(_metalScale),
+CResourceMap::CResourceMap(unsigned char* map,
+                     int _sizeX, int _sizeZ, float _resourceScale):
+	resourceMap(map),
+	resourceScale(_resourceScale),
 	sizeX(_sizeX),
 	sizeZ(_sizeZ)
 {
@@ -29,23 +30,23 @@ CMetalMap::CMetalMap(unsigned char* map,
 //		extractionMap[i] = 0.0f;
 //	}
 
-	int whichPalette = configHandler->Get("MetalMapPalette", 0);
+	int whichPalette = configHandler->Get("ResourceMapPalette", 0);
 
 	if (whichPalette == 1){
-		/* Swap the green and blue channels. making metal go
+		/* Swap the green and blue channels. making resource go
 		   black -> blue -> cyan,
 		   rather than the usual black -> green -> cyan. */
 		for (int a = 0; a < 256; ++a) {
-			metalPal[a * 3 + 0] = a;
-			metalPal[a * 3 + 1] = std::max(0, a * 2 - 255);
-			metalPal[a * 3 + 2] = std::min(255, a * 2);
+			resourcePal[a * 3 + 0] = a;
+			resourcePal[a * 3 + 1] = std::max(0, a * 2 - 255);
+			resourcePal[a * 3 + 2] = std::min(255, a * 2);
 		}
 	}
 	else {
 		for(int a = 0; a < 256; ++a) {
-			metalPal[a * 3 + 0] = a;
-			metalPal[a * 3 + 1] = std::min(255, a * 2);
-			metalPal[a * 3 + 2] = std::max(0, a * 2 - 255);
+			resourcePal[a * 3 + 0] = a;
+			resourcePal[a * 3 + 1] = std::min(255, a * 2);
+			resourcePal[a * 3 + 2] = std::max(0, a * 2 - 255);
 		}
 	}
 
@@ -53,9 +54,9 @@ CMetalMap::CMetalMap(unsigned char* map,
 
 
 /** Frees the memory used by maps. */
-CMetalMap::~CMetalMap(void)
+CResourceMap::~CResourceMap(void)
 {
-	delete[] metalMap;
+	delete[] resourceMap;
 //	delete[] extractionMap;
 }
 
@@ -70,44 +71,44 @@ static inline void ClampInt(int& var, int min, int maxPlusOne)
 }
 
 
-/** Gives the amount of metal over an area. */
-float CMetalMap::GetMetalAmount(int x1, int z1, int x2, int z2)
+/** Gives the amount of resource over an area. */
+float CResourceMap::GetResourceAmount(int x1, int z1, int x2, int z2)
 {
 	ClampInt(x1, 0, sizeX);
 	ClampInt(x2, 0, sizeX);
 	ClampInt(z1, 0, sizeZ);
 	ClampInt(z2, 0, sizeZ);
 
-	float metal = 0.0f;
+	float resource = 0.0f;
 	int x, z;
 	for (x = x1; x < x2; x++) {
 		for (z = z1; z < z2; z++) {
-			metal += metalMap[(z * sizeX) + x];
+			resource += resourceMap[(z * sizeX) + x];
 		}
 	}
-	return metal * metalScale;
+	return resource * resourceScale;
 }
 
 
-/** Gives the amount of metal on a single square. */
-float CMetalMap::GetMetalAmount(int x, int z)
+/** Gives the amount of resource on a single square. */
+float CResourceMap::GetResourceAmount(int x, int z)
 {
 	ClampInt(x, 0, sizeX);
 	ClampInt(z, 0, sizeZ);
 
-	return metalMap[(z * sizeX) + x] * metalScale;
+	return resourceMap[(z * sizeX) + x] * resourceScale;
 }
 
 
 /**
- * Makes a request for extracting metal from a given square.
- * If there is metal left to extract to the requested depth,
+ * Makes a request for extracting resource from a given square.
+ * If there is resource left to extract to the requested depth,
  * the amount available will be returned and the requested
  * depth will be sat as new extraction-depth on the extraction-map.
  * If the requested depth is greater than the current
  * extraction-depth 0.0 will be returned and nothing changed.
 */
-float CMetalMap::RequestExtraction(int x, int z, float toDepth)
+float CResourceMap::RequestExtraction(int x, int z, float toDepth)
 {
 	ClampInt(x, 0, sizeX);
 	ClampInt(z, 0, sizeZ);
@@ -131,7 +132,7 @@ float CMetalMap::RequestExtraction(int x, int z, float toDepth)
  * back to the extraction-map. To be available for other
  * extractors to use.
  */
-void CMetalMap::RemoveExtraction(int x, int z, float depth)
+void CResourceMap::RemoveExtraction(int x, int z, float depth)
 {
 	ClampInt(x, 0, sizeX);
 	ClampInt(z, 0, sizeZ);

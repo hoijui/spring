@@ -689,7 +689,7 @@ bool AAIExecute::BuildExtractor()
 	float efficiency = 6.0 / (cost + 0.75f);
 
 	// check if metal map
-	if(ai->map->metalMap)
+	if(ai->map->resourceMap)
 	{
 		// get id of an extractor and look for suitable builder
 		land_mex = bt->GetMex(ai->side, cost, efficiency, false, false, false);

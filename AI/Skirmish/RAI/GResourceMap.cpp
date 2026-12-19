@@ -215,10 +215,10 @@ GlobalResourceMap::GlobalResourceMap(IAICallback* _cb, cLogFile* l, GlobalTerrai
 								}
 							}
 						fread(&averageMetalSite, sizeof(float), 1, resourceFile_r);
-						fread(&isMetalMap, sizeof(bool), 1, resourceFile_r);
-						if( isMetalMap )
+						fread(&isResourceMap, sizeof(bool), 1, resourceFile_r);
+						if( isResourceMap )
 						{
-							sector = new MetalMapSector[TM->sectorXSize*TM->sectorZSize];
+							sector = new ResourceMapSector[TM->sectorXSize*TM->sectorZSize];
 							for( int iS=0; iS<TM->sectorXSize*TM->sectorZSize; iS++ )
 							{
 								fread(&sector[iS].isMetalSector, sizeof(bool), 1, resourceFile_r);
@@ -294,7 +294,7 @@ GlobalResourceMap::GlobalResourceMap(IAICallback* _cb, cLogFile* l, GlobalTerrai
 	if( !UDMetalResources )
 	{
 		*l<<"\n  No metal-resource units were detected for this mod.";
-		isMetalMap = false;
+		isResourceMap = false;
 		averageMetalSite = 0.0;
 	}
 	else if( !useResourceFile )
@@ -331,10 +331,10 @@ GlobalResourceMap::GlobalResourceMap(IAICallback* _cb, cLogFile* l, GlobalTerrai
 			*l<<"\n   Metal-Squares per Site: "<<inRange;
 			*l<<"\n   Minimal Metal-Square Value: "<<minimalMetalSquare;
 
-			sector = new MetalMapSector[TM->sectorXSize*TM->sectorZSize];
-			const unsigned char *standardMetalMap = cb->GetMetalMap();
+			sector = new ResourceMapSector[TM->sectorXSize*TM->sectorZSize];
+			const unsigned char *standardResourceMap = cb->GetResourceMap();
 			const int convertStoMM = TM->convertStoP/16; // * for conversion, / for reverse conversion
-			const int metalMapXSize = TM->sectorXSize*convertStoMM;
+			const int resourceMapXSize = TM->sectorXSize*convertStoMM;
 			int uselessSectors = 0;
 			int metalSectors = 0;
 			float totalMetal = 0.0;
@@ -350,14 +350,14 @@ GlobalResourceMap::GlobalResourceMap(IAICallback* _cb, cLogFile* l, GlobalTerrai
 						uselessSectors++;
 					else
 					{
-						int iMap = ((z*convertStoMM)*metalMapXSize)+x*convertStoMM;
-//*l<<"\t"<<standardMetalMap[iMap];
+						int iMap = ((z*convertStoMM)*resourceMapXSize)+x*convertStoMM;
+//*l<<"\t"<<standardResourceMap[iMap];
 						for(int zM=0; zM<convertStoMM; zM++)
-							for(int xM=0,iM=iMap+zM*metalMapXSize+xM; xM<convertStoMM; xM++,iM=iMap+zM*metalMapXSize+xM )
-								if( (float)standardMetalMap[iM] > 2.0*minimalMetalSquare )
+							for(int xM=0,iM=iMap+zM*resourceMapXSize+xM; xM<convertStoMM; xM++,iM=iMap+zM*resourceMapXSize+xM )
+								if( (float)standardResourceMap[iM] > 2.0*minimalMetalSquare )
 								{
 									sector[i].percentMetal++;
-									sectorMetal += standardMetalMap[iM];
+									sectorMetal += standardResourceMap[iM];
 								}
 						sector[i].percentMetal *= 100.0/(convertStoMM*convertStoMM);
 						if( sector[i].percentMetal >= 75.0 )//&& sector[i].totalMetal > 2*RAI_MinimalMetalSite )
@@ -372,21 +372,21 @@ GlobalResourceMap::GlobalResourceMap(IAICallback* _cb, cLogFile* l, GlobalTerrai
 			*l<<"\n   Metal-Sector Percent: "<<(100.0*metalSectors)/(TM->sectorXSize*TM->sectorZSize-uselessSectors)<<"%";
 			if( (100.0*metalSectors)/(TM->sectorXSize*TM->sectorZSize-uselessSectors) > 40.0 ) // 40% of the sectors are metal
 			{
-				isMetalMap = true;
+				isResourceMap = true;
 				*l<<" (Metal-Map Detected)";
 				averageMetalSite = (inRange*cb->GetMaxMetal()*totalMetal)/(metalSectors*convertStoMM*convertStoMM);
 			}
 			else
 			{
-				isMetalMap = false;
+				isResourceMap = false;
 				delete [] sector;
 				sector = 0;
 			}
 		}
 		else
-			isMetalMap = false;
+			isResourceMap = false;
 
-		if( !isMetalMap )
+		if( !isResourceMap )
 		{
 			*l<<"\n  Finding Metal-Sites ...";
 			averageMetalSite = 0.0;
@@ -448,18 +448,18 @@ GlobalResourceMap::GlobalResourceMap(IAICallback* _cb, cLogFile* l, GlobalTerrai
 			// Initailizing MMS(.metal .assessing .x .z)
 			int SMindex;	// temp variable
 			float percentMetal = 0.0;
-			const unsigned char *StandardMetalMap = cb->GetMetalMap();
-			MMS = new sMetalMapSquare*[MMXSize];
+			const unsigned char *StandardResourceMap = cb->GetResourceMap();
+			MMS = new sResourceMapSquare*[MMXSize];
 			for( int x=0; x<MMXSize; x++ )
 			{
 //*l<<"\n";
-				MMS[x] = new sMetalMapSquare[MMZSize];
+				MMS[x] = new sResourceMapSquare[MMZSize];
 				for(int z=0; z<MMZSize; z++)
 				{
 					SMindex = z*MMXSize + x;
-					if( (int)StandardMetalMap[SMindex] > 0 )
+					if( (int)StandardResourceMap[SMindex] > 0 )
 					{
-						MMS[x][z].metal = (float)StandardMetalMap[SMindex]*cb->GetMaxMetal();
+						MMS[x][z].metal = (float)StandardResourceMap[SMindex]*cb->GetMaxMetal();
 						percentMetal++;
 					}
 					else
@@ -544,7 +544,7 @@ GlobalResourceMap::GlobalResourceMap(IAICallback* _cb, cLogFile* l, GlobalTerrai
 //			MSTimerTemp = clock();
 			// Updates MMS(.assessing), checks if the positions can be built at
 			MMSAssessingSize = 0;
-			MMSAssessing = new sMetalMapSquare*[MMXSize*MMZSize];
+			MMSAssessing = new sResourceMapSquare*[MMXSize*MMZSize];
 			for( int x=0; x<MMXSize; x++ )
 				for(int z=0; z<MMZSize; z++)
 					if( MMS[x][z].assessing )
@@ -567,7 +567,7 @@ GlobalResourceMap::GlobalResourceMap(IAICallback* _cb, cLogFile* l, GlobalTerrai
 			float searchDis = cb->GetExtractorRadius()/2.0;
 			if( searchDis < 16.0 )
 				searchDis = 16.0; // Needs to be at least this high to work with ClosestBuildSite
-			sMetalMapSquare *mms;	// temp variable
+			sResourceMapSquare *mms;	// temp variable
 			int xMin,xMax,zMin,zMax,xOffset,zOffset; // temp variables
 			while( MMSAssessingSize > 0 && RSize[0] < RAI_MaxMetalSites )
 			{
@@ -664,7 +664,7 @@ GlobalResourceMap::GlobalResourceMap(IAICallback* _cb, cLogFile* l, GlobalTerrai
 						}
 
 //				MSTimerTemp = clock();
-				// Recalculate the affected MetalMapSquares
+				// Recalculate the affected ResourceMapSquares
 				SetLimitBoundary((xMin=mms->x),xMax,xOffset,(zMin=mms->z),zMax,zOffset,2*MMExtractorRadiusI);
 				FindMMSTotalMetal(xMin,xMax,zMin,zMax);
 //				MSTimer3 += clock()-MSTimerTemp;
@@ -772,8 +772,8 @@ GlobalResourceMap::~GlobalResourceMap()
 				}
 			}
 		fwrite(&averageMetalSite, sizeof(float), 1, resourceFile_w);
-		fwrite(&isMetalMap, sizeof(bool), 1, resourceFile_w);
-		if( isMetalMap )
+		fwrite(&isResourceMap, sizeof(bool), 1, resourceFile_w);
+		if( isResourceMap )
 			for( int iS=0; iS<saveSectorSize; iS++ )
 				fwrite(&sector[iS].isMetalSector, sizeof(bool), 1, resourceFile_w);
 		fclose(resourceFile_w);
@@ -789,7 +789,7 @@ GlobalResourceMap::~GlobalResourceMap()
 	}
 }
 
-float3 GlobalResourceMap::GetMetalMapPosition(const float3& position)
+float3 GlobalResourceMap::GetResourceMapPosition(const float3& position)
 {	// UNFINISHED
 	return position;
 }

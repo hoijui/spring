@@ -13,6 +13,7 @@
 #include "Rendering/GL/myGL.h"
 #include "NetProtocol.h"
 #include "Net/PackPacket.h"
+#include "Sim/Misc/ResourceHandler.h"
 #include "Sim/Units/Groups/GroupHandler.h"
 #include "Sim/Units/Groups/Group.h"
 #include "ExternalAI/EngineOutHandler.h"
@@ -694,7 +695,12 @@ std::string CSelectedUnits::GetTooltip(void)
 	float maxHealth = 0.0f, curHealth = 0.0f;
 	float maxFuel = 0.0f, curFuel = 0.0f;
 	float exp = 0.0f, cost = 0.0f, range = 0.0f;
-	float metalMake = 0.0f, metalUse = 0.0f, energyMake = 0.0f, energyUse = 0.0f;
+	std::vector<float> resourceMake;
+	std::vector<float> resourceUse;
+	for (size_t ri = 0; ri < resourceHandler->GetNumResources(); ++ri) {
+		resourceMake[ri] = 0.0f;
+		resourceUse[ri]  = 0.0f;
+	}
 
 	CUnitSet::iterator ui;
 	for (ui = selectedUnits.begin(); ui != selectedUnits.end(); ++ui) {
@@ -702,14 +708,14 @@ std::string CSelectedUnits::GetTooltip(void)
 		maxHealth  += unit->maxHealth;
 		curHealth  += unit->health;
 		exp        += unit->experience;
-		cost       += unit->metalCost + (unit->energyCost / 60.0f);
-		range      += unit->maxRange;
-		metalMake  += unit->metalMake;
-		metalUse   += unit->metalUse;
-		energyMake += unit->energyMake;
-		energyUse  += unit->energyUse;
+		cost       += unit->CalcCost();
 		maxFuel    += unit->unitDef->maxFuel;
 		curFuel    += unit->currentFuel;
+		range      += unit->maxRange;
+		for (size_t ri = 0; ri < resourceHandler->GetNumResources(); ++ri) {
+			resourceMake[ri] += unit->resourceMake[ri];
+			resourceUse[ri]  += unit->resourceUse[ri];
+		}
 		if (unit->unitDef->maxFuel > 0) {
 			numFuel++;
 		}
@@ -724,8 +730,7 @@ std::string CSelectedUnits::GetTooltip(void)
 	       curHealth, maxHealth,
 	       curFuel,   maxFuel,
 	       (exp / num), cost, (range / num),
-	       metalMake,  metalUse,
-	       energyMake, energyUse);
+	       resourceMake,  resourceUse);
 
   if (gs->cheatEnabled && (selectedUnits.size() == 1)) {
   	CUnit* unit = *selectedUnits.begin();

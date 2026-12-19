@@ -155,8 +155,8 @@ void cRAI::InitAI(IGlobalAICallback* callback, int team)
 		*l<<"\n  Resource-Map Loading Time: "<<(clock()-loadingTimer)/(double)CLOCKS_PER_SEC<<" seconds\n";
 /*
 		loadingTimer = clock();
-		CMetalMap* KMM;
-		KMM = new CMetalMap(cb);
+		CResourceMap* KMM;
+		KMM = new CResourceMap(cb);
 		KMM->Init();
 		*l<<"  KAI Metal-Map Loading Time: "<<(clock()-loadingTimer)/(double)CLOCKS_PER_SEC<<" seconds";
 		*l<<"\n   KAI Metal-Sites Found: "<<KMM->NumSpotsFound;

@@ -123,7 +123,7 @@ public:
 	int GetLosMapResolution();
 	const unsigned short* GetRadarMap();
 	const unsigned short* GetJammerMap();
-	const unsigned char* GetMetalMap();
+	const unsigned char* GetResourceMap();
 	int GetMapHash();
 	const char* GetMapName();
 	const char* GetMapHumanName();

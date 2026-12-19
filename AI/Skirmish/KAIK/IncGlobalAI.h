@@ -9,7 +9,7 @@
 #include "MicroPather.h"
 #include "Maths.h"
 #include "MetalMaker.h"
-#include "MetalMap.h"
+#include "ResourceMap.h"
 #include "PathFinder.h"
 #include "UnitTable.h"
 #include "ThreatMap.h"

@@ -843,7 +843,7 @@ bool cBuilderPlacement::NeedResourceSite(const UnitDef* bd)
 {
 	if( !bd->needGeo && bd->extractsMetal==0 )
 		return false;
-	if( bd->extractsMetal>0 && G->RM->isMetalMap )
+	if( bd->extractsMetal>0 && G->RM->isResourceMap )
 		return false;
 	return true;
 }

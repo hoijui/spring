@@ -63,7 +63,7 @@
 #include "Map/HeightMapTexture.h"
 #include "Map/MapDamage.h"
 #include "Map/MapInfo.h"
-#include "Map/MetalMap.h"
+#include "Map/ResourceMap.h"
 #include "Map/ReadMap.h"
 #include "LoadSave/LoadSaveHandler.h"
 #include "LoadSave/DemoRecorder.h"
@@ -110,6 +110,7 @@
 #include "Sim/Misc/SideParser.h"
 #include "Sim/Misc/TeamHandler.h"
 #include "Sim/Misc/Wind.h"
+#include "Sim/Misc/ResourceHandler.h"
 #include "Sim/MoveTypes/MoveInfo.h"
 #include "Sim/Path/PathManager.h"
 #include "Sim/Projectiles/Projectile.h"
@@ -1807,7 +1808,8 @@ bool CGame::ActionPressed(const Action& action,
 		gd->ToggleRadarAndJammer();
 	}
 	else if (cmd == "showmetalmap") {
-		gd->SetMetalTexture(readmap->metalMap->metalMap,&readmap->metalMap->extractionMap.front(),readmap->metalMap->metalPal,false);
+		CResourceMap* resMap = readmap->resourceMaps[resourceHandler->GetMetalId()];
+		gd->SetMetalTexture(resMap->resourceMap, &resMap->extractionMap.front(), resMap->resourcePal, false);
 	}
 	else if (cmd == "showpathmap") {
 		gd->SetPathMapTexture();
@@ -2728,9 +2730,12 @@ void CGame::ActionReceived(const Action& action, int playernum)
 	}
 #endif // defined DEBUG
 	else if (action.command == "atm" && gs->cheatEnabled) {
-		int team = playerHandler->Player(playernum)->team;
-		teamHandler->Team(team)->AddMetal(1000);
-		teamHandler->Team(team)->AddEnergy(1000);
+		const int teamId = playerHandler->Player(playernum)->team;
+		CTeam* team = teamHandler->Team(teamId);
+		for () {
+			team->AddMetal(1000);
+			team->AddEnergy(1000);
+		}
 	}
 	else if (action.command == "take" && (!playerHandler->Player(playernum)->spectator || gs->cheatEnabled)) {
 		const int sendTeam = playerHandler->Player(playernum)->team;

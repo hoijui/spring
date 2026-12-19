@@ -32,6 +32,7 @@
 #include "Sim/Misc/LosHandler.h"
 #include "Sim/Misc/QuadField.h"
 #include "Sim/Misc/Wind.h"
+#include "Sim/Misc/ResourceHandler.h"
 #include "Sim/MoveTypes/AirMoveType.h"
 #include "Sim/MoveTypes/TAAirMoveType.h"
 #include "Sim/Units/Unit.h"
@@ -545,10 +546,11 @@ static int MoveDataTable(lua_State* L, const void* data)
 static int TotalEnergyOut(lua_State* L, const void* data)
 {
 	const UnitDef& ud = *((const UnitDef*)data);
-	const float basicEnergy = (ud.energyMake - ud.energyUpkeep);
-	const float tidalEnergy = (ud.tidalGenerator * mapInfo->map.tidalStrength);
+	const int energyId = resourceHandler->GetEnergyId();
+	const float basicEnergy = (ud.makeResource[energyId] - ud.resourceUpkeep[energyId]);
+	const float tidalEnergy = (ud.tidalGenerator[energyId] * mapInfo->map.tidalStrength);
 	float windEnergy = 0.0f;
-	if (ud.windGenerator > 0.0f) {
+	if (ud.windGenerator[energyId] > 0.0f) {
 		windEnergy = (0.25f * (wind.GetMinWind() + wind.GetMaxWind()));
 	}
 	lua_pushnumber(L, basicEnergy + tidalEnergy + windEnergy); // CUSTOM
@@ -556,12 +558,12 @@ static int TotalEnergyOut(lua_State* L, const void* data)
 }
 
 
-#define TYPE_STRING_FUNC(name)                          \
+#define TYPE_STRING_FUNC(name)                            \
 	static int Is ## name(lua_State* L, const void* data) \
 	{                                                     \
-		const string& type = *((const string*)data);        \
-		lua_pushboolean(L, type == #name);                  \
-		return 1;                                           \
+		const string& type = *((const string*)data);      \
+		lua_pushboolean(L, type == #name);                \
+		return 1;                                         \
 	}
 
 TYPE_STRING_FUNC(Bomber);
@@ -607,6 +609,9 @@ static bool InitParamMap()
 	// dummy UnitDef for address lookups
 	const UnitDef ud;
 	const char* start = ADDRESS(ud);
+
+	const int metalId  = resourceHandler->GetMetalId();
+	const int energyId = resourceHandler->GetEnergyId();
 
 //	ADD_BOOL(valid, ud.valid);
 
@@ -682,20 +687,20 @@ ADD_BOOL("canAttackWater",  canAttackWater); // CUSTOM
 	ADD_INT("techLevel",   ud.techLevel);
 	ADD_INT("maxThisUnit", ud.maxThisUnit);
 
-	ADD_FLOAT("metalUpkeep",    ud.metalUpkeep);
-	ADD_FLOAT("energyUpkeep",   ud.energyUpkeep);
-	ADD_FLOAT("metalMake",      ud.metalMake);
-	ADD_FLOAT("makesMetal",     ud.makesMetal);
-	ADD_FLOAT("energyMake",     ud.energyMake);
-	ADD_FLOAT("metalCost",      ud.metalCost);
-	ADD_FLOAT("energyCost",     ud.energyCost);
+	ADD_FLOAT("metalUpkeep",    ud.resourceUpkeep[metalId]);
+	ADD_FLOAT("energyUpkeep",   ud.resourceUpkeep[energyId]);
+	ADD_FLOAT("metalMake",      ud.makeResource[metalId]);
+	ADD_FLOAT("makesMetal",     ud.convertResource[energyId][metalId]);
+	ADD_FLOAT("energyMake",     ud.makeResource[energyId]);
+	ADD_FLOAT("metalCost",      ud.resourceCost[metalId]);
+	ADD_FLOAT("energyCost",     ud.resourceCost[energyId]);
 	ADD_FLOAT("buildTime",      ud.buildTime);
-	ADD_FLOAT("extractsMetal",  ud.extractsMetal);
-	ADD_FLOAT("extractRange",   ud.extractRange);
-	ADD_FLOAT("windGenerator",  ud.windGenerator);
-	ADD_FLOAT("tidalGenerator", ud.tidalGenerator);
-	ADD_FLOAT("metalStorage",   ud.metalStorage);
-	ADD_FLOAT("energyStorage",  ud.energyStorage);
+	ADD_FLOAT("extractsMetal",  ud.extractsResource[metalId]); // FIXME: this is a bool, we need a float
+	ADD_FLOAT("extractRange",   ud.extractRange[metalId]);
+	ADD_FLOAT("windGenerator",  ud.windGenerator[energyId]);
+	ADD_FLOAT("tidalGenerator", ud.tidalGenerator[energyId]);
+	ADD_FLOAT("metalStorage",   ud.resourceStorage[metalId]);
+	ADD_FLOAT("energyStorage",  ud.resourceStorage[energyId]);
 
 	ADD_BOOL("extractSquare", ud.extractSquare);
 

@@ -8,7 +8,7 @@
 // "position blocks" refers to the in-game units of meaturement
 // A Map Preivew Block is 512x512 position blocks
 // GetMapWidth(),GetMapHeight(),GetHeightMap() uses 8x8 position blocks
-// GetMetalMap(),GetSlopeMap() uses 16x16 position blocks
+// GetResourceMap(),GetSlopeMap() uses 16x16 position blocks
 
 #ifndef RAI_GLOBAL_TERRAIN_MAP_H
 #define RAI_GLOBAL_TERRAIN_MAP_H

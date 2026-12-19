@@ -6,7 +6,7 @@
 #include "IncExternAI.h"
 #include "IncGlobalAI.h"
 
-CMetalMap::CMetalMap(AIClasses* ai) {
+CResourceMap::CResourceMap(AIClasses* ai) {
 	this->ai = ai;
 
 	// from 0-255, the minimum percentage of metal a spot needs to have from
@@ -17,10 +17,10 @@ CMetalMap::CMetalMap(AIClasses* ai) {
 	MaxSpots = 10000;
 
 	// metal map has 1/2 resolution of normal map
-	MetalMapHeight = ai->cb->GetMapHeight() / 2;
-	MetalMapWidth = ai->cb->GetMapWidth() / 2;
+	ResourceMapHeight = ai->cb->GetMapHeight() / 2;
+	ResourceMapWidth = ai->cb->GetMapWidth() / 2;
 
-	TotalCells = MetalMapHeight * MetalMapWidth;
+	TotalCells = ResourceMapHeight * ResourceMapWidth;
 	XtractorRadiusOrg = ai->cb->GetExtractorRadius();
 	XtractorRadius = int(ai->cb->GetExtractorRadius() / 16.0f);
 	DoubleRadius = XtractorRadius * 2;
@@ -37,7 +37,7 @@ CMetalMap::CMetalMap(AIClasses* ai) {
 	Stopme = false;
 }
 
-CMetalMap::~CMetalMap() {
+CResourceMap::~CResourceMap() {
 	delete[] MexArrayA;
 	delete[] MexArrayB;
 	delete[] MexArrayC;
@@ -45,7 +45,7 @@ CMetalMap::~CMetalMap() {
 }
 
 // KLOOTNOTE: this needs to ignore spots already taken by allies
-float3 CMetalMap::GetNearestMetalSpot(int builderid, const UnitDef* extractor) {
+float3 CResourceMap::GetNearestMetalSpot(int builderid, const UnitDef* extractor) {
 	float TempScore = 0.0f;
 	float MaxDivergence = 16.0f;
 	float3 spotCoords = ERRORVECTOR;
@@ -108,30 +108,30 @@ float3 CMetalMap::GetNearestMetalSpot(int builderid, const UnitDef* extractor) {
 	return bestSpot;
 }
 
-void CMetalMap::Init() {
+void CResourceMap::Init() {
 	const int frame = ai->cb->GetCurrentFrame();
 
 	// leave this line if you want to use this class in your AI
 	ai->cb->SendTextMsg("KAI Metal Class by Krogothe", 0);
 
 	// if there's no available load file, create one and save it
-	if (!LoadMetalMap()) {
+	if (!LoadResourceMap()) {
 		GetMetalPoints();
-		SaveMetalMap();
+		SaveResourceMap();
 
 		// std::string mapname = std::string("Metal - ") + ai->cb->GetMapName();
 		// mapname.resize(mapname.size() - 4);
-		// ai->debug->MakeBWTGA(MexArrayC, MetalMapWidth, MetalMapHeight, mapname);
+		// ai->debug->MakeBWTGA(MexArrayC, ResourceMapWidth, ResourceMapHeight, mapname);
 	}
 
 	std::stringstream msg;
-	msg << "[CMetalMap::Init()] frame " << frame << "\n";
+	msg << "[CResourceMap::Init()] frame " << frame << "\n";
 	msg << "\tnumber of metal spots found:                    " << NumSpotsFound << "\n";
 	L(ai, msg.str());
 }
 
 
-void CMetalMap::GetMetalPoints() {
+void CResourceMap::GetMetalPoints() {
 	int* xend = new int[DoubleRadius + 1];
 
 	for (int a = 0; a < DoubleRadius + 1; a++) {
@@ -141,12 +141,12 @@ void CMetalMap::GetMetalPoints() {
 	}
 
 	// load up the metal values in each pixel
-	const unsigned char* metalMapArray = ai->cb->GetMetalMap();
+	const unsigned char* resourceMapArray = ai->cb->GetResourceMap();
 	double TotalMetalDouble  = 0;
 
 	for (int i = 0; i < TotalCells; i++) {
 		// count the total metal so you can work out an average of the whole map
-		TotalMetalDouble +=  MexArrayA[i] = metalMapArray[i];
+		TotalMetalDouble +=  MexArrayA[i] = resourceMapArray[i];
 	}
 
 	// do the average
@@ -161,18 +161,18 @@ void CMetalMap::GetMetalPoints() {
 	}
 
 	// Now work out how much metal each spot can make by adding up the metal from nearby spots
-	for (int y = 0; y < MetalMapHeight; y++) {
-		for (int x = 0; x < MetalMapWidth; x++) {
+	for (int y = 0; y < ResourceMapHeight; y++) {
+		for (int x = 0; x < ResourceMapWidth; x++) {
 			TotalMetal = 0;
 
 			// first spot needs full calculation
 			if (x == 0 && y == 0)
 				for (int sy = y - XtractorRadius, a = 0;  sy <= y + XtractorRadius;  sy++, a++) {
-					if (sy >= 0 && sy < MetalMapHeight){
+					if (sy >= 0 && sy < ResourceMapHeight){
 						for (int sx = x - xend[a]; sx <= x + xend[a]; sx++) {
-							if (sx >= 0 && sx < MetalMapWidth) {
+							if (sx >= 0 && sx < ResourceMapWidth) {
 								// get the metal from all pixels around the extractor radius
-								TotalMetal += MexArrayA[sy * MetalMapWidth + sx];
+								TotalMetal += MexArrayA[sy * ResourceMapWidth + sx];
 							}
 						}
 					}
@@ -180,31 +180,31 @@ void CMetalMap::GetMetalPoints() {
 
 			// quick calc test
 			if (x > 0) {
-				TotalMetal = TempAverage[y * MetalMapWidth + x - 1];
+				TotalMetal = TempAverage[y * ResourceMapWidth + x - 1];
 				for (int sy = y - XtractorRadius, a = 0;  sy <= y + XtractorRadius;  sy++, a++) {
-					if (sy >= 0 && sy < MetalMapHeight) {
+					if (sy >= 0 && sy < ResourceMapHeight) {
 						int addX = x + xend[a];
 						int remX = x - xend[a] - 1;
 
-						if (addX < MetalMapWidth)
-							TotalMetal += MexArrayA[sy * MetalMapWidth + addX];
+						if (addX < ResourceMapWidth)
+							TotalMetal += MexArrayA[sy * ResourceMapWidth + addX];
 						if (remX >= 0)
-							TotalMetal -= MexArrayA[sy * MetalMapWidth + remX];
+							TotalMetal -= MexArrayA[sy * ResourceMapWidth + remX];
 					}
 				}
 			}
 			else if (y > 0) {
 				// x == 0 here
-				TotalMetal = TempAverage[(y - 1) * MetalMapWidth];
+				TotalMetal = TempAverage[(y - 1) * ResourceMapWidth];
 				// remove the top half
 				int a = XtractorRadius;
 
 				for (int sx = 0; sx <= XtractorRadius;  sx++, a++) {
-					if (sx < MetalMapWidth) {
+					if (sx < ResourceMapWidth) {
 						int remY = y - xend[a] - 1;
 
 						if (remY >= 0)
-							TotalMetal -= MexArrayA[remY * MetalMapWidth + sx];
+							TotalMetal -= MexArrayA[remY * ResourceMapWidth + sx];
 					}
 				}
 
@@ -212,11 +212,11 @@ void CMetalMap::GetMetalPoints() {
 				a = XtractorRadius;
 
 				for (int sx = 0; sx <= XtractorRadius;  sx++, a++) {
-					if (sx < MetalMapWidth) {
+					if (sx < ResourceMapWidth) {
 						int addY = y + xend[a];
 
-						if (addY < MetalMapHeight)
-							TotalMetal += MexArrayA[addY * MetalMapWidth + sx];
+						if (addY < ResourceMapHeight)
+							TotalMetal += MexArrayA[addY * ResourceMapWidth + sx];
 					}
 				}
 
@@ -225,7 +225,7 @@ void CMetalMap::GetMetalPoints() {
 			}
 
 			// set that spot's metal making ability (divide by cells to values are small)
-			TempAverage[y * MetalMapWidth + x] = TotalMetal;
+			TempAverage[y * ResourceMapWidth + x] = TotalMetal;
 
 			if (MaxMetal < TotalMetal) {
 				// find the spot with the highest metal to set as the map's max
@@ -354,8 +354,8 @@ void CMetalMap::GetMetalPoints() {
 
 				if (MexArrayB[spotIndex] == bestValue) {
 					// the spot is still valid, so use it
-					speedTempMetal_x = spotIndex % MetalMapWidth;
-					speedTempMetal_y = spotIndex / MetalMapWidth;
+					speedTempMetal_x = spotIndex % ResourceMapWidth;
+					speedTempMetal_y = spotIndex / ResourceMapWidth;
 					speedTempMetal = bestValue;
 					found = true;
 				}
@@ -383,44 +383,44 @@ void CMetalMap::GetMetalPoints() {
 			VectoredSpots.push_back(BufferSpot);
 
 			// plot TGA array (not necessary) for debug
-			MexArrayC[coordy * MetalMapWidth + coordx] = TempMetal;
+			MexArrayC[coordy * ResourceMapWidth + coordx] = TempMetal;
 			NumSpotsFound += 1;
 
 			// small speedup of "wipes the metal around the spot so its not counted twice"
 			for (int sy = coordy - XtractorRadius, a = 0;  sy <= coordy + XtractorRadius;  sy++, a++) {
-				if (sy >= 0 && sy < MetalMapHeight) {
+				if (sy >= 0 && sy < ResourceMapHeight) {
 					int clearXStart = coordx - xend[a];
 					int clearXEnd = coordx + xend[a];
 
 					if (clearXStart < 0)
 						clearXStart = 0;
-					if (clearXEnd >= MetalMapWidth)
-						clearXEnd = MetalMapWidth - 1;
+					if (clearXEnd >= ResourceMapWidth)
+						clearXEnd = ResourceMapWidth - 1;
 
 					for (int xClear = clearXStart; xClear <= clearXEnd; xClear++) {
 						// wipes the metal around the spot so it's not counted twice
-						MexArrayA[sy * MetalMapWidth + xClear] = 0;
-						MexArrayB[sy * MetalMapWidth + xClear] = 0;
-						TempAverage[sy * MetalMapWidth + xClear] = 0;
+						MexArrayA[sy * ResourceMapWidth + xClear] = 0;
+						MexArrayB[sy * ResourceMapWidth + xClear] = 0;
+						TempAverage[sy * ResourceMapWidth + xClear] = 0;
 					}
 				}
 			}
 
 			// redo the whole averaging process around the picked spot so other spots can be found around it
 			for (int y = coordy - DoubleRadius; y <= coordy + DoubleRadius; y++) {
-				if (y >=0 && y < MetalMapHeight) {
+				if (y >=0 && y < ResourceMapHeight) {
 					for (int x = coordx - DoubleRadius; x <= coordx + DoubleRadius; x++) {
-						if (x >=0 && x < MetalMapWidth) {
+						if (x >=0 && x < ResourceMapWidth) {
 							TotalMetal = 0;
 
 							// comment out for debug
 							if (x == 0 && y == 0)
 								for (int sy = y - XtractorRadius, a = 0;  sy <= y + XtractorRadius;  sy++, a++) {
-									if (sy >= 0 && sy < MetalMapHeight) {
+									if (sy >= 0 && sy < ResourceMapHeight) {
 										for (int sx = x - xend[a]; sx <= x + xend[a]; sx++) {
-											if (sx >= 0 && sx < MetalMapWidth) {
+											if (sx >= 0 && sx < ResourceMapWidth) {
 												// get the metal from all pixels around the extractor radius
-												TotalMetal += MexArrayA[sy * MetalMapWidth + sx];
+												TotalMetal += MexArrayA[sy * ResourceMapWidth + sx];
 											}
 										}
 									}
@@ -428,32 +428,32 @@ void CMetalMap::GetMetalPoints() {
 
 							// quick calc test
 							if (x > 0) {
-								TotalMetal = TempAverage[y * MetalMapWidth + x - 1];
+								TotalMetal = TempAverage[y * ResourceMapWidth + x - 1];
 
 								for (int sy = y - XtractorRadius, a = 0;  sy <= y + XtractorRadius;  sy++, a++) {
-									if (sy >= 0 && sy < MetalMapHeight) {
+									if (sy >= 0 && sy < ResourceMapHeight) {
 										int addX = x + xend[a];
 										int remX = x - xend[a] - 1;
 
-										if (addX < MetalMapWidth)
-											TotalMetal += MexArrayA[sy * MetalMapWidth + addX];
+										if (addX < ResourceMapWidth)
+											TotalMetal += MexArrayA[sy * ResourceMapWidth + addX];
 										if (remX >= 0)
-											TotalMetal -= MexArrayA[sy * MetalMapWidth + remX];
+											TotalMetal -= MexArrayA[sy * ResourceMapWidth + remX];
 									}
 								}
 							}
 							else if (y > 0) {
 								// x == 0 here
-								TotalMetal = TempAverage[(y - 1) * MetalMapWidth];
+								TotalMetal = TempAverage[(y - 1) * ResourceMapWidth];
 								// remove the top half
 								int a = XtractorRadius;
 
 								for (int sx = 0; sx <= XtractorRadius;  sx++, a++) {
-									if (sx < MetalMapWidth) {
+									if (sx < ResourceMapWidth) {
 										int remY = y - xend[a] - 1;
 
 										if (remY >= 0)
-											TotalMetal -= MexArrayA[remY * MetalMapWidth + sx];
+											TotalMetal -= MexArrayA[remY * ResourceMapWidth + sx];
 									}
 								}
 
@@ -461,18 +461,18 @@ void CMetalMap::GetMetalPoints() {
 								a = XtractorRadius;
 
 								for (int sx = 0; sx <= XtractorRadius;  sx++, a++) {
-									if (sx < MetalMapWidth) {
+									if (sx < ResourceMapWidth) {
 										int addY = y + xend[a];
 
-										if (addY < MetalMapHeight)
-											TotalMetal += MexArrayA[addY * MetalMapWidth + sx];
+										if (addY < ResourceMapHeight)
+											TotalMetal += MexArrayA[addY * ResourceMapWidth + sx];
 									}
 								}
 							}
 
-							TempAverage[y * MetalMapWidth + x] = TotalMetal;
+							TempAverage[y * ResourceMapWidth + x] = TotalMetal;
 							// set that spot's metal amount
-							MexArrayB[y * MetalMapWidth + x] = TotalMetal * 255 / MaxMetal;
+							MexArrayB[y * ResourceMapWidth + x] = TotalMetal * 255 / MaxMetal;
 						}
 					}
 				}
@@ -486,11 +486,11 @@ void CMetalMap::GetMetalPoints() {
 	delete[] xend;
 
 	// 0.95 used for for reliability
-	// bool isMetalMap = (NumSpotsFound > MaxSpots * 0.95);
+	// bool isResourceMap = (NumSpotsFound > MaxSpots * 0.95);
 }
 
 
-void CMetalMap::SaveMetalMap() {
+void CResourceMap::SaveResourceMap() {
 	std::string map = GetCacheName();
 	FILE* saveFile = fopen(map.c_str(), "wb");
 
@@ -506,7 +506,7 @@ void CMetalMap::SaveMetalMap() {
 	fclose(saveFile);
 }
 
-bool CMetalMap::LoadMetalMap() {
+bool CResourceMap::LoadResourceMap() {
 	std::string map = GetCacheName();
 	FILE* loadFile = fopen(map.c_str(), "rb");
 
@@ -528,7 +528,7 @@ bool CMetalMap::LoadMetalMap() {
 
 
 
-std::string CMetalMap::GetCacheName() const {
+std::string CResourceMap::GetCacheName() const {
 	// name is used for human readability,
 	// while hash is used for uniqueness
 	// (in case the map maker forgets changing the name inbetween versions)

@@ -3,10 +3,16 @@
 #include "ResourceHandler.h"
 
 #include "ResourceMapAnalyzer.h"
+#include "ResourceEventListener.h"
 #include "Map/MapInfo.h" // for the metal extractor radius
 #include "Map/ReadMap.h" // for the metal map
-#include "Map/MetalMap.h"
+#include "Map/ResourceMap.h"
 #include "GlobalSynced.h" // for the map size
+
+#include <string>
+#include <vector>
+#include <set>
+#include <map>
 
 CR_BIND(CResourceHandler, );
 
@@ -66,6 +72,13 @@ int CResourceHandler::AddResource(const CResource& resource) {
 	resources.push_back(resource);
 	int resourceId = resources.size()-1;
 	resourceMapAnalyzers[resourceId] = NULL;
+
+	// inform all listeners
+	std::set<IResourceEventListener*>::const_iterator l;
+	for (l = listeners.begin(); l != listeners.end(); l++) {
+		l->ResourceAdded(resourceId);
+	}
+
 	return resourceId;
 }
 
@@ -93,10 +106,24 @@ int CResourceHandler::GetResourceId(const std::string& resourceName) const
 	return -1;
 }
 
+void CResourceHandler::AddListener(IResourceEventListener* listener, bool initialize) {
+
+	listeners.insert(listener);
+	if (initialize) {
+		for (size_t r=0; r < resources.size(); ++r) {
+			listener->ResourceAdded(r);
+		}
+	}
+}
+
+void CResourceHandler::RemoveListener(IResourceEventListener* listener) {
+	listeners.remove(listener);
+}
+
 const unsigned char* CResourceHandler::GetResourceMap(int resourceId) const {
 
 	if (resourceId == GetMetalId()) {
-		return readmap->metalMap->metalMap;
+		return readmap->resourceMap->resourceMap;
 	} else {
 		return NULL;
 	}

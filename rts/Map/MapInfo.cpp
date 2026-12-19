@@ -8,6 +8,7 @@
 #include <assert.h>
 
 #include "Sim/Misc/GlobalConstants.h"
+#include "Sim/Misc/ResourceHandler.h"
 #include "MapParser.h"
 #include "Lua/LuaParser.h"
 #include "LogOutput.h"
@@ -71,6 +72,8 @@ void CMapInfo::ReadGlobal()
 {
 	const LuaTable topTable = parser->GetRoot();
 
+	const int metalId  = resourceHandler->GetMetalId();
+
 	map.humanName    = topTable.GetString("description", map.name);
 	map.author       = topTable.GetString("author", "");
 
@@ -81,24 +84,24 @@ void CMapInfo::ReadGlobal()
 	map.gravity = max(0.001f, map.gravity);
 	map.gravity = -map.gravity / (GAME_SPEED * GAME_SPEED);
 
-	map.tidalStrength   = topTable.GetFloat("tidalStrength", 0.0f);
-	map.maxMetal        = topTable.GetFloat("maxMetal", 0.02f);
-	map.extractorRadius = topTable.GetFloat("extractorRadius", 500.0f);
+	map.tidalStrength            = topTable.GetFloat("tidalStrength", 0.0f);
+	map.maxResource[metalId]     = topTable.GetFloat("maxMetal", 0.02f);
+	map.extractorRadius[metalId] = topTable.GetFloat("extractorRadius", 500.0f);
 
 	map.voidWater = topTable.GetBool("voidWater", false);
 
 	// clamps
-	map.hardness        = max(0.0f, map.hardness);
-	map.tidalStrength   = max(0.0f, map.tidalStrength);
-	map.maxMetal        = max(0.0f, map.maxMetal);
-	map.extractorRadius = max(0.0f, map.extractorRadius);
+	map.hardness                 = max(0.0f, map.hardness);
+	map.tidalStrength            = max(0.0f, map.tidalStrength);
+	map.maxResource[metalId]     = max(0.0f, map.maxResource[metalId]);
+	map.extractorRadius[metalId] = max(0.0f, map.extractorRadius[metalId]);
 }
 
 
 void CMapInfo::ReadGui()
 {
 	// GUI
-	gui.autoShowMetal = parser->GetRoot().GetBool("autoShowMetal", true);
+	gui.autoShowResource[resourceHandler->GetMetalId()] = parser->GetRoot().GetBool("autoShowMetal", true);
 }
 
 

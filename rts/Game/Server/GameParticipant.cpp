@@ -7,10 +7,7 @@
 
 GameParticipant::GameParticipant()
 	: myState(UNCONNECTED)
-	, cpuUsage (0.0f)
-	, ping (0)
-	, speedWarning(0.0f)
-	, lastKeyframeResponse(0)
+	, lastFrameResponse(0)
 	, isLocal(false)
 {
 }

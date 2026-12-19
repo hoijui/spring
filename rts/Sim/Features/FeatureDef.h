@@ -5,6 +5,7 @@
 
 #include <string>
 #include <map>
+#include <vector>
 
 #include "float3.h"
 
@@ -21,7 +22,7 @@ struct FeatureDef
 	CR_DECLARE_STRUCT(FeatureDef);
 
 	FeatureDef():
-		metal(0), energy(0), maxHealth(0), reclaimTime(0), mass(0),
+		maxHealth(0), reclaimTime(0), mass(0),
 		upright(false), drawType(0), model(NULL),
 		resurrectable(false), smokeTime(0), destructable(false), reclaimable(true), autoreclaim(true), blocking(false),
 		burnable(false), floating(false), noSelect(false), geoThermal(false),
@@ -36,8 +37,7 @@ struct FeatureDef
 
 	int id;
 
-	float metal;
-	float energy;
+	std::vector<float> resource;
 	float maxHealth;
 	float reclaimTime;
 
@@ -80,10 +80,10 @@ struct FeatureDef
 	std::map<std::string, std::string> customParams;
 };
 
-//not very sweet, but still better than replacing "const FeatureDef" _everywhere_
+/// Not very sweet, but still better than replacing "const FeatureDef" _everywhere_
 inline S3DModel* LoadModel(const FeatureDef* fdef)
 {
 	return const_cast<FeatureDef*>(fdef)->LoadModel();
 }
 
-#endif
+#endif // FEATURE_DEF_H

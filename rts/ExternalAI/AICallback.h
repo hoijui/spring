@@ -127,7 +127,7 @@ public:
 	int GetLosMapResolution() { return -1; }          // never called, implemented in CAIAICallback
 	const unsigned short* GetRadarMap();
 	const unsigned short* GetJammerMap();
-	const unsigned char* GetMetalMap();
+	const unsigned char* GetResourceMap();
 	int GetMapHash() { return 0; }                    // never called, implemented in SSkirmishAICallbackImpl
 	const char* GetMapName() { return NULL; }         // never called, implemented in SSkirmishAICallbackImpl
 	const char* GetMapHumanName() { return NULL; }    // never called, implemented in SSkirmishAICallbackImpl

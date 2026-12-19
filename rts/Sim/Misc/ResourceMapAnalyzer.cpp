@@ -17,7 +17,7 @@ using std::fclose;
 #include "Game/GameHelper.h"
 #include "Game/GameSetup.h"
 #include "Map/MapInfo.h"
-#include "Map/MetalMap.h"
+#include "Map/ResourceMap.h"
 #include "FileSystem/FileSystem.h"
 #include "LogOutput.h"
 

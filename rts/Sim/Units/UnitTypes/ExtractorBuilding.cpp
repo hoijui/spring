@@ -11,7 +11,7 @@
 #include "Map/ReadMap.h"
 #include "LogOutput.h"
 #include "Sim/Units/UnitDef.h"
-#include "Map/MetalMap.h"
+#include "Map/ResourceMap.h"
 #include "Sim/Misc/QuadField.h"
 #include "Sync/SyncTracer.h"
 #include "creg/STL_List.h"
@@ -59,12 +59,12 @@ void CExtractorBuilding::PostLoad()
 	script->ExtractionRateChanged(metalExtract);
 }
 
-/* resets the metalMap and notifies the neighbours */
+/* resets the resourceMap and notifies the neighbours */
 void CExtractorBuilding::ResetExtraction()
 {
 	// undo the extraction-area
 	for(std::vector<MetalSquareOfControl>::iterator si = metalAreaOfControl.begin(); si != metalAreaOfControl.end(); ++si) {
-		readmap->metalMap->RemoveExtraction(si->x, si->z, si->extractionDepth);
+		readmap->resourceMap->RemoveExtraction(si->x, si->z, si->extractionDepth);
 	}
 
 	metalAreaOfControl.clear();
@@ -169,9 +169,9 @@ void CExtractorBuilding::SetExtractionRangeAndDepth(float range, float depth)
 				msqr.x = x;
 				msqr.z = z;
 				// extraction is done in a cylinder of height <depth>
-				msqr.extractionDepth = readmap->metalMap->RequestExtraction(x, z, depth);
+				msqr.extractionDepth = readmap->resourceMap->RequestExtraction(x, z, depth);
 				metalAreaOfControl.push_back(msqr);
-				metalExtract += msqr.extractionDepth * readmap->metalMap->GetMetalAmount(msqr.x, msqr.z);
+				metalExtract += msqr.extractionDepth * readmap->resourceMap->GetMetalAmount(msqr.x, msqr.z);
 			}
 		}
 	}
@@ -207,11 +207,11 @@ void CExtractorBuilding::ReCalculateMetalExtraction()
 	metalExtract = 0;
 	for (std::vector<MetalSquareOfControl>::iterator si = metalAreaOfControl.begin(); si != metalAreaOfControl.end(); ++si) {
 		MetalSquareOfControl& msqr = *si;
-		readmap->metalMap->RemoveExtraction(msqr.x, msqr.z, msqr.extractionDepth);
+		readmap->resourceMap->RemoveExtraction(msqr.x, msqr.z, msqr.extractionDepth);
 
 		// extraction is done in a cylinder
-		msqr.extractionDepth = readmap->metalMap->RequestExtraction(msqr.x, msqr.z, extractionDepth);
-		metalExtract += msqr.extractionDepth * readmap->metalMap->GetMetalAmount(msqr.x, msqr.z);
+		msqr.extractionDepth = readmap->resourceMap->RequestExtraction(msqr.x, msqr.z, extractionDepth);
+		metalExtract += msqr.extractionDepth * readmap->resourceMap->GetMetalAmount(msqr.x, msqr.z);
 	}
 
 	// set the new rotation-speed

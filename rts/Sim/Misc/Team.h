@@ -32,12 +32,9 @@ public:
 	void ResetFrameVariables();
 	void SlowUpdate();
 
-	void AddMetal(float amount, bool handicap = true);
-	void AddEnergy(float amount, bool handicap = true);
-	bool UseEnergy(float amount);
-	bool UseMetal(float amount);
-	bool UseEnergyUpkeep(float amount);
-	bool UseMetalUpkeep(float amount);
+	void AddResource(int resourceId, float amount, bool handicap = true);
+	bool UseResource(int resourceId, float amount);
+	bool UseResourceUpkeep(int resourceId, float amount);
 
 	void GiveEverythingTo(const unsigned toTeam);
 
@@ -74,28 +71,20 @@ public:
 
 	CUnitSet units;
 
-	SyncedFloat metal;
-	SyncedFloat energy;
+	std::vector<SyncedFloat> resource;
 
-	float metalPull,    prevMetalPull;
-	float metalIncome,  prevMetalIncome;
-	float metalExpense, prevMetalExpense;
-	float metalUpkeep,  prevMetalUpkeep;
+	std::vector<float> resourcePull,    prevResourcePull;
+	std::vector<float> resourceIncome,  prevResourceIncome;
+	std::vector<float> resourceExpense, prevResourceExpense;
+	std::vector<float> resourceUpkeep,  prevResourceUpkeep;
 
-	float energyPull,    prevEnergyPull;
-	float energyIncome,  prevEnergyIncome;
-	float energyExpense, prevEnergyExpense;
-	float energyUpkeep,  prevEnergyUpkeep;
+	std::vector<SyncedFloat> resourceStorage;
 
-	SyncedFloat metalStorage, energyStorage;
+	std::vector<float> resourceShare;
+	std::vector<SyncedFloat> delayedResourceShare; ///< excess that might be shared next SlowUpdate
 
-	float metalShare, energyShare;
-	SyncedFloat delayedMetalShare, delayedEnergyShare; // excess that might be shared next SlowUpdate
-
-	float metalSent;
-	float metalReceived;
-	float energySent;
-	float energyReceived;
+	std::vector<float> resourceSent;
+	std::vector<float> resourceReceived;
 
 	/// in intervalls of this many seconds, statistics are updated
 	static const int statsPeriod = 16;

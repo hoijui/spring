@@ -28,7 +28,7 @@
 #include "Sim/Misc/ModInfo.h"
 #include "Sim/Misc/QuadField.h" // for qf->GetFeaturesExact(pos, radius)
 #include "Map/ReadMap.h"
-#include "Map/MetalMap.h"
+#include "Map/ResourceMap.h"
 #include "Map/MapInfo.h"
 #include "Game/SelectedUnits.h"
 #include "Game/UI/GuiHandler.h" //TODO: fix some switch for new gui
@@ -1460,7 +1460,7 @@ EXPORT(int) skirmishAiCallback_Map_0ARRAY1SIZE0REF1Resource2resourceId0getResour
 		int teamId, int resourceId) {
 
 	if (resourceId == resourceHandler->GetMetalId()) {
-		return readmap->metalMap->GetSizeX() * readmap->metalMap->GetSizeZ();
+		return readmap->resourceMap->GetSizeX() * readmap->resourceMap->GetSizeZ();
 	} else {
 		return 0;
 	}
@@ -1475,7 +1475,7 @@ EXPORT(int) skirmishAiCallback_Map_0ARRAY1VALS0REF1Resource2resourceId0getResour
 
 	const unsigned char* tmpMap;
 	if (resourceId == resourceHandler->GetMetalId()) {
-		tmpMap = clb->GetMetalMap();
+		tmpMap = clb->GetResourceMap();
 	} else {
 		tmpMap = NULL;
 		size = 0;

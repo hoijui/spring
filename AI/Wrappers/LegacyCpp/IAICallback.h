@@ -228,7 +228,7 @@ public:
 	 * This map shows the metal density on the map, half the resolution
 	 * of the standard map
 	 */
-	virtual const unsigned char* GetMetalMap() = 0;
+	virtual const unsigned char* GetResourceMap() = 0;
 	/// Use this one for reference (eg. in cache-file names)
 	virtual int GetMapHash() = 0;
 	/// Use this one for reference (eg. in config-file names)

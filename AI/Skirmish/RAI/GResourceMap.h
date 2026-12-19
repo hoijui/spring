@@ -48,17 +48,17 @@ class GlobalResourceMap
 public:
 	GlobalResourceMap(IAICallback* cb, cLogFile* logfile, GlobalTerrainMap* TM);
 	~GlobalResourceMap();
-	float3 GetMetalMapPosition(const float3& position);
+	float3 GetResourceMapPosition(const float3& position);
 
 	ResourceSite** R[2];	// a list of each resource type
 	int RSize[2];			// # of each resource type
 	float averageMetalSite; // (this * ud->extractsMetal = the predicted income)
-	bool isMetalMap;		// if true then RSize[0] will = 0, use UNFINISHED
+	bool isResourceMap;		// if true then RSize[0] will = 0, use UNFINISHED
 
 private:
-	struct MetalMapSector
+	struct ResourceMapSector
 	{
-		MetalMapSector()
+		ResourceMapSector()
 		{
 			isMetalSector = false;
 			closestMetalSector = 0;
@@ -67,17 +67,17 @@ private:
 		};
 
 		bool isMetalSector;	// There is enough metal in and around the sector that metal extractors can be built randomly
-		MetalMapSector* closestMetalSector; // not initialized, the closest sector with isMetalSector
+		ResourceMapSector* closestMetalSector; // not initialized, the closest sector with isMetalSector
 		TerrainMapSector* S;
 
 		// only used during initialization
 		float percentMetal; // 0-100
 //		float totalMetal;
 	};
-	MetalMapSector *sector;
+	ResourceMapSector *sector;
 
 	// only used during initialization
-	struct sMetalMapSquare
+	struct sResourceMapSquare
 	{
 		bool assessing;		//
 		float metal;		// unused metal at this square
@@ -98,8 +98,8 @@ private:
 
 	int *edgeOffset;		// Same dimension size as MMRS
 	sMMRadiusSquare **MMRS;	// 2 Dimensionial Array [ExtractorDiameter][ExtractorDiameter]
-	sMetalMapSquare **MMS;	// 2 Dimensionial Array [GetMapWidth()/2][GetMapHeight()/2]
-	sMetalMapSquare **MMSAssessing;	// 1 Dimensionial Array of pointers
+	sResourceMapSquare **MMS;	// 2 Dimensionial Array [GetMapWidth()/2][GetMapHeight()/2]
+	sResourceMapSquare **MMSAssessing;	// 1 Dimensionial Array of pointers
 	int MMSAssessingSize;
 	int MMZSize;
 	int MMXSize;

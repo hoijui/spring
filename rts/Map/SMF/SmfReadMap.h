@@ -5,6 +5,9 @@
 
 #include "SmfMapFile.h"
 
+#include <string>
+#include <vector>
+
 class CBFGroundDrawer;
 
 class CSmfReadMap : public CReadMap
@@ -49,10 +52,14 @@ public:
 	void GetFeatureInfo(MapFeatureInfo* f); // returns all feature info in MapFeatureInfo[NumFeatures]
 	const char* GetFeatureTypeName(int typeID);
 
+	const std::vector<std::string>& GetInfoMapNames() const;
 	unsigned char* GetInfoMap(const std::string& name, MapBitmapInfo* bm);
 	void FreeInfoMap(const std::string& name, unsigned char* data);
 
-	// NOTE: do not use, just here for backward compatibility with BFGroundTextures.cpp
+	/**
+	 * NOTE: do not use, just here for backward compatibility with BFGroundTextures.cpp
+	 * @deprecated
+	 */
 	CSmfMapFile& GetFile() { return file; }
 
 	bool usePBO;
@@ -85,6 +92,9 @@ protected:
 
 	friend class CBFGroundDrawer;
 	CBFGroundDrawer* groundDrawer;
+
+private:
+	std::vector<std::string> infoMapTypes;
 };
 
 #endif

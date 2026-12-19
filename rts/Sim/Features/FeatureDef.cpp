@@ -9,9 +9,8 @@ CR_BIND(FeatureDef, );
 CR_REG_METADATA(FeatureDef, (
 		CR_MEMBER(myName),
 		CR_MEMBER(description),
-		CR_MEMBER(metal),
 		CR_MEMBER(id),
-		CR_MEMBER(energy),
+		CR_MEMBER(resource),
 		CR_MEMBER(maxHealth),
 		CR_MEMBER(reclaimTime),
 		CR_MEMBER(mass),

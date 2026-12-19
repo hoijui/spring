@@ -27,7 +27,7 @@
 #include "Map/BaseGroundDrawer.h"
 #include "Map/Ground.h"
 #include "Map/MapDamage.h"
-#include "Map/MetalMap.h"
+#include "Map/ResourceMap.h"
 #include "Map/ReadMap.h"
 #include "Rendering/IconHandler.h"
 #include "Rendering/ProjectileDrawer.hpp"

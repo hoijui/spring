@@ -35,6 +35,7 @@
 #include "Sim/Misc/CollisionVolume.h"
 #include "Sim/Misc/DamageArray.h"
 #include "Sim/Misc/LosHandler.h"
+#include "Sim/Misc/ResourceHandler.h"
 #include "Sim/Misc/SmoothHeightMesh.h"
 #include "Sim/Misc/TeamHandler.h"
 #include "Sim/Misc/QuadField.h"
@@ -929,9 +930,9 @@ int LuaSyncedCtrl::SetUnitCosts(lua_State* L)
 		if (key == "buildTime") {
 			unit->buildTime  = max(1.0f, value);
 		} else if (key == "metalCost") {
-			unit->metalCost  = max(1.0f, value);
+			unit->resourceCost[resourceHandler->GetMetalId()]  = max(1.0f, value);
 		} else if (key == "energyCost") {
-			unit->energyCost = max(1.0f, value);
+			unit->resourceCost[resourceHandler->GetEnergyId()] = max(1.0f, value);
 		}
 	}
 	return 0;
@@ -951,26 +952,41 @@ static bool SetUnitResourceParam(CUnit* unit, const string& name, float value)
 
 	value *= 0.5f;
 
-	if (name[0] == 'u') {
-		if (name[1] == 'u') {
-					 if (name[2] == 'm') { unit->uncondUseMetal = value;  return true; }
-			else if (name[2] == 'e') { unit->uncondUseEnergy = value; return true; }
+	const bool unconditional = (name[0] == 'u');
+	const bool conditional   = (name[0] == 'c');
+
+	const bool use  = (name[1] == 'u');
+	const bool make = (name[1] == 'm');
+
+	int resourceId = -1;
+	if (name[2] == 'm') {
+		resourceId = resourceHandler->GetMetalId();
+	} else if (name[2] == 'e') {
+		resourceId = resourceHandler->GetEnergyId();
+	} else {
+		return false;
+	}
+
+	std::vector<float>* part = NULL;
+	if (unconditional) {
+		if (use) {
+			part = &(unit->uncondUseResource);
+		} else if (make) {
+			part = &(unit->uncondMakeResource);
 		}
-		else if (name[1] == 'm') {
-					 if (name[2] == 'm') { unit->uncondMakeMetal = value;  return true; }
-			else if (name[2] == 'e') { unit->uncondMakeEnergy = value; return true; }
+	} else if (conditional) {
+		if (use) {
+			part = &(unit->condUseResource);
+		} else if (make) {
+			part = &(unit->condMakeResource);
 		}
 	}
-	else if (name[0] == 'c') {
-		if (name[1] == 'u') {
-					 if (name[2] == 'm') { unit->condUseMetal = value;  return true; }
-			else if (name[2] == 'e') { unit->condUseEnergy = value; return true; }
-		}
-		else if (name[1] == 'm') {
-					 if (name[2] == 'm') { unit->condMakeMetal = value;  return true; }
-			else if (name[2] == 'e') { unit->condMakeEnergy = value; return true; }
-		}
+
+	if (part != NULL) {
+		(*part)[resourceId] = value;
+		return true;
 	}
+
 	return false;
 }
 
@@ -1967,10 +1983,10 @@ int LuaSyncedCtrl::AddUnitResource(lua_State* L)
 	const float value = max(0.0f, luaL_checkfloat(L, 3));
 
 	if ((type == "m") || (type == "metal")) {
-		unit->AddMetal(value);
+		unit->AddResource(resourceHandler->GetMetalId(), value);
 	}
 	else if ((type == "e") || (type == "energy")) {
-		unit->AddEnergy(value);
+		unit->AddResource(resourceHandler->GetEnergyId(), value);
 	}
 	return 0;
 }
@@ -1988,10 +2004,10 @@ int LuaSyncedCtrl::UseUnitResource(lua_State* L)
 		const float value = max(0.0f, float(lua_tonumber(L, 3)));
 
 		if ((type == "m") || (type == "metal")) {
-			lua_pushboolean(L, unit->UseMetal(value));
+			lua_pushboolean(L, unit->UseResource(resourceHandler->GetMetalId(), value));
 		}
 		else if ((type == "e") || (type == "energy")) {
-			lua_pushboolean(L, unit->UseEnergy(value));
+			lua_pushboolean(L, unit->UseResource(resourceHandler->GetEnergyId(), value));
 		}
 		return 1;
 	}
@@ -2012,8 +2028,8 @@ int LuaSyncedCtrl::UseUnitResource(lua_State* L)
 		}
 		CTeam* team = teamHandler->Team(unit->team);
 		if ((team->metal >= metal) && (team->energy >= energy)) {
-			unit->UseMetal(metal);
-			unit->UseEnergy(energy);
+			unit->UseResource(resourceHandler->GetMetalId(), metal);
+			unit->UseResource(resourceHandler->GetEnergyId(), energy);
 			lua_pushboolean(L, true);
 		} else {
 			team->metalPull  += metal;

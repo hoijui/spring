@@ -18,7 +18,7 @@
 #include "Game/UI/MouseHandler.h"
 #include "Lua/LuaRules.h"
 #include "Map/MapInfo.h"
-#include "Map/MetalMap.h"
+#include "Map/ResourceMap.h"
 #include "Map/ReadMap.h"
 #include "NetProtocol.h"
 #include "ConfigHandler.h"
@@ -1019,9 +1019,9 @@ const unsigned short* CAICallback::GetJammerMap()
 	return &radarhandler->jammerMaps[teamHandler->AllyTeam(team)].front();
 }
 
-const unsigned char* CAICallback::GetMetalMap()
+const unsigned char* CAICallback::GetResourceMap()
 {
-	return readmap->metalMap->metalMap;
+	return readmap->resourceMap->resourceMap;
 }
 
 float CAICallback::GetElevation(float x,float z)

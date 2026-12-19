@@ -4,12 +4,13 @@
 
 #include <stdlib.h>
 #include <string>
+#include <vector>
 #include "mmgr.h"
 
 #include "ReadMap.h"
 #include "MapDamage.h"
 #include "MapInfo.h"
-#include "MetalMap.h"
+#include "ResourceMap.h"
 #include "SM3/Sm3Map.h"
 #include "SMF/SmfReadMap.h"
 #include "System/bitops.h"
@@ -20,6 +21,7 @@
 #include "System/FileSystem/FileHandler.h"
 #include "System/FileSystem/ArchiveScanner.h"
 #include "System/Platform/errorhandler.h"
+#include "Sim/Misc/ResourceHandler.h" // TODO: get rid of this here
 
 using namespace std;
 
@@ -55,27 +57,28 @@ CReadMap* CReadMap::LoadMap(const std::string& mapname)
 		return 0;
 	}
 
-	/* Read metal map */
+	// Read metal map
 	MapBitmapInfo mbi;
-	unsigned char* metalmapPtr = rm->GetInfoMap("metal", &mbi);
+	unsigned char* resMapPtr = rm->GetInfoMap("metal", &mbi);
 
-	if (metalmapPtr && mbi.width == (rm->width >> 1) && mbi.height == (rm->height >> 1)) {
+	if (resMapPtr && mbi.width == (rm->width >> 1) && mbi.height == (rm->height >> 1)) {
 		int size = mbi.width * mbi.height;
 		unsigned char* mtlMap = new unsigned char[size];
-		memcpy(mtlMap, metalmapPtr, size);
-		rm->metalMap = new CMetalMap(mtlMap, mbi.width, mbi.height, mapInfo->map.maxMetal);
+		memcpy(mtlMap, resMapPtr, size);
+		rm->resourceMaps[resourceHandler->GetMetalId()] = new CResourceMap(mtlMap, mbi.width, mbi.height, mapInfo->map.maxResource[resourceHandler->GetMetalId()]);
 	}
-	if (metalmapPtr)
-		rm->FreeInfoMap("metal", metalmapPtr);
+	if (resMapPtr) {
+		rm->FreeInfoMap("metal", resMapPtr);
+	}
 
-	if (!rm->metalMap) {
+	if (!rm->resourceMaps[resourceHandler->GetMetalId()]) {
 		unsigned char* mtlMap = new unsigned char[rm->width * rm->height / 4];
 		memset(mtlMap, 0, rm->width * rm->height / 4);
-		rm->metalMap = new CMetalMap(mtlMap, rm->width / 2,rm->height / 2, 1.0f);
+		rm->resourceMaps[resourceHandler->GetMetalId()] = new CResourceMap(mtlMap, rm->width / 2,rm->height / 2, 1.0f);
 	}
 
 
-	/* Read type map */
+	// Read type map
 	MapBitmapInfo tbi;
 	unsigned char* typemapPtr = rm->GetInfoMap("type", &tbi);
 
@@ -110,8 +113,7 @@ CReadMap::CReadMap():
 	slopemap(NULL),
 	facenormals(NULL),
 	centernormals(NULL),
-	typemap(NULL),
-	metalMap(NULL)
+	typemap(NULL)
 {
 	memset(mipHeightmap, 0, sizeof(mipHeightmap));
 }
@@ -119,7 +121,10 @@ CReadMap::CReadMap():
 
 CReadMap::~CReadMap()
 {
-	delete metalMap;
+	for (int r = 0; r < resourceHandler->GetNumResources(); ++r) {
+		delete resourceMaps[r];
+		resourceMaps[r] = NULL;
+	}
 	delete[] typemap;
 	delete[] slopemap;
 
@@ -128,7 +133,7 @@ CReadMap::~CReadMap()
 
 	delete[] centerheightmap;
 	for (int i = 1; i < numHeightMipMaps; i++) {
-		// don't delete mipHeightmap[0] since it points to centerheightmap
+		// do not delete mipHeightmap[0] since it points to centerheightmap
 		delete[] mipHeightmap[i];
 	}
 

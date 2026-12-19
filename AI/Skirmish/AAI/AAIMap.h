@@ -194,7 +194,7 @@ public:
 	static float flat_land_ratio;
 	static float water_ratio;
 
-	static bool metalMap;
+	static bool resourceMap;
 	static MapType map_type;	// 0 -> unknown ,1-> land map (default), 2 -> air map,
 								// 3 -> water map with land connections
 								// 4 -> "full water map

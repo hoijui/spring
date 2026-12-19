@@ -5,10 +5,10 @@
 
 struct AIClasses;
 
-class CMetalMap {
+class CResourceMap {
 	public:
-		CMetalMap(AIClasses* ai);
-		~CMetalMap();
+		CResourceMap(AIClasses* ai);
+		~CResourceMap();
 
 		void Init();
 		int NumSpotsFound;
@@ -18,16 +18,16 @@ class CMetalMap {
 
 	private:
 		void GetMetalPoints();
-		void SaveMetalMap();
-		bool LoadMetalMap();
+		void SaveResourceMap();
+		bool LoadResourceMap();
 
 		std::string GetCacheName() const;
 
 		float3 BufferSpot;
 		bool Stopme;
 		int MaxSpots;
-		int MetalMapHeight;
-		int MetalMapWidth;
+		int ResourceMapHeight;
+		int ResourceMapWidth;
 		int TotalCells;
 		int SquareRadius;
 		int DoubleSquareRadius;

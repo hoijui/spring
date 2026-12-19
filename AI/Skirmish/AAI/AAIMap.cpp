@@ -41,7 +41,7 @@ float AAIMap::land_ratio;
 float AAIMap::flat_land_ratio;
 float AAIMap::water_ratio;
 
-bool AAIMap::metalMap;
+bool AAIMap::resourceMap;
 MapType AAIMap::map_type;
 
 vector< vector<int> > AAIMap::team_sector_map;
@@ -282,7 +282,7 @@ void AAIMap::ReadMapCacheFile()
 
 			// load if its a metal map
 			fscanf(file, "%i ", &temp);
-			metalMap = (bool)temp;
+			resourceMap = (bool)temp;
 
 			// load map type
 			fscanf(file, "%s ", buffer);
@@ -358,7 +358,7 @@ void AAIMap::ReadMapCacheFile()
 		fprintf(file, "%s\n", MAP_CACHE_VERSION);
 
 		// save if its a metal map
-		fprintf(file, "%i\n", (int)metalMap);
+		fprintf(file, "%i\n", (int)resourceMap);
 
 		const char *temp_buffer = GetMapTypeString(map_type);
 
@@ -1997,7 +1997,7 @@ void AAIMap::SearchMetalSpots()
 {
 	const UnitDef* def = bt->unitList[bt->GetBiggestMex()-1];
 
-	metalMap = false;
+	resourceMap = false;
 	bool Stopme = false;
 	int TotalMetal = 0;
 	int MaxMetal = 0;
@@ -2014,9 +2014,9 @@ void AAIMap::SearchMetalSpots()
 							//They are still perfectly valid and will generate metal mind you!
 	int MaxSpots = 5000; //If more spots than that are found the map is considered a metalmap, tweak this as needed
 
-	int MetalMapHeight = cb->GetMapHeight() / 2; //metal map has 1/2 resolution of normal map
-	int MetalMapWidth = cb->GetMapWidth() / 2;
-	int TotalCells = MetalMapHeight * MetalMapWidth;
+	int ResourceMapHeight = cb->GetMapHeight() / 2; //metal map has 1/2 resolution of normal map
+	int ResourceMapWidth = cb->GetMapWidth() / 2;
+	int TotalCells = ResourceMapHeight * ResourceMapWidth;
 	unsigned char XtractorRadius = cb->GetExtractorRadius()/ 16.0;
 	unsigned char DoubleRadius = cb->GetExtractorRadius() / 8.0;
 	int SquareRadius = (cb->GetExtractorRadius() / 16.0) * (cb->GetExtractorRadius() / 16.0); //used to speed up loops so no recalculation needed
@@ -2035,32 +2035,32 @@ void AAIMap::SearchMetalSpots()
 	//Load up the metal Values in each pixel
 	for (int i = 0; i != TotalCells - 1; i++)
 	{
-		MexArrayA[i] = *(cb->GetMetalMap() + i);
+		MexArrayA[i] = *(cb->GetResourceMap() + i);
 		TotalMetal += MexArrayA[i];		// Count the total metal so you can work out an average of the whole map
 	}
 
 	AverageMetal = ((float)TotalMetal) / ((float)TotalCells);  //do the average
 
 	// Now work out how much metal each spot can make by adding up the metal from nearby spots
-	for (int y = 0; y != MetalMapHeight; y++)
+	for (int y = 0; y != ResourceMapHeight; y++)
 	{
-		for (int x = 0; x != MetalMapWidth; x++)
+		for (int x = 0; x != ResourceMapWidth; x++)
 		{
 			TotalMetal = 0;
 			for (int myx = x - XtractorRadius; myx != x + XtractorRadius; myx++)
 			{
-				if (myx >= 0 && myx < MetalMapWidth)
+				if (myx >= 0 && myx < ResourceMapWidth)
 				{
 					for (int myy = y - XtractorRadius; myy != y + XtractorRadius; myy++)
 					{
-						if (myy >= 0 && myy < MetalMapHeight && ((x - myx)*(x - myx) + (y - myy)*(y - myy)) <= SquareRadius)
+						if (myy >= 0 && myy < ResourceMapHeight && ((x - myx)*(x - myx) + (y - myy)*(y - myy)) <= SquareRadius)
 						{
-							TotalMetal += MexArrayA[myy * MetalMapWidth + myx]; //get the metal from all pixels around the extractor radius
+							TotalMetal += MexArrayA[myy * ResourceMapWidth + myx]; //get the metal from all pixels around the extractor radius
 						}
 					}
 				}
 			}
-			TempAverage[y * MetalMapWidth + x] = TotalMetal; //set that spots metal making ability (divide by cells to values are small)
+			TempAverage[y * ResourceMapWidth + x] = TotalMetal; //set that spots metal making ability (divide by cells to values are small)
 			if (MaxMetal < TotalMetal)
 				MaxMetal = TotalMetal;  //find the spot with the highest metal to set as the map's max
 		}
@@ -2080,8 +2080,8 @@ void AAIMap::SearchMetalSpots()
 			if (MexArrayB[i] > TempMetal && !Stopme)
 			{
 				TempMetal = MexArrayB[i];
-				coordx = i%MetalMapWidth;
-				coordy = i/MetalMapWidth;
+				coordx = i%ResourceMapWidth;
+				coordy = i/ResourceMapWidth;
 			}
 		}
 		if (TempMetal < MinMetalForSpot)
@@ -2120,14 +2120,14 @@ void AAIMap::SearchMetalSpots()
 
 			for (int myx = coordx - XtractorRadius; myx != coordx + XtractorRadius; myx++)
 			{
-				if (myx >= 0 && myx < MetalMapWidth)
+				if (myx >= 0 && myx < ResourceMapWidth)
 				{
 					for (int myy = coordy - XtractorRadius; myy != coordy + XtractorRadius; myy++)
 					{
-						if (myy >= 0 && myy < MetalMapHeight && ((coordx - myx)*(coordx - myx) + (coordy - myy)*(coordy - myy)) <= SquareRadius)
+						if (myy >= 0 && myy < ResourceMapHeight && ((coordx - myx)*(coordx - myx) + (coordy - myy)*(coordy - myy)) <= SquareRadius)
 						{
-							MexArrayA[myy * MetalMapWidth + myx] = 0; //wipes the metal around the spot so its not counted twice
-							MexArrayB[myy * MetalMapWidth + myx] = 0;
+							MexArrayA[myy * ResourceMapWidth + myx] = 0; //wipes the metal around the spot so its not counted twice
+							MexArrayB[myy * ResourceMapWidth + myx] = 0;
 						}
 					}
 				}
@@ -2136,27 +2136,27 @@ void AAIMap::SearchMetalSpots()
 			// Redo the whole averaging process around the picked spot so other spots can be found around it
 			for (int y = coordy - DoubleRadius; y != coordy + DoubleRadius; y++)
 			{
-				if(y >=0 && y < MetalMapHeight)
+				if(y >=0 && y < ResourceMapHeight)
 				{
 					for (int x = coordx - DoubleRadius; x != coordx + DoubleRadius; x++)
 					{//funcion below is optimized so it will only update spots between r and 2r, greatly speeding it up
-						if((coordx - x)*(coordx - x) + (coordy - y)*(coordy - y) <= DoubleSquareRadius && x >=0 && x < MetalMapWidth && MexArrayB[y * MetalMapWidth + x])
+						if((coordx - x)*(coordx - x) + (coordy - y)*(coordy - y) <= DoubleSquareRadius && x >=0 && x < ResourceMapWidth && MexArrayB[y * ResourceMapWidth + x])
 						{
 							TotalMetal = 0;
 							for (int myx = x - XtractorRadius; myx != x + XtractorRadius; myx++)
 							{
-								if (myx >= 0 && myx < MetalMapWidth)
+								if (myx >= 0 && myx < ResourceMapWidth)
 								{
 									for (int myy = y - XtractorRadius; myy != y + XtractorRadius; myy++)
 									{
-										if (myy >= 0 && myy < MetalMapHeight && ((x - myx)*(x - myx) + (y - myy)*(y - myy)) <= SquareRadius)
+										if (myy >= 0 && myy < ResourceMapHeight && ((x - myx)*(x - myx) + (y - myy)*(y - myy)) <= SquareRadius)
 										{
-											TotalMetal += MexArrayA[myy * MetalMapWidth + myx]; //recalculate nearby spots to account for deleted metal from chosen spot
+											TotalMetal += MexArrayA[myy * ResourceMapWidth + myx]; //recalculate nearby spots to account for deleted metal from chosen spot
 										}
 									}
 								}
 							}
-							MexArrayB[y * MetalMapWidth + x] = TotalMetal * 255 / MaxMetal;; //set that spots metal amount
+							MexArrayB[y * ResourceMapWidth + x] = TotalMetal * 255 / MaxMetal;; //set that spots metal amount
 						}
 					}
 				}
@@ -2166,12 +2166,12 @@ void AAIMap::SearchMetalSpots()
 
 	if(SpotsFound > 500)
 	{
-		metalMap = true;
+		resourceMap = true;
 		metal_spots.clear();
 		fprintf(ai->file, "Map is considered to be a metal map\n");
 	}
 	else
-		metalMap = false;
+		resourceMap = false;
 
 	delete [] MexArrayA;
 	delete [] MexArrayB;

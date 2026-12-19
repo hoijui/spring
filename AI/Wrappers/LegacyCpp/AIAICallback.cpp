@@ -362,6 +362,7 @@ const UnitDef* CAIAICallback::GetUnitDefById(int unitDefId) {
 	//logT("entering: GetUnitDefById sAICallback");
 	static int m = getResourceId_Metal(sAICallback, teamId);
 	static int e = getResourceId_Energy(sAICallback, teamId);
+	//static int resources_size = sAICallback->Clb_0MULTI1SIZE0Resource(teamId);
 
 	if (unitDefId < 0) {
 		return NULL;
@@ -384,20 +385,22 @@ const UnitDef* CAIAICallback::GetUnitDefById(int unitDefId) {
 		unitDef->cobID = sAICallback->Clb_UnitDef_getCobId(teamId, unitDefId);
 		unitDef->techLevel = sAICallback->Clb_UnitDef_getTechLevel(teamId, unitDefId);
 		unitDef->gaia = sAICallback->Clb_UnitDef_getGaia(teamId, unitDefId);
-		unitDef->metalUpkeep = sAICallback->Clb_UnitDef_0REF1Resource2resourceId0getUpkeep(teamId, unitDefId, m);
-		unitDef->energyUpkeep = sAICallback->Clb_UnitDef_0REF1Resource2resourceId0getUpkeep(teamId, unitDefId, e);
-		unitDef->metalMake = sAICallback->Clb_UnitDef_0REF1Resource2resourceId0getResourceMake(teamId, unitDefId, m);
-		unitDef->makesMetal = sAICallback->Clb_UnitDef_0REF1Resource2resourceId0getMakesResource(teamId, unitDefId, m);
-		unitDef->energyMake = sAICallback->Clb_UnitDef_0REF1Resource2resourceId0getResourceMake(teamId, unitDefId, e);
-		unitDef->metalCost = sAICallback->Clb_UnitDef_0REF1Resource2resourceId0getCost(teamId, unitDefId, m);
-		unitDef->energyCost = sAICallback->Clb_UnitDef_0REF1Resource2resourceId0getCost(teamId, unitDefId, e);
 		unitDef->buildTime = sAICallback->Clb_UnitDef_getBuildTime(teamId, unitDefId);
-		unitDef->extractsMetal = sAICallback->Clb_UnitDef_0REF1Resource2resourceId0getExtractsResource(teamId, unitDefId, m);
-		unitDef->extractRange = sAICallback->Clb_UnitDef_0REF1Resource2resourceId0getResourceExtractorRange(teamId, unitDefId, m);
-		unitDef->windGenerator = sAICallback->Clb_UnitDef_0REF1Resource2resourceId0getWindResourceGenerator(teamId, unitDefId, e);
-		unitDef->tidalGenerator = sAICallback->Clb_UnitDef_0REF1Resource2resourceId0getTidalResourceGenerator(teamId, unitDefId, e);
-		unitDef->metalStorage = sAICallback->Clb_UnitDef_0REF1Resource2resourceId0getStorage(teamId, unitDefId, m);
-		unitDef->energyStorage = sAICallback->Clb_UnitDef_0REF1Resource2resourceId0getStorage(teamId, unitDefId, e);
+		for (int r = 0; r < resources_size; ++r) {
+			unitDef->metalUpkeep = sAICallback->Clb_UnitDef_0REF1Resource2resourceId0getUpkeep(teamId, unitDefId, m);
+			unitDef->energyUpkeep = sAICallback->Clb_UnitDef_0REF1Resource2resourceId0getUpkeep(teamId, unitDefId, e);
+			unitDef->metalMake = sAICallback->Clb_UnitDef_0REF1Resource2resourceId0getResourceMake(teamId, unitDefId, m);
+			unitDef->makesMetal = sAICallback->Clb_UnitDef_0REF1Resource2resourceId0getMakesResource(teamId, unitDefId, m);
+			unitDef->energyMake = sAICallback->Clb_UnitDef_0REF1Resource2resourceId0getResourceMake(teamId, unitDefId, e);
+			unitDef->metalCost = sAICallback->Clb_UnitDef_0REF1Resource2resourceId0getCost(teamId, unitDefId, m);
+			unitDef->energyCost = sAICallback->Clb_UnitDef_0REF1Resource2resourceId0getCost(teamId, unitDefId, e);
+			unitDef->extractsMetal = sAICallback->Clb_UnitDef_0REF1Resource2resourceId0getExtractsResource(teamId, unitDefId, m);
+			unitDef->extractRange = sAICallback->Clb_UnitDef_0REF1Resource2resourceId0getResourceExtractorRange(teamId, unitDefId, m);
+			unitDef->windGenerator = sAICallback->Clb_UnitDef_0REF1Resource2resourceId0getWindResourceGenerator(teamId, unitDefId, e);
+			unitDef->tidalGenerator = sAICallback->Clb_UnitDef_0REF1Resource2resourceId0getTidalResourceGenerator(teamId, unitDefId, e);
+			unitDef->metalStorage = sAICallback->Clb_UnitDef_0REF1Resource2resourceId0getStorage(teamId, unitDefId, m);
+			unitDef->energyStorage = sAICallback->Clb_UnitDef_0REF1Resource2resourceId0getStorage(teamId, unitDefId, e);
+		}
 		unitDef->autoHeal = sAICallback->Clb_UnitDef_getAutoHeal(teamId, unitDefId);
 		unitDef->idleAutoHeal = sAICallback->Clb_UnitDef_getIdleAutoHeal(teamId, unitDefId);
 		unitDef->idleTime = sAICallback->Clb_UnitDef_getIdleTime(teamId, unitDefId);
@@ -780,18 +783,18 @@ const unsigned short* CAIAICallback::GetJammerMap() {
 	return jammerMap;
 }
 
-const unsigned char* CAIAICallback::GetMetalMap() {
+const unsigned char* CAIAICallback::GetResourceMap() {
 
-	static unsigned char* metalMap = NULL;
+	static unsigned char* resourceMap = NULL;
 	static int m = getResourceId_Metal(sAICallback, teamId);
 
-	if (metalMap == NULL) {
+	if (resourceMap == NULL) {
 		int size = sAICallback->Clb_Map_0ARRAY1SIZE0REF1Resource2resourceId0getResourceMapRaw(teamId, m);
-		metalMap = new unsigned char[size]; // NOTE: memory leak, but will be used till end of the game anyway
-		sAICallback->Clb_Map_0ARRAY1VALS0REF1Resource2resourceId0getResourceMapRaw(teamId, m, metalMap, size);
+		resourceMap = new unsigned char[size]; // NOTE: memory leak, but will be used till end of the game anyway
+		sAICallback->Clb_Map_0ARRAY1VALS0REF1Resource2resourceId0getResourceMapRaw(teamId, m, resourceMap, size);
 	}
 
-	return metalMap;
+	return resourceMap;
 }
 
 int CAIAICallback::GetMapHash() {

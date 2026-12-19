@@ -27,7 +27,7 @@
 #include "Map/BaseGroundDrawer.h"
 #include "Map/Ground.h"
 #include "Map/MapInfo.h"
-#include "Map/MetalMap.h"
+#include "Map/ResourceMap.h"
 #include "Map/ReadMap.h"
 #include "Rendering/glFont.h"
 #include "Rendering/IconHandler.h"
@@ -919,8 +919,8 @@ void CGuiHandler::SetShowingResource(int resourceId, bool show)
 		if (autoShowResource[resourceId]) {
 			if (resourceId == resourceHandler->GetMetalId()) {
 				if (gd->drawMode != CBaseGroundDrawer::drawMetal) {
-					CMetalMap* mm = readmap->metalMap;
-					gd->SetMetalTexture(mm->metalMap, &mm->extractionMap.front(), mm->metalPal, false);
+					CResourceMap* resMap = readmap->resourceMaps[resourceId];
+					gd->SetMetalTexture(resMap->resourceMap, &resMap->extractionMap.front(), resMap->resourcePal, false);
 					showingResource[resourceId] = true;
 				}
 			}

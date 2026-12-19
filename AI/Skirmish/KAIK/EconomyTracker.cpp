@@ -713,7 +713,7 @@ void CEconomyTracker::SetUnitDefDataInTracker(EconomyUnitTracker* economyUnitTra
 	metalProduction += economyUnitTracker->unitDef->makesMetal;
 
 	if (economyUnitTracker->unitDef->extractsMetal) {
-		// it's a mex: must find out what it will make later on (look at the metalMap spot data?)
+		// it's a mex: must find out what it will make later on (look at the resourceMap spot data?)
 		std::vector<float3> spots = ai->mm->VectoredSpots;
 		float3 thisPos = ai->cb->GetUnitPos(economyUnitTracker->economyUnitId);
 		bool foundMexSpot = false;

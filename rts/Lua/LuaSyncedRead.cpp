@@ -14,7 +14,7 @@
 
 #include "LuaHandle.h"
 #include "LuaHashString.h"
-//FIXME #include "LuaMetalMap.h"
+//FIXME #include "LuaResourceMap.h"
 #include "LuaPathFinder.h"
 #include "LuaRules.h"
 #include "LuaRulesParams.h"
@@ -28,7 +28,7 @@
 #include "Map/Ground.h"
 #include "Map/MapDamage.h"
 #include "Map/MapInfo.h"
-#include "Map/MetalMap.h"
+#include "Map/ResourceMap.h"
 #include "Map/ReadMap.h"
 #include "Rendering/Models/IModelParser.h"
 #include "Sim/Misc/SideParser.h"
@@ -41,6 +41,7 @@
 #include "Sim/Misc/QuadField.h"
 #include "Sim/Misc/TeamHandler.h"
 #include "Sim/Misc/Wind.h"
+#include "Sim/Misc/ResourceHandler.h"
 #include "Sim/MoveTypes/AirMoveType.h"
 #include "Sim/MoveTypes/GroundMoveType.h"
 #include "Sim/MoveTypes/TAAirMoveType.h"
@@ -306,7 +307,7 @@ bool LuaSyncedRead::PushEntries(lua_State* L)
 	REGISTER_LUA_CFUNC(GetCOBAllyTeamVar);
 	REGISTER_LUA_CFUNC(GetCOBGlobalVar);
 
-//FIXME	LuaMetalMap::PushEntries(L);
+//FIXME	LuaResourceMap::PushEntries(L);
 	LuaPathFinder::PushEntries(L);
 
 	return true;
@@ -2700,10 +2701,14 @@ int LuaSyncedRead::GetUnitResources(lua_State* L)
 	if (unit == NULL) {
 		return 0;
 	}
-	lua_pushnumber(L, unit->metalMake);
-	lua_pushnumber(L, unit->metalUse);
-	lua_pushnumber(L, unit->energyMake);
-	lua_pushnumber(L, unit->energyUse);
+
+	const int metalId  = resourceHandler->GetMetalId();
+	const int energyId = resourceHandler->GetEnergyId();
+	lua_pushnumber(L, unit->resourceMake[metalId]);
+	lua_pushnumber(L, unit->resourceUse[metalId]);
+	lua_pushnumber(L, unit->resourceMake[energyId]);
+	lua_pushnumber(L, unit->resourceUse[energyId]);
+
 	return 4;
 }
 
@@ -2714,10 +2719,11 @@ int LuaSyncedRead::GetUnitMetalExtraction(lua_State* L)
 	if (unit == NULL) {
 		return 0;
 	}
-	if (!unit->unitDef->extractsMetal) {
+	const int metalId = resourceHandler->GetMetalId();
+	if (!unit->unitDef->extractsResource[metalId]) {
 		return 0;
 	}
-	lua_pushnumber(L, unit->metalExtract);
+	lua_pushnumber(L, unit->resourceExtract[metalId]);
 	return 1;
 }
 
@@ -4455,10 +4461,11 @@ int LuaSyncedRead::GetGroundInfo(lua_State* L)
 	const float x = luaL_checkfloat(L, 1);
 	const float z = luaL_checkfloat(L, 2);
 
-	const int ix = (int)(max(0.0f, min(float3::maxxpos, x)) / 16.0f);
-	const int iz = (int)(max(0.0f, min(float3::maxzpos, z)) / 16.0f);
+	CResourceMap* resMap = readmap->resourceMaps[resourceHandler->GetMetalId()];
+	const int ix = (int)(max(0.0f, min(float3::maxxpos, x)) / resMap->GetScale());
+	const int iz = (int)(max(0.0f, min(float3::maxzpos, z)) / resMap->GetScale());
 
-	const float metal = readmap->metalMap->GetMetalAmount(ix, iz);
+	const float metal = resMap->GetResourceAmount(ix, iz);
 
 	const int maxIndex = (gs->hmapx * gs->hmapy) - 1;
 	const int index = min(maxIndex, (gs->hmapx * iz) + ix);

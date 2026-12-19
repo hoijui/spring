@@ -133,7 +133,7 @@ AIClasses::AIClasses(IGlobalAICallback* gcb):
 
 	ecoTracker(NULL),
 	buildupHandler(NULL),
-	metalMap(NULL),
+	resourceMap(NULL),
 	mathHandler(NULL),
 	pathFinder(NULL),
 	unitTable(NULL),
@@ -167,7 +167,7 @@ AIClasses::~AIClasses() {
 	delete pathFinder;
 	delete threatMap;
 	delete unitTable;
-	delete metalMap;
+	delete resourceMap;
 	delete unitHandler;
 	delete dgunControllerHandler;
 
@@ -252,7 +252,7 @@ void AIClasses::Init() {
 
 	mathHandler           = new CMaths(this);
 	unitTable             = new CUnitTable(this);
-	metalMap              = new CMetalMap(this);
+	resourceMap              = new CResourceMap(this);
 	pathFinder            = new CPathFinder(this);
 	threatMap             = new CThreatMap(this);
 	unitHandler           = new CUnitHandler(this);
@@ -262,7 +262,7 @@ void AIClasses::Init() {
 	attackHandler         = new CAttackHandler(this);
 	dgunControllerHandler = new CDGunControllerHandler(this);
 
-	metalMap->Init();
+	resourceMap->Init();
 	unitTable->Init();
 	pathFinder->Init();
 }
@@ -280,10 +280,10 @@ void AIClasses::Load() {
 	logHandler     = new CLogger(callbackHandler);
 	commandTracker = new CCommandTracker(this);
 	mathHandler    = new CMaths(this);
-	metalMap       = new CMetalMap(this);
+	resourceMap       = new CResourceMap(this);
 	pathFinder     = new CPathFinder(this);
 
-	metalMap->Init();
+	resourceMap->Init();
 	pathFinder->Init();
 }
 

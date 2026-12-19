@@ -189,7 +189,7 @@ defaultBindings[] = {
 	{ "Any+f1",  "showElevation"  },
 	{ "Any+f2",  "ShowPathMap"    },
 	{ "Any+f3",  "LastMsgPos"     },
-	{ "Any+f4",  "ShowMetalMap"   },
+	{ "Any+f4",  "ShowResourceMap"   },
 	{ "Any+f5",  "hideinterface"  },
 	{ "Any+f6",  "NoSound"        },
 	{ "Any+f7",  "dynamicSky"     },

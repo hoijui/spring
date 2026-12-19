@@ -43,34 +43,20 @@ CR_REG_METADATA(CTeam, (
 				CR_MEMBER(lineageRoot),
 				CR_MEMBER(origColor),
 				CR_MEMBER(units),
-				CR_MEMBER(metal),
-				CR_MEMBER(energy),
-				CR_MEMBER(metalPull),
-				CR_MEMBER(prevMetalPull),
-				CR_MEMBER(metalIncome),
-				CR_MEMBER(prevMetalIncome),
-				CR_MEMBER(metalExpense),
-				CR_MEMBER(prevMetalExpense),
-				CR_MEMBER(metalUpkeep),
-				CR_MEMBER(prevMetalUpkeep),
-				CR_MEMBER(energyPull),
-				CR_MEMBER(prevEnergyPull),
-				CR_MEMBER(energyIncome),
-				CR_MEMBER(prevEnergyIncome),
-				CR_MEMBER(energyExpense),
-				CR_MEMBER(prevEnergyExpense),
-				CR_MEMBER(energyUpkeep),
-				CR_MEMBER(prevEnergyUpkeep),
-				CR_MEMBER(metalStorage),
-				CR_MEMBER(energyStorage),
-				CR_MEMBER(metalShare),
-				CR_MEMBER(energyShare),
-				CR_MEMBER(delayedMetalShare),
-				CR_MEMBER(delayedEnergyShare),
-				CR_MEMBER(metalSent),
-				CR_MEMBER(metalReceived),
-				CR_MEMBER(energySent),
-				CR_MEMBER(energyReceived),
+				CR_MEMBER(resource),
+				CR_MEMBER(resourcePull),
+				CR_MEMBER(prevResourcePull),
+				CR_MEMBER(resourceIncome),
+				CR_MEMBER(prevResourceIncome),
+				CR_MEMBER(resourceExpense),
+				CR_MEMBER(prevResourceExpense),
+				CR_MEMBER(resourceUpkeep),
+				CR_MEMBER(prevResourceUpkeep),
+				CR_MEMBER(resourceStorage),
+				CR_MEMBER(resourceShare),
+				CR_MEMBER(delayedResourceShare),
+				CR_MEMBER(resourceSent),
+				CR_MEMBER(resourceReceived),
 				//CR_MEMBER(currentStats),
 				CR_MEMBER(nextHistoryEntry),
 				CR_MEMBER(numCommanders),
@@ -89,26 +75,16 @@ CTeam::CTeam()
 : isDead(false),
   gaia(false),
   lineageRoot(-1),
-  metal(0),
-  energy(0),
-  metalPull(0),     prevMetalPull(0),
-  metalIncome(0),   prevMetalIncome(0),
-  metalExpense(0),  prevMetalExpense(0),
-  metalUpkeep(0),   prevMetalUpkeep(0),
-  energyPull(0),    prevEnergyPull(0),
-  energyIncome(0),  prevEnergyIncome(0),
-  energyExpense(0), prevEnergyExpense(0),
-  energyUpkeep(0),  prevEnergyUpkeep(0),
-  metalStorage(1000000),
-  energyStorage(1000000),
-  metalShare(0.99f),
-  energyShare(0.95f),
-  delayedMetalShare(0),
-  delayedEnergyShare(0),
-  metalSent(0),
-  metalReceived(0),
-  energySent(0),
-  energyReceived(0),
+  resource(0),
+  resourcePull(0),     prevResourcePull(0),
+  resourceIncome(0),   prevResourceIncome(0),
+  resourceExpense(0),  prevResourceExpense(0),
+  resourceUpkeep(0),   prevResourceUpkeep(0),
+  resourceStorage(1000000),
+  resourceShare(0.99f),
+  delayedResourceShare(0),
+  resourceSent(0),
+  resourceReceived(0),
   nextHistoryEntry(0),
   numCommanders(0)
 {
@@ -122,72 +98,37 @@ CTeam::~CTeam()
 }
 
 
-bool CTeam::UseMetal(float amount)
+bool CTeam::UseResource(int resourceId, float amount)
 {
-	if ((metal - (prevMetalUpkeep * 10)) >= amount) {
-		metal -= amount;
-		metalExpense += amount;
+	if ((resource[resourceId] - (prevResourceUpkeep[resourceId] * 10)) >= amount) {
+		resource[resourceId]        -= amount;
+		resourceExpense[resourceId] += amount;
 		return true;
 	}
 	return false;
 }
 
 
-bool CTeam::UseEnergy(float amount)
+bool CTeam::UseResourceUpkeep(int resourceId, float amount)
 {
-	if ((energy - (prevEnergyUpkeep * 10)) >= amount) {
-		energy -= amount;
-		energyExpense += amount;
+	if (resource[resourceId] >= amount) {
+		resource[resourceId]        -= amount;
+		resourceExpense[resourceId] += amount;
+		resourceUpkeep[resourceId]  += amount;
 		return true;
 	}
 	return false;
 }
 
 
-bool CTeam::UseMetalUpkeep(float amount)
-{
-	if (metal >= amount) {
-		metal -= amount;
-		metalExpense += amount;
-		metalUpkeep += amount;
-		return true;
-	}
-	return false;
-}
-
-
-bool CTeam::UseEnergyUpkeep(float amount)
-{
-	if (energy >= amount) {
-		energy -= amount;
-		energyExpense += amount;
-		energyUpkeep += amount;
-		return true;
-	}
-	return false;
-}
-
-
-void CTeam::AddMetal(float amount, bool hc)
+void CTeam::AddResource(int resourceId, float amount, bool hc)
 {
 	if (hc) { amount *= handicap; }
-	metal += amount;
-	metalIncome += amount;
-	if (metal > metalStorage) {
-		delayedMetalShare += metal - metalStorage;
-		metal = metalStorage;
-	}
-}
-
-
-void CTeam::AddEnergy(float amount, bool hc)
-{
-	if (hc) { amount *= handicap; }
-	energy += amount;
-	energyIncome += amount;
-	if (energy > energyStorage) {
-		delayedEnergyShare += energy - energyStorage;
-		energy = energyStorage;
+	resource[resourceId] += amount;
+	resourceIncome[resourceId] += amount;
+	if (resource[resourceId] > resourceStorage[resourceId]) {
+		delayedResourceShare[resourceId] += resource[resourceId] - resourceStorage[resourceId];
+		resource[resourceId] = resourceStorage[resourceId];
 	}
 }
 
@@ -264,35 +205,27 @@ void CTeam::operator=(const TeamBase& base)
 
 void CTeam::ResetFrameVariables()
 {
-	prevMetalPull     = metalPull;
-	prevMetalIncome   = metalIncome;
-	prevMetalExpense  = metalExpense;
-	prevMetalUpkeep   = metalUpkeep;
-	prevEnergyPull    = energyPull;
-	prevEnergyIncome  = energyIncome;
-	prevEnergyExpense = energyExpense;
-	prevEnergyUpkeep  = energyUpkeep;
+	for (size_t r = 0; r < resourceHandler->GetNumResources(); ++r) {
+		prevResourcePull[r]     = resourcePull[r];
+		prevResourceIncome[r]   = resourceIncome[r];
+		prevResourceExpense[r]  = resourceExpense[r];
+		prevResourceUpkeep[r]   = resourceUpkeep[r];
 
-	metalPull = 0;
-	metalIncome = 0;
-	metalExpense = 0;
-	metalUpkeep = 0;
-	energyPull = 0;
-	energyIncome = 0;
-	energyExpense = 0;
-	energyUpkeep = 0;
+		resourcePull[r] = 0;
+		resourceIncome[r] = 0;
+		resourceExpense[r] = 0;
+		resourceUpkeep[r] = 0;
 
-	metalSent = 0;
-	energySent = 0;
-	metalReceived = 0;
-	energyReceived = 0;
+		resourceSent[r] = 0;
+		resourceReceived[r] = 0;
+	}
 }
 
 void CTeam::SlowUpdate()
 {
-	currentStats->metalProduced  += prevMetalIncome;
+	currentStats->resourceProduced  += prevResourceIncome;
 	currentStats->energyProduced += prevEnergyIncome;
-	currentStats->metalUsed  += prevMetalUpkeep + prevMetalExpense;
+	currentStats->resourceUsed  += prevResourceUpkeep + prevResourceExpense;
 	currentStats->energyUsed += prevEnergyUpkeep + prevEnergyExpense;
 
 	float eShare = 0.0f, mShare = 0.0f;
@@ -300,17 +233,17 @@ void CTeam::SlowUpdate()
 		if ((a != teamNum) && (teamHandler->AllyTeam(teamNum) == teamHandler->AllyTeam(a))) {
 			CTeam* team = teamHandler->Team(a);
 			eShare += std::max(0.0f, (team->energyStorage * 0.99f) - team->energy);
-			mShare += std::max(0.0f, (team->metalStorage  * 0.99f) - team->metal);
+			mShare += std::max(0.0f, (team->resourceStorage  * 0.99f) - team->resource);
 		}
 	}
 
-	metal += delayedMetalShare;
+	resource += delayedResourceShare;
 	energy += delayedEnergyShare;
-	delayedMetalShare = 0;
+	delayedResourceShare = 0;
 	delayedEnergyShare = 0;
 
 	const float eExcess = std::max(0.0f, energy - (energyStorage * energyShare));
-	const float mExcess = std::max(0.0f, metal  - (metalStorage  * metalShare));
+	const float mExcess = std::max(0.0f, resource  - (resourceStorage  * resourceShare));
 
 	float de = 0.0f, dm = 0.0f;
 	if (eShare > 0.0f) {

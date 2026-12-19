@@ -11,7 +11,7 @@
 #include "Map/Ground.h"
 #include "Map/MapDamage.h"
 #include "Map/MapInfo.h"
-#include "Map/MetalMap.h"
+#include "Map/ResourceMap.h"
 #include "Map/ReadMap.h"
 #include "Sim/Features/Feature.h"
 #include "Sim/Features/FeatureDef.h"
@@ -125,9 +125,9 @@ static void GetDecoyResources(const CUnit* unit,
 
 	for (size_t r = 0; r < resourceHandler->GetNumResources(); ++r) {
 		rMake[r] += ud->makeResource[r];
-	}
-	if (ud->tidalGenerator > 0.0f) {
-		rMake[resourceHandler->GetEnergyId()] += (ud->tidalGenerator * mapInfo->map.tidalStrength);
+		if (ud->tidalGenerator[r] > 0.0f) {
+			rMake[r] += (ud->tidalGenerator[r] * mapInfo->map.tidalStrength);
+		}
 	}
 
 	bool active;
@@ -146,7 +146,7 @@ static void GetDecoyResources(const CUnit* unit,
 		for (size_t r = 0; r < resourceHandler->GetNumResources(); ++r) {
 			if (ud->extractsResource[r] > 0.0f) {
 				if (rd->extractsResource[r] > 0.0f) {
-					rMake[r] += unit->metalExtract * (ud->extractsResource[r] / rd->extractsResource[r]);
+					rMake[r] += unit->resourceExtract[r] * (ud->extractsResource[r] / rd->extractsResource[r]);
 				}
 			}
 			rUse[r] += ud->resourceUpkeep[r];
@@ -226,8 +226,7 @@ std::string CTooltipConsole::MakeUnitString(const CUnit* unit)
 						 unit->health, unit->maxHealth,
 						 unit->currentFuel, unitDef->maxFuel,
 						 unit->experience, cost, unit->maxRange,
-						 unit->metalMake,  unit->metalUse,
-						 unit->energyMake, unit->energyUse);
+						 unit->resourceMake,  unit->resourceUse);
 		} else {
 			// display adjusted decoy stats
 			const float cost = CalculateCost(decoyDef);
@@ -271,21 +270,24 @@ std::string CTooltipConsole::MakeUnitStatsString(
 	string s;
 
 	char tmp[512];
-	sprintf(tmp,"\nHealth %.0f/%.0f", health, maxHealth);
+	sprintf(tmp, "\nHealth %.0f/%.0f", health, maxHealth);
 	s += tmp;
 
 	if (maxFuel > 0.0f) {
-		sprintf(tmp," Fuel %.0f/%.0f", currentFuel, maxFuel);
+		sprintf(tmp, " Fuel %.0f/%.0f", currentFuel, maxFuel);
 		s += tmp;
 	}
 
-	sprintf(tmp, "\nExperience %.2f Cost %.0f Range %.0f\n"
-							 BLUE "Metal: "  GREEN "%.1f" GREY "/" RED "-%.1f "
-							 BLUE "Energy: " GREEN "%.1f" GREY "/" RED "-%.1f",
-					experience, cost, maxRange,
-					metalMake,  metalUse,
-					energyMake, energyUse);
+	sprintf(tmp, "\nExperience %.2f Cost %.0f Range %.0f\n",
+			experience, cost, maxRange);
 	s += tmp;
+
+	for (size_t r = 0; r < resourceHandler->GetNumResources(); ++r) {
+		sprintf(tmp, BLUE "%s: "  GREEN "%.1f" GREY "/" RED "-%.1f ",
+				resourceHandler->GetResource(r)->name.c_str(),
+				resourceMake[r], resourceUse[r]);
+		s += tmp;
+	}
 
 	return s;
 }
@@ -306,18 +308,22 @@ std::string CTooltipConsole::MakeFeatureString(const CFeature* feature)
 		s = feature->def->description;
 	}
 
-	const float remainingMetal  = feature->RemainingMetal();
-	const float remainingEnergy = feature->RemainingEnergy();
-
-	const std::string metalColor  = (remainingMetal  > 0) ? GREEN : RED;
-	const std::string energyColor = (remainingEnergy > 0) ? GREEN : RED;
+	if (resourceHandler->GetNumResources() > 0) {
+		s += "\n";
+	}
 
 	char tmp[512];
-	sprintf(tmp,"\n" BLUE "Metal: %s%.0f  " BLUE "Energy: %s%.0f",
-	        metalColor.c_str(),  remainingMetal,
-          energyColor.c_str(), remainingEnergy);
+	std::string ws_sep = "";
+	for (size_t r = 0; r < resourceHandler->GetNumResources(); ++r) {
+		const float remainingResAmmount  = feature->RemainingResource(r);
+		const std::string resourceColor  = (remainingResAmmount  > 0) ? GREEN : RED;
 
-	s += tmp;
+		sprintf(tmp, "%s" BLUE "%s: %s%.0f",
+			    ws_sep.c_str(), resourceHandler->GetResource(r)->name.c_str(),
+		        resourceColor.c_str(), remainingResAmmount);
+		s += tmp;
+		ws_sep = "  ";
+	}
 
 	return s;
 }
@@ -325,19 +331,29 @@ std::string CTooltipConsole::MakeFeatureString(const CFeature* feature)
 
 std::string CTooltipConsole::MakeGroundString(const float3& pos)
 {
-	string custom = eventHandler.WorldTooltip(NULL, NULL, &pos);
-	if (!custom.empty()) {
-		return custom;
+	std::string toolTipText = eventHandler.WorldTooltip(NULL, NULL, &pos);
+	if (!toolTipText.empty()) {
+		return toolTipText;
 	}
 
 	char tmp[512];
 	const CMapInfo::TerrainType* tt = &mapInfo->terrainTypes[readmap->typemap[std::min(gs->hmapx*gs->hmapy-1, std::max(0,((int)pos.z/16)*gs->hmapx+((int)pos.x/16)))]];
 	string ttype = tt->name;
 	sprintf(tmp, "Pos %.0f %.0f Elevation %.0f\nTerrain type: %s\n"
-	             "Speeds T/K/H/S %.2f %.2f %.2f %.2f\nHardness %.0f Metal %.1f",
+	             "Speeds T/K/H/S %.2f %.2f %.2f %.2f\nHardness %.0f",
 	        pos.x, pos.z, pos.y, ttype.c_str(),
 	        tt->tankSpeed, tt->kbotSpeed, tt->hoverSpeed, tt->shipSpeed,
-	        tt->hardness * mapDamage->mapHardness,
-	        readmap->metalMap->GetMetalAmount((int)(pos.x/16), (int)(pos.z/16)));
-	return tmp;
+	        tt->hardness * mapDamage->mapHardness);
+	toolTipText = tmp;
+
+	int resourceId = resourceHandler->GetMetalId();
+	{
+		CResourceMap* resMap = readmap->resourceMaps[resourceId];
+		sprintf(tmp, " %s %.1f",
+		        resourceHandler->GetResource(resourceId)->name.c_str(),
+			    resMap->GetResourceAmount((int)(pos.x/resMap->GetScale()), (int)(pos.z/resMap->GetScale())));
+		toolTipText += tmp;
+	}
+
+	return toolTipText;
 }

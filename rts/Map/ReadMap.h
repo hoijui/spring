@@ -9,7 +9,10 @@
 #include "Sim/Misc/GlobalConstants.h"
 #include "Sim/Misc/GlobalSynced.h"
 
-class CMetalMap;
+#include <string>
+#include <vector>
+
+class CResourceMap;
 class CCamera;
 class CFileHandler;
 class CUnit;
@@ -91,7 +94,7 @@ public:
 
 	unsigned char* typemap;
 
-	CMetalMap *metalMap;   //! Metal-density/height-map
+	std::vector<CResourceMap*> resourceMaps; //! Metal-density/height-map
 
 	int width, height;
 	float minheight, maxheight;
@@ -101,40 +104,53 @@ public:
 
 public:
 	void UpdateDraw();
-	virtual void Update(){};
-	virtual void Explosion(float x,float y,float strength){};
+	virtual void Update() {};
+	virtual void Explosion(float x, float y, float strength) {};
 
-	static inline unsigned char EncodeHeight(const float h) { return std::max(0, 255+(int)(10.0f*h)); }
+	static inline unsigned char EncodeHeight(const float h) {
+		return std::max(0, 255 + (int)(10.0f * h));
+	}
 
-	virtual void DrawMinimap() const = 0; //! draw the minimap in a quad (with extends: (0,0)-(1,1))
+	/// Draw the minimap in a quad with extends: (0,0)-(1,1)
+	virtual void DrawMinimap() const = 0;
 
-	//! Feature creation
+	/// Feature creation
 	virtual int GetNumFeatures() = 0;
 	virtual int GetNumFeatureTypes() = 0;
 	virtual void GetFeatureInfo(MapFeatureInfo* f) = 0; //! returns MapFeatureInfo[GetNumFeatures()]
-	virtual const char *GetFeatureTypeName(int typeID) = 0;
+	virtual const char* GetFeatureTypeName(int typeID) = 0;
 
-	//! Infomaps (such as metal map, grass map, ...), handling them with a string as type seems flexible...
-	//! Some map types:
-	//!   "metal"  -  metalmap
-	//!   "grass"  -  grassmap
+	/**
+	 * Returns the names of all available info maps.
+	 * Some common info-map types:
+	 * - "height" - height-map
+	 * - "metal"  - metal-map
+	 * - "grass"  - grass-map
+	 * - "type"   - type-map
+	 */
+	virtual const std::vector<std::string>& GetInfoMapNames() const = 0;
+	/**
+	 * Returns an info-map, such as metal-map, grass-map, etc.
+	 * Handling them with a string as type seems flexible.
+	 * @see GetInfoMaps()
+	 */
 	virtual unsigned char* GetInfoMap(const std::string& name, MapBitmapInfo* bm) = 0;
-	virtual void FreeInfoMap(const std::string& name, unsigned char *data) = 0;
+	virtual void FreeInfoMap(const std::string& name, unsigned char* data) = 0;
 
-	//! Determine visibility for a rectangular grid
+	/// Determine visibility for a rectangular grid
 	struct IQuadDrawer
 	{
 		virtual ~IQuadDrawer();
 		virtual void DrawQuad (int x,int y) = 0;
 	};
-	virtual void GridVisibility(CCamera *cam, int quadSize, float maxdist, IQuadDrawer *cb, int extraSize=0) = 0;
+	virtual void GridVisibility(CCamera* cam, int quadSize, float maxdist, IQuadDrawer* cb, int extraSize = 0) = 0;
 };
 
 extern CReadMap* readmap;
 
 //! Converts a map-square into a float3-position.
 inline float3 SquareToFloat3(int xSquare, int zSquare) {
-	return float3(((xSquare))*SQUARE_SIZE, readmap->centerheightmap[(xSquare) + (zSquare) * gs->mapx], ((zSquare))*SQUARE_SIZE);
+	return float3(xSquare*SQUARE_SIZE, readmap->centerheightmap[xSquare + zSquare * gs->mapx], zSquare*SQUARE_SIZE);
 };
 
 #endif /* READMAP_H */

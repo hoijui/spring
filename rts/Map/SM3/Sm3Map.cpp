@@ -20,6 +20,8 @@
 #include "System/Platform/errorhandler.h"
 #include "System/Platform/byteorder.h"
 
+#include <string>
+#include <vector>
 #include <stdexcept>
 #include <fstream>
 
@@ -79,6 +81,12 @@ CSm3ReadMap::CSm3ReadMap(const std::string& mapName)
 				featureTypes.push_back (new std::string(GetMapDefParser().SGetValueDef("TreeType0", loc)));
 			}
 		}
+
+		// TODO: create this list dynamically, by inspecting the TDF file
+		infoMapTypes.push_back("height");
+		infoMapTypes.push_back("grass");
+		infoMapTypes.push_back("metal");
+		infoMapTypes.push_back("type");
 
 		LoadFeatureData();
 	} catch (content_error& e) {
@@ -308,10 +316,10 @@ CSm3ReadMap::InfoMap::~InfoMap () {
 	if(data) delete[] data;
 }
 
-// Bitmaps (such as metal map, grass map, ...), handling them with a string as type seems flexible...
-// Some map types:
-//   "metal"  -  metalmap
-//   "grass"  -  grassmap
+const std::vector<std::string>& CSm3ReadMap::GetInfoMapNames() const {
+	return infoMapTypes;
+}
+
 unsigned char* CSm3ReadMap::GetInfoMap(const std::string& name, MapBitmapInfo* bm)
 {
 	std::string map;

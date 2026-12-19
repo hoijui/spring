@@ -15,7 +15,7 @@
 #include "Game/UI/MiniMap.h"
 #include "Lua/LuaRules.h"
 #include "Map/Ground.h"
-#include "Map/MetalMap.h"
+#include "Map/ResourceMap.h"
 #include "Map/MapInfo.h"
 #include "Map/ReadMap.h"
 
@@ -1950,6 +1950,19 @@ void CUnit::AddEnergy(float energy, bool handicap)
 	}
 	energyMakeI += energy;
 	teamHandler->Team(team)->AddEnergy(energy, handicap);
+}
+
+
+float CUnit::CalcCost() const
+{
+	float cost = 0;
+
+	for (size_t ri = 0; ri < resourceHandler->GetNumResources(); ++ri) {
+		cost += resourceCost[ri] * resourceHandler->GetResource(ri)->normalizationFactor;
+		ri++;
+	}
+
+	return cost;
 }
 
 

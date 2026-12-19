@@ -18,6 +18,7 @@
 #include "Sim/Misc/CategoryHandler.h"
 #include "Sim/Misc/DamageArrayHandler.h"
 #include "Sim/Misc/Wind.h"
+#include "Sim/Misc/ResourceHandler.h"
 #include "Sim/Units/UnitHandler.h"
 #include "Sim/Units/CommandAI/Command.h"
 #include "FileSystem/ArchiveScanner.h"
@@ -80,7 +81,7 @@ bool LuaConstGame::PushEntries(lua_State* L)
 	LuaPushNamedNumber(L, "mapY",                readmap->height / 64);
 	LuaPushNamedNumber(L, "mapSizeX",            readmap->width  * SQUARE_SIZE);
 	LuaPushNamedNumber(L, "mapSizeZ",            readmap->height * SQUARE_SIZE);
-	LuaPushNamedNumber(L, "extractorRadius",     mi->map.extractorRadius);
+	LuaPushNamedNumber(L, "extractorRadius",     mi->map.extractorRadius[resourceHandler->GetMetalId()]);
 	LuaPushNamedNumber(L, "tidal",               mi->map.tidalStrength);
 
 	LuaPushNamedNumber(L, "waterDamage",         mi->water.damage);

@@ -19,6 +19,7 @@
 #include "Sim/Misc/CollisionVolume.h"
 #include "Sim/Misc/ModInfo.h"
 #include "Sim/Misc/TeamHandler.h"
+#include "Sim/Misc/ResourceHandler.h"
 #include "Sim/Projectiles/FireProjectile.h"
 #include "Sim/Projectiles/ProjectileHandler.h"
 #include "Sim/Projectiles/Unsynced/GeoThermSmokeProjectile.h"
@@ -224,6 +225,9 @@ bool CFeature::AddBuildPower(float amount, CUnit* builder)
 {
 	const float oldReclaimLeft = reclaimLeft;
 
+	const int m = resourceHandler->GetMetalId();
+	const int e = resourceHandler->GetEnergyId();
+
 	if (amount > 0.0f) {
 		// Check they are trying to repair a feature that can be resurrected
 		if (createdFromUnit == "") {
@@ -249,13 +253,16 @@ bool CFeature::AddBuildPower(float amount, CUnit* builder)
 		const float part = amount / def->reclaimTime;
 
 		// Work out how much that will cost
-		const float metalUse  = part * def->metal;
-		const float energyUse = part * def->energy;
-		if ((teamHandler->Team(builder->team)->metal  >= metalUse)  &&
-		    (teamHandler->Team(builder->team)->energy >= energyUse) &&
-				(!luaRules || luaRules->AllowFeatureBuildStep(builder, this, part))) {
-			builder->UseMetal(metalUse);
-			builder->UseEnergy(energyUse);
+		std::vector<float> resourceUse;
+		bool enoughResources = true;
+		for (size_t r = 0; r < resourceHandler->GetNumResources(); ++r) {
+			resourceUse[r]      = part * def->resource[r];
+			enoughResources = enoughResources && (teamHandler->Team(builder->team)->resource[r] >= resourceUse[r]);
+		}
+		if (enoughResources && (!luaRules || luaRules->AllowFeatureBuildStep(builder, this, part))) {
+			for (size_t r = 0; r < resourceHandler->GetNumResources(); ++r) {
+				builder->UseResource(r, resourceUse[r]);
+			}
 			reclaimLeft+=part;
 			if (reclaimLeft >= 1) {
 				isRepairingBeforeResurrect = false; // They can start reclaiming it again if they so wish
@@ -268,9 +275,10 @@ bool CFeature::AddBuildPower(float amount, CUnit* builder)
 			return true;
 		}
 		else {
-			// update the energy and metal required counts
-			teamHandler->Team(builder->team)->energyPull += energyUse;
-			teamHandler->Team(builder->team)->metalPull  += metalUse;
+			// update the required resource counts
+			for (size_t r = 0; r < resourceHandler->GetNumResources(); ++r) {
+				teamHandler->Team(builder->team)->resourcePull[r] += resourceUse[r];
+			}
 		}
 		return false;
 	}
@@ -280,7 +288,7 @@ bool CFeature::AddBuildPower(float amount, CUnit* builder)
 			return false;
 		}
 
-		// don't let them exploit chunk reclaim
+		// don not let them exploit chunk reclaim
 		if (isRepairingBeforeResurrect && (modInfo.reclaimMethod > 1)) {
 			return false;
 		}
@@ -303,8 +311,10 @@ bool CFeature::AddBuildPower(float amount, CUnit* builder)
 		}
 
 		const float fractionReclaimed = oldReclaimLeft - reclaimLeftTemp;
-		const float metalFraction = def->metal * fractionReclaimed;
-		const float energyFraction = def->energy * fractionReclaimed;
+		std::vector<float> resourceFraction;
+		for (size_t r = 0; r < resourceHandler->GetNumResources(); ++r) {
+			resourceFraction[r] = def->resource[r] * fractionReclaimed;
+		}
 		const float energyUseScaled = metalFraction * modInfo.reclaimFeatureEnergyCostFactor;
 
 		if (!builder->UseEnergy(energyUseScaled)) {
@@ -316,13 +326,15 @@ bool CFeature::AddBuildPower(float amount, CUnit* builder)
 
 		if ((modInfo.reclaimMethod == 1) && (reclaimLeft == 0)) {
 			// All-at-end method
-			builder->AddMetal(def->metal, false);
-			builder->AddEnergy(def->energy, false);
+			for (size_t r = 0; r < resourceHandler->GetNumResources(); ++r) {
+				builder->AddResource(r, def->resource[r], false);
+			}
 		}
 		else if (modInfo.reclaimMethod == 0) {
 			// Gradual reclaim
-			builder->AddMetal(metalFraction, false);
-			builder->AddEnergy(energyFraction, false);
+			for (size_t r = 0; r < resourceHandler->GetNumResources(); ++r) {
+				builder->AddResource(r, resourceFraction[r], false);
+			}
 		}
 		else {
 			// Chunky reclaiming, work out how many chunk boundaries we crossed
@@ -331,8 +343,9 @@ bool CFeature::AddBuildPower(float amount, CUnit* builder)
 			const int newChunk = ChunkNumber(reclaimLeft);
 			if (oldChunk != newChunk) {
 				const float noChunks = (float)oldChunk - (float)newChunk;
-				builder->AddMetal(noChunks * def->metal * chunkSize, false);
-				builder->AddEnergy(noChunks * def->energy * chunkSize, false);
+				for (size_t r = 0; r < resourceHandler->GetNumResources(); ++r) {
+					builder->AddResource(r, noChunks * def->resource[r] * chunkSize, false);
+				}
 			}
 		}
 
@@ -664,7 +677,7 @@ int CFeature::ChunkNumber(float f)
 }
 
 
-float CFeature::RemainingResource(float res) const
+float CFeature::CalcRemainingResource(float res) const
 {
 	// Gradual reclaim
 	if (modInfo.reclaimMethod == 0) {
@@ -685,11 +698,11 @@ float CFeature::RemainingResource(float res) const
 
 float CFeature::RemainingMetal() const
 {
-	return RemainingResource(def->metal);
+	return CalcRemainingResource(def->resource[resourceHandler->GetMetalId()]);
 }
 
 
 float CFeature::RemainingEnergy() const
 {
-	return RemainingResource(def->energy);
+	return CalcRemainingResource(def->resource[resourceHandler->GetEnergyId()]);
 }
