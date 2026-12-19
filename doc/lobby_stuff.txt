@@ -1,0 +1,9 @@
+
+GetPrimaryModArchiveCount(modIndex) // returns numArchives
+GetPrimaryModArchiveList(archiveIndex) // returns archiveName
+GetArchiveChecksum(archiveName) // returns archiveChecksum (not taking dependencies into account)
+
+
+
+GetPrimaryModArchiveCount() // and all other *Count(...) methods return 0 on error. quite stupid, -1 would be better.
+

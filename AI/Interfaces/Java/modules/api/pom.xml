@@ -1,0 +1,137 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+	<parent>
+		<groupId>com.springrts.ai</groupId>
+		<artifactId>ai-interface-java-parent</artifactId>
+		<version>0.1</version>
+		<relativePath>../parent/pom.xml</relativePath>
+	</parent>
+
+	<groupId>com.springrts.ai</groupId>
+	<artifactId>ai-interface-java-api</artifactId>
+	<version>0.1</version>
+
+	<packaging>bundle</packaging>
+
+	<name>Java AI Interface - API</name>
+	<description>Java Artificial Intelligence interface plugin for the Spring RTS engine - API for Skirmish AIs</description>
+
+
+	<build>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.felix</groupId>
+				<artifactId>maven-bundle-plugin</artifactId>
+				<configuration>
+					<instructions>
+						<Export-Package>com.springrts.ai</Export-Package>
+						<Private-Package>com.springrts.ai.*</Private-Package>
+					</instructions>
+				</configuration>
+			</plugin>
+
+			<plugin>
+				<groupId>org.apache.felix</groupId>
+				<artifactId>maven-scr-plugin</artifactId>
+			</plugin>
+
+			<plugin>
+				<groupId>org.jawk</groupId>
+				<artifactId>jawk-maven-plugin</artifactId>
+				<version>1.03-SNAPSHOT</version>
+				<executions>
+					<execution>
+						<goals>
+							<goal>generate</goal>
+						</goals>
+						<configuration>
+							<!--<variables>
+								<SPRING_SOURCE_DIR>/home/robin/Projects/spring/repos/develop/</SPRING_SOURCE_DIR>
+								<INTERFACE_SOURCE_DIR>/home/robin/Projects/spring/repos/develop/AI/Interfaces/Java</INTERFACE_SOURCE_DIR>
+								<GENERATED_SOURCE_DIR>/home/robin/Projects/spring/builds/cmake/develop/linux64/debug/AI/Interfaces/Java/src-generated/main</GENERATED_SOURCE_DIR>
+								<NATIVE_GENERATED_SOURCE_DIR>/home/robin/Projects/spring/builds/cmake/develop/linux64/debug/AI/Interfaces/Java/src-generated/main/native</NATIVE_GENERATED_SOURCE_DIR>
+								<JAVA_GENERATED_SOURCE_DIR>/home/robin/Projects/spring/builds/cmake/develop/linux64/debug/AI/Interfaces/Java/src-generated/main/java</JAVA_GENERATED_SOURCE_DIR>
+							</variables>-->
+							<variables>
+								<!--
+									Causes gawk to switch POSIX compatibility mode,
+									disabling all traditional and GNU extensions.
+								-->
+								<POSIXLY_CORRECT>TRUE</POSIXLY_CORRECT>
+								<SPRING_SOURCE_DIR>/home/robin/Projects/spring/repos/develop/</SPRING_SOURCE_DIR>
+								<INTERFACE_SOURCE_DIR>/home/robin/Projects/spring/repos/develop/AI/Interfaces/Java</INTERFACE_SOURCE_DIR>
+								<GENERATED_SOURCE_DIR>/home/robin/Projects/spring/repos/develop/AI/Interfaces/Java/target/generated-sources/main</GENERATED_SOURCE_DIR>
+								<NATIVE_GENERATED_SOURCE_DIR>/home/robin/Projects/spring/repos/develop/AI/Interfaces/Java/target/generated-sources/main/native</NATIVE_GENERATED_SOURCE_DIR>
+								<JAVA_GENERATED_SOURCE_DIR>/home/robin/Projects/spring/repos/develop/AI/Interfaces/Java/target/generated-sources/main/java</JAVA_GENERATED_SOURCE_DIR>
+							</variables>
+							<scriptFiles>
+								<scriptFile>/home/robin/Projects/spring/repos/develop/AI/Wrappers/CUtils/bin/common.awk</scriptFile>
+								<scriptFile>/home/robin/Projects/spring/repos/develop/AI/Wrappers/CUtils/bin/commonDoc.awk</scriptFile>
+								<scriptFile>/home/robin/Projects/spring/repos/develop/AI/Interfaces/Java/bin/native_wrappCallback.awk</scriptFile>
+							</scriptFiles>
+							<inputFile>/home/robin/Projects/spring/repos/develop/rts/ExternalAI/Interface/SSkirmishAICallback.h</inputFile>
+						</configuration>
+					</execution>
+					<execution>
+						<id>0_wrapCommands</id>
+						<goals>
+							<goal>generate</goal>
+						</goals>
+						<configuration>
+							<!--<variables>
+								<SPRING_SOURCE_DIR>/home/robin/Projects/spring/repos/develop/</SPRING_SOURCE_DIR>
+								<INTERFACE_SOURCE_DIR>/home/robin/Projects/spring/repos/develop/AI/Interfaces/Java</INTERFACE_SOURCE_DIR>
+								<GENERATED_SOURCE_DIR>/home/robin/Projects/spring/builds/cmake/develop/linux64/debug/AI/Interfaces/Java/src-generated/main</GENERATED_SOURCE_DIR>
+								<NATIVE_GENERATED_SOURCE_DIR>/home/robin/Projects/spring/builds/cmake/develop/linux64/debug/AI/Interfaces/Java/src-generated/main/native</NATIVE_GENERATED_SOURCE_DIR>
+								<JAVA_GENERATED_SOURCE_DIR>/home/robin/Projects/spring/builds/cmake/develop/linux64/debug/AI/Interfaces/Java/src-generated/main/java</JAVA_GENERATED_SOURCE_DIR>
+							</variables>-->
+							<variables>
+								<!--
+									Causes gawk to switch POSIX compatibility mode,
+									disabling all traditional and GNU extensions.
+								-->
+								<POSIXLY_CORRECT>TRUE</POSIXLY_CORRECT>
+								<SPRING_SOURCE_DIR>/home/robin/Projects/spring/repos/develop/</SPRING_SOURCE_DIR>
+								<INTERFACE_SOURCE_DIR>/home/robin/Projects/spring/repos/develop/AI/Interfaces/Java</INTERFACE_SOURCE_DIR>
+								<GENERATED_SOURCE_DIR>/home/robin/Projects/spring/repos/develop/AI/Interfaces/Java/target/generated-sources/main</GENERATED_SOURCE_DIR>
+								<NATIVE_GENERATED_SOURCE_DIR>/home/robin/Projects/spring/repos/develop/AI/Interfaces/Java/target/generated-sources/main/native</NATIVE_GENERATED_SOURCE_DIR>
+								<JAVA_GENERATED_SOURCE_DIR>/home/robin/Projects/spring/repos/develop/AI/Interfaces/Java/target/generated-sources/main/java</JAVA_GENERATED_SOURCE_DIR>
+							</variables>
+							<scriptFiles>
+								<scriptFile>/home/robin/Projects/spring/repos/develop/AI/Wrappers/CUtils/bin/common.awk</scriptFile>
+								<scriptFile>/home/robin/Projects/spring/repos/develop/AI/Wrappers/CUtils/bin/commonDoc.awk</scriptFile>
+								<scriptFile>/home/robin/Projects/spring/repos/develop/AI/Interfaces/Java/bin/native_wrappCommands.awk</scriptFile>
+							</scriptFiles>
+							<inputFile>/home/robin/Projects/spring/repos/develop/rts/ExternalAI/Interface/AISCommands.h</inputFile>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
+
+
+	<dependencies>
+
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-api</artifactId>
+			<scope>provided</scope>
+		</dependency>
+
+		<dependency>
+			<groupId>org.osgi</groupId>
+			<artifactId>org.osgi.core</artifactId>
+			<scope>provided</scope>
+		</dependency>
+		<!--<dependency>
+			<groupId>org.apache.felix</groupId>
+			<artifactId>org.apache.felix.scr.annotations</artifactId>
+		</dependency>-->
+
+	</dependencies>
+
+</project>

@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<features xmlns="http://karaf.apache.org/xmlns/features/v1.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://karaf.apache.org/xmlns/features/v1.0.0 http://karaf.apache.org/xmlns/features/v1.0.0">
+
+	<!--
+		This is a Karaf feature descriptor file.
+		You may use it to install/run the software the OSGi way
+		with Apache Karaf version 2 or 3.
+		See the README for details.
+	-->
+
+	<feature name="ariesBlueprintAnnotations" version="1.0">
+		<bundle>mvn:org.apache.aries/org.apache.aries.util/0.4</bundle>
+		<bundle>mvn:org.apache.xbean/xbean-finder/3.7</bundle>
+		<bundle>mvn:org.apache.xbean/xbean-bundleutils/3.7</bundle>
+		<bundle>mvn:org.apache.aries.blueprint/org.apache.aries.blueprint.annotation.api/0.3.2</bundle>
+		<bundle>mvn:org.apache.aries.blueprint/org.apache.aries.blueprint.annotation.impl/0.3.2</bundle>
+	</feature>
+
+	<feature name="scrKaraf2" version="1.0">
+		<bundle>mvn:org.apache.felix/org.apache.felix.eventadmin/1.2.14</bundle>
+		<bundle>mvn:org.apache.felix/org.apache.felix.metatype/1.0.4</bundle>
+		<bundle>mvn:org.apache.felix/org.apache.felix.scr/1.6.0</bundle>
+		<!--<bundle>mvn:org.apache.karaf/org.apache.karaf.scr.command</bundle>
+		<bundle>mvn:org.apache.karaf/org.apache.karaf.scr.management</bundle>-->
+	</feature>
+
+	<feature name="javaAIInterfaceDependencies" version="0.1">
+		<bundle>wrap:mvn:java3d/vecmath/1.3.1</bundle>
+	</feature>
+
+	<feature name="javaAIInterfaceKaraf2" version="0.1">
+		<!--<feature>ariesBlueprintAnnotations</feature>-->
+		<feature>scrKaraf2</feature> <!-- enables DS (Declarative Services) support -->
+		<feature>javaAIInterfaceDependencies</feature>
+		<bundle>mvn:com.springrts.ai/ai-interface-java-util/0.1</bundle>
+		<bundle>mvn:com.springrts.ai/ai-interface-java-manager/0.1</bundle>
+	</feature>
+
+	<feature name="javaAIInterfaceKaraf3" version="0.1">
+		<!--<feature>ariesBlueprintAnnotations</feature>-->
+		<feature>scr</feature> <!-- enables DS (Declarative Services) support -->
+		<feature>javaAIInterfaceDependencies</feature>
+		<bundle>mvn:com.springrts.ai/ai-interface-java-util/0.1</bundle>
+		<bundle>mvn:com.springrts.ai/ai-interface-java-manager/0.1</bundle>
+	</feature>
+
+</features>

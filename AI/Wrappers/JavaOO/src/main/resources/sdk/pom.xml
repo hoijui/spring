@@ -1,0 +1,244 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+		xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+		xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+	<modelVersion>4.0.0</modelVersion>
+
+
+	<properties>
+		<my.version>0.1-SNAPSHOT</my.version> <!-- will only be used in stand-alone mode (not built through spring/CMake) -->
+		<!--
+			This may get better support in Maven 3, see:
+			http://docs.codehaus.org/display/MAVENUSER/POM+Element+for+Source+File+Encoding
+		-->
+		<project.build.encoding>UTF-8</project.build.encoding>
+		<project.build.sourceEncoding>${project.build.encoding}</project.build.sourceEncoding>
+		<project.build.resourceEncoding>${project.build.encoding}</project.build.resourceEncoding>
+	</properties>
+
+
+	<groupId>my.ai.package</groupId>
+	<artifactId>my-ai</artifactId>
+	<version>${my.version}</version> <!-- will be overriden by CMake -->
+
+	<packaging>jar</packaging>
+
+	<name>MyAI</name>
+	<description>A sample JVM based Skirmish AI plugin for the Spring RTS engine</description>
+	<url>http://springrts.com/wiki/AI:Java-SDK</url>
+	<inceptionYear>2011</inceptionYear>
+
+
+	<licenses>
+		<license>
+			<name>GPL</name>
+			<url>http://www.gnu.org/licenses/gpl.html</url>
+			<distribution>repo</distribution>
+		</license>
+	</licenses>
+
+
+	<issueManagement>
+		<system>Mantis</system>
+		<url>http://springrts.com/mantis/</url>
+	</issueManagement>
+
+
+	<developers>
+		<developer>
+			<name>My Name</name>
+			<email>my.email@address.com</email>
+			<roles>
+				<role>developer</role>
+			</roles>
+		</developer>
+	</developers>
+
+	<contributors>
+		<contributor>
+			<name>Someone Else</name>
+			<roles>
+				<role>ideas</role>
+			</roles>
+		</contributor>
+	</contributors>
+
+
+	<scm>
+		<connection>scm:git:git://github.com/myAccount/myAI.git</connection>
+		<developerConnection>scm:git:ssh://git@github.com:myAccount/myAI.git</developerConnection>
+		<url>http://github.com/myAccount/myAI</url>
+	</scm>
+
+
+	<reporting>
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-jxr-plugin</artifactId>
+				<version>2.2</version>
+				<configuration>
+					<sourceEncoding>${project.build.sourceEncoding}</sourceEncoding>
+				</configuration>
+			</plugin>
+
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-pmd-plugin</artifactId>
+				<version>2.5</version>
+				<configuration>
+					<linkXref>true</linkXref>
+					<sourceEncoding>${project.build.sourceEncoding}</sourceEncoding>
+					<minimumTokens>50</minimumTokens>
+					<targetJdk>1.5</targetJdk>
+				</configuration>
+			</plugin>
+
+			<plugin>
+				<groupId>org.codehaus.mojo</groupId>
+				<artifactId>findbugs-maven-plugin</artifactId>
+				<version>2.3.1</version>
+			</plugin>
+
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-javadoc-plugin</artifactId>
+				<version>2.7</version>
+				<configuration>
+					<charset>${project.build.sourceEncoding}</charset>
+					<encoding>${project.build.sourceEncoding}</encoding>
+				</configuration>
+			</plugin>
+
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-changelog-plugin</artifactId>
+				<version>2.2</version>
+			</plugin>
+
+		</plugins>
+	</reporting>
+
+
+	<profiles>
+		<profile>
+			<id>as-spring-subproject</id>
+			<!--
+				Optional properties for this profile:
+				* my.build.dir
+                  CAUTION: This has to be relative to ${basedir}; it will fail with an absolute path!
+			-->
+			<properties>
+				<my.build.dir>target</my.build.dir>
+			</properties>
+			<build>
+				<defaultGoal>package</defaultGoal>
+				<finalName>SkirmishAI</finalName>
+				<directory>${my.build.dir}</directory>
+			</build>
+		</profile>
+	</profiles>
+
+	<build>
+		<outputDirectory>${project.build.directory}/classes</outputDirectory>
+		<testOutputDirectory>${project.build.directory}/test-classes</testOutputDirectory>
+
+		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-compiler-plugin</artifactId>
+				<configuration>
+					<source>1.5</source>
+					<target>1.5</target>
+					<encoding>${project.build.sourceEncoding}</encoding>
+				</configuration>
+			</plugin>
+
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-resources-plugin</artifactId>
+				<configuration>
+					<encoding>UTF-8</encoding>
+				</configuration>
+			</plugin>
+
+			<!--
+				Modifies the jars manifest file,
+				eg. adds the Main-Class attribute
+			-->
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-jar-plugin</artifactId>
+				<configuration>
+					<archive>
+						<manifest>
+							<addClasspath>true</addClasspath>
+							<classpathPrefix>dependency</classpathPrefix>
+						</manifest>
+					</archive>
+				</configuration>
+			</plugin>
+
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-dependency-plugin</artifactId>
+				<executions>
+					<!--
+						This copies the dependencies to target/jlib/
+						during the package phase.
+					-->
+					<execution>
+						<phase>generate-sources</phase>
+						<goals>
+							<goal>copy-dependencies</goal>
+						</goals>
+						<configuration>
+							<outputDirectory>${project.build.directory}/jlib</outputDirectory>
+							<excludeArtifactIds>ai-interface-java</excludeArtifactIds>
+						</configuration>
+					</execution>
+				</executions>
+			</plugin>
+		</plugins>
+	</build>
+
+	<dependencies>
+		<!--
+			For finding Maven dependencies, go to:
+			http://www.mvnrepository.com/search.html
+		-->
+
+		<!-- Spring AI API -->
+		<dependency>
+			<groupId>com.springrts</groupId>
+			<artifactId>ai-interface-java</artifactId>
+			<version>0.1</version>
+		</dependency>
+		<dependency>
+			<groupId>com.springrts</groupId>
+			<artifactId>ai-wrapper-javaoo</artifactId>
+			<version>0.1</version>
+		</dependency>
+
+		<!-- Logging -->
+		<dependency>
+			<groupId>org.slf4j</groupId>
+			<artifactId>slf4j-api</artifactId>
+			<version>1.6.1</version>
+		</dependency>
+		<dependency>
+			<groupId>ch.qos.logback</groupId>
+			<artifactId>logback-classic</artifactId>
+			<version>0.9.28</version>
+			<scope>runtime</scope>
+		</dependency>
+
+		<!-- Unit Testing -->
+		<dependency>
+			<groupId>junit</groupId>
+			<artifactId>junit</artifactId>
+			<version>4.7</version>
+			<scope>test</scope>
+		</dependency>
+	</dependencies>
+
+</project>

@@ -1,0 +1,47 @@
+
+http://springrts.com/phpbb/viewtopic.php?p=434199#p434199
+(see end of post, "Anything else?")
+
+* name-spaces (gadget/widget/engine)
+* precedence
+* persistent comments
+* default values in a central location
+* descriptions in a central location
+* system wide/global(, per user(?)) or per mod
+
+- allow external config editors to fetch all required values (key, type, description, min&max, validator, scope, ..?)
+- if we have a description per config value, do we still need persistent comments, or would something like one block of comments at start be enough?
+- if the default value is not given when the value is read, we do not have to restrict places where it can be read from
+- extended config-handler, which holds defaults & descriptions
+- proxy class for config-handler (which could read the defaults from a file or have them hard-coded / #ifdef'ed)
+- the wiki mentions that Lua should not use engines config mechanism, as Lua has its own config files
+- atm it never checks the defaults again after spring run once and saved the config file
+- headless spring eg, should have a different config file then normal spring, in addition do different defaults
+- I dislike name-spaces in config files somehow (jk)
+- sections? sub-sections?
+- hierarchy? ("sound.volume" or "Sound::Volume")
+- support which back-end(s)?: *.properties, *.xml, *.lua, *.tdf, in-memory
+- typed (string, int, float), or regex validated?
+- use the already present Lua Options format, eg. ModOptions.lua/AIOptions.lua. see rts/System/Option.h and AI/Skirmish/NullAI/data/AIOptions.lua
+
+enum Persistency {
+	persistent,
+	memory
+};
+enum Scope {
+	engine,
+	engine-type,
+	mod,
+	widget
+};
+template<typename T> class Validator<T> {
+	virtual bool validate(T arg) = 0;
+};
+
+template<typename T> void createDef(string key, T      default, string description, Validator<T>*      validator = NULL))
+template<typename T> void Set(      string key, T value, Persistency persistency = persistent, Scope scope = engine)
+template<typename T> T    Get(      string key, Scope scope = engine)
+
+void   createStrDef(string key, string default, string description, Validator<string>* validator = NULL))
+void   SetStr(      string key, string value, Persistency persistency = persistent, Scope scope = engine)
+string GetStr(      string key, Scope scope = engine)

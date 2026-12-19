@@ -1,0 +1,56 @@
+== Building spring on/for a head-less system ==
+
+<blockquote>
+With head-less we basically mean: no monitor & no speakers/headphones
+In the case of Linux, we mean: no X, no sound & no GFX card
+</blockquote>
+
+
+=== DevIL ===
+
+DevIL is usually available in package managers as ''libdevil'', or ''libopenil''.
+However, in most distributions, it depends on X11, SDL and OpenGL.
+The parts of the lib that depend on these are not used by spring,
+so if you do not want these on your system, you can/have to compile DevIL yourself.
+A special case applies for Gentoo Linux, where you can just unset the specific USE flags.
+
+Where spring relive on DevIL:
+* DDS (included in source)
+* JPEG (requires libjpeg & libjpeg-dev)
+* PNG (requires libpng & libpng-dev)
+
+
+gentoo
+package: media-libs/devil
+USE="-X -opengl -sdl jpeg png"
+
+
+==== Building DevIL ====
+
+on Gentoo, you can emerge devil without the X, SDL and OpenGL deps (but with at least jpeg, png and dds), or (and for other systems), compile DevIL yourself:
+
+get sources from [[http://openil.sourceforge.net here]].
+
+make sure to have these packages installed:
+
+	libjpeg
+	libjpeg-dev
+	libpng
+	libpng-dev
+
+build with:
+
+	autoreconf -i
+	./configure
+	make
+
+and then either this:
+
+	make install
+
+or set these CMake vars:
+
+	cmake \
+		-DDEVIL_INCLUDE_DIR={openil-src-root}/DevIL/include \
+		-DDEVIL_IL_LIBRARY={openil-src-root}/DevIL/lib/.libs/libIL.so \
+		...

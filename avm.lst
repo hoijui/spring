@@ -1,0 +1,1987 @@
+(intermediate file format version = 2)
+
+0 : _SET_EXIT_ADDRESS_, end blocks start address_0
+1 : _GOTO_, start address_0
+2 : _FUNCTION_, "ltrim", 1
+3 : [function: ltrim_0] : _DEREFERENCE_, 0, false, false
+4 : _PUSH_, ""
+5 : _REGEXP_, "^[ \t\n\r]+"
+6 : _SUB_FOR_VARIABLE_, 0, false, false
+7 : _POP_
+8 : _DEREFERENCE_, 0, false, false
+9 : _SET_RETURN_RESULT_
+10 : _GOTO_, return_address for ltrim_0
+11 : [return_address for ltrim_0] : _RETURN_FROM_FUNCTION_
+12 : _FUNCTION_, "rtrim", 1
+13 : [function: rtrim_0] : _DEREFERENCE_, 0, false, false
+14 : _PUSH_, ""
+15 : _REGEXP_, "[ \t\n\r]+$"
+16 : _SUB_FOR_VARIABLE_, 0, false, false
+17 : _POP_
+18 : _DEREFERENCE_, 0, false, false
+19 : _SET_RETURN_RESULT_
+20 : _GOTO_, return_address for rtrim_0
+21 : [return_address for rtrim_0] : _RETURN_FROM_FUNCTION_
+22 : _FUNCTION_, "trim", 1
+23 : [function: trim_0] : _THIS_
+24 : _THIS_
+25 : _DEREFERENCE_, 0, false, false
+26 : _CALL_FUNCTION_, function: ltrim_0, "ltrim", 1, 1
+27 : _CALL_FUNCTION_, function: rtrim_0, "rtrim", 1, 1
+28 : _SET_RETURN_RESULT_
+29 : _GOTO_, return_address for trim_0
+30 : [return_address for trim_0] : _RETURN_FROM_FUNCTION_
+31 : _FUNCTION_, "noSpaces", 1
+32 : [function: noSpaces_0] : _DEREFERENCE_, 0, false, false
+33 : _PUSH_, ""
+34 : _REGEXP_, "[ \t\n\r]"
+35 : _SUB_FOR_VARIABLE_, 0, false, true
+36 : _POP_
+37 : _DEREFERENCE_, 0, false, false
+38 : _SET_RETURN_RESULT_
+39 : _GOTO_, return_address for noSpaces_0
+40 : [return_address for noSpaces_0] : _RETURN_FROM_FUNCTION_
+41 : _FUNCTION_, "lengtAsSpaces", 1
+42 : [function: lengtAsSpaces_0] : _DEREFERENCE_, 0, false, false
+43 : _PUSH_, " "
+44 : _REGEXP_, "."
+45 : _SUB_FOR_VARIABLE_, 0, false, true
+46 : _POP_
+47 : _DEREFERENCE_, 0, false, false
+48 : _SET_RETURN_RESULT_
+49 : _GOTO_, return_address for lengtAsSpaces_0
+50 : [return_address for lengtAsSpaces_0] : _RETURN_FROM_FUNCTION_
+51 : _FUNCTION_, "capitalize", 1
+52 : [function: capitalize_0] : _PUSH_, 2
+53 : _DEREFERENCE_, 0, false, false
+54 : _SUBSTR_, 2
+55 : _PUSH_, 1
+56 : _PUSH_, 1
+57 : _DEREFERENCE_, 0, false, false
+58 : _SUBSTR_, 3
+59 : _TOUPPER_
+60 : _CONCAT_
+61 : _SET_RETURN_RESULT_
+62 : _GOTO_, return_address for capitalize_0
+63 : [return_address for capitalize_0] : _RETURN_FROM_FUNCTION_
+64 : _FUNCTION_, "lowerize", 1
+65 : [function: lowerize_0] : _PUSH_, 2
+66 : _DEREFERENCE_, 0, false, false
+67 : _SUBSTR_, 2
+68 : _PUSH_, 1
+69 : _PUSH_, 1
+70 : _DEREFERENCE_, 0, false, false
+71 : _SUBSTR_, 3
+72 : _TOLOWER_
+73 : _CONCAT_
+74 : _SET_RETURN_RESULT_
+75 : _GOTO_, return_address for lowerize_0
+76 : [return_address for lowerize_0] : _RETURN_FROM_FUNCTION_
+77 : _FUNCTION_, "startsWithCapital", 1
+78 : [function: startsWithCapital_0] : _REGEXP_, "^[ABCDEFGHIJKLMNOPQRSTUVWXYZ]"
+79 : _DEREFERENCE_, 0, false, false
+80 : _MATCH_
+81 : _SET_RETURN_RESULT_
+82 : _GOTO_, return_address for startsWithCapital_0
+83 : [return_address for startsWithCapital_0] : _RETURN_FROM_FUNCTION_
+84 : _FUNCTION_, "startsWithLower", 1
+85 : [function: startsWithLower_0] : _REGEXP_, "^[abcdefghijklmnopqrstuvwxyz]"
+86 : _DEREFERENCE_, 0, false, false
+87 : _MATCH_
+88 : _SET_RETURN_RESULT_
+89 : _GOTO_, return_address for startsWithLower_0
+90 : [return_address for startsWithLower_0] : _RETURN_FROM_FUNCTION_
+91 : _FUNCTION_, "mySort", 5
+92 : [function: mySort_0] : _PUSH_, 2
+93 : _ASSIGN_, 3, false
+94 : _POP_
+95 : [loop_0] : _DEREFERENCE_, 1, false, false
+96 : _DEREFERENCE_, 3, false, false
+97 : _CMP_GT_
+98 : _NOT_
+99 : _IFFALSE_, break_address_0
+100 : _DEREFERENCE_, 3, false, false
+101 : _ASSIGN_, 4, false
+102 : _POP_
+103 : [loop_1] : _DEREFERENCE_, 4, false, false
+104 : _DEREFERENCE_, 0, true, true
+105 : _DEREF_ARRAY_
+106 : _DEREFERENCE_, 4, false, false
+107 : _PUSH_, 1
+108 : _SWAP_
+109 : _SUBTRACT_
+110 : _DEREFERENCE_, 0, true, true
+111 : _DEREF_ARRAY_
+112 : _CMP_GT_
+113 : _IFFALSE_, break_address_1
+114 : _DEREFERENCE_, 4, false, false
+115 : _DEREFERENCE_, 0, true, false
+116 : _DEREF_ARRAY_
+117 : _ASSIGN_, 2, false
+118 : _POP_
+119 : _DEREFERENCE_, 4, false, false
+120 : _PUSH_, 1
+121 : _SWAP_
+122 : _SUBTRACT_
+123 : _DEREFERENCE_, 0, true, false
+124 : _DEREF_ARRAY_
+125 : _DEREFERENCE_, 4, false, false
+126 : _ASSIGN_ARRAY_, 0, false
+127 : _POP_
+128 : _DEREFERENCE_, 2, false, false
+129 : _DEREFERENCE_, 4, false, false
+130 : _PUSH_, 1
+131 : _SWAP_
+132 : _SUBTRACT_
+133 : _ASSIGN_ARRAY_, 0, false
+134 : _POP_
+135 : [continue_address_1] : _DEC_, 4, false
+136 : _DEREFERENCE_, 4, false, false
+137 : _POP_
+138 : _GOTO_, loop_1
+139 : [continue_address_0] : _INC_, 3, false
+140 : _DEREFERENCE_, 3, false, false
+141 : _POP_
+142 : _GOTO_, loop_0
+143 : [return_address for mySort_0] : _RETURN_FROM_FUNCTION_
+144 : _FUNCTION_, "printGPLHeader", 1
+145 : [function: printGPLHeader_0] : _PUSH_, "/* This file is part of the Spring engine (GPL v2 or later), see LICENSE.html */"
+146 : _DEREFERENCE_, 0, false, false
+147 : _PRINT_TO_FILE_, 1, false
+148 : [return_address for printGPLHeader_0] : _RETURN_FROM_FUNCTION_
+149 : _FUNCTION_, "printGeneratedNoteHeader", 1
+150 : [function: printGeneratedNoteHeader_0] : _PUSH_, "/* Note: This file is machine generated, do not edit directly! */"
+151 : _DEREFERENCE_, 0, false, false
+152 : _PRINT_TO_FILE_, 1, true
+153 : [return_address for printGeneratedNoteHeader_0] : _RETURN_FROM_FUNCTION_
+154 : _FUNCTION_, "printCommentsHeader", 1
+155 : [function: printCommentsHeader_0] : _THIS_
+156 : _DEREFERENCE_, 0, false, false
+157 : _CALL_FUNCTION_, function: printGPLHeader_0, "printGPLHeader", 1, 1
+158 : _POP_
+159 : _PUSH_, ""
+160 : _DEREFERENCE_, 0, false, false
+161 : _PRINT_TO_FILE_, 1, true
+162 : _THIS_
+163 : _DEREFERENCE_, 0, false, false
+164 : _CALL_FUNCTION_, function: printGeneratedNoteHeader_0, "printGeneratedNoteHeader", 1, 1
+165 : _POP_
+166 : [return_address for printCommentsHeader_0] : _RETURN_FROM_FUNCTION_
+167 : _FUNCTION_, "printCond", 3
+168 : [function: printCond_0] : _DEREFERENCE_, 2, false, false
+169 : _IFFALSE_, elseblock_0
+170 : _DEREFERENCE_, 0, false, false
+171 : _DEREFERENCE_, 1, false, false
+172 : _PRINT_TO_FILE_, 1, true
+173 : [return_address for printCond_0] : _RETURN_FROM_FUNCTION_
+174 : _FUNCTION_, "matchesAnyKey", 2
+175 : [function: matchesAnyKey_0] : _DEREFERENCE_, 1, true, false
+176 : _KEYLIST_
+177 : [loop_2] : _DUP_
+178 : _IS_EMPTY_KEYLIST_, break_address_2
+179 : _DUP_
+180 : _GET_FIRST_AND_REMOVE_FROM_KEYLIST_
+181 : _ASSIGN_, 1, true
+182 : _POP_
+183 : _DEREFERENCE_, 1, false, true
+184 : _DEREFERENCE_, 0, false, false
+185 : _MATCH_
+186 : _IFFALSE_, elseblock_1
+187 : _PUSH_, 1
+188 : _SET_RETURN_RESULT_
+189 : _GOTO_, return_address for matchesAnyKey_0
+190 : [elseblock_1] : _GOTO_, loop_2
+191 : [break_address_2] : _POP_
+192 : _PUSH_, 0
+193 : _SET_RETURN_RESULT_
+194 : _GOTO_, return_address for matchesAnyKey_0
+195 : [return_address for matchesAnyKey_0] : _RETURN_FROM_FUNCTION_
+196 : _FUNCTION_, "regexEscape", 1
+197 : [function: regexEscape_0] : _DEREFERENCE_, 0, false, false
+198 : _ASSIGN_, 2, true
+199 : _POP_
+200 : _DEREFERENCE_, 2, false, true
+201 : _PUSH_, "\*"
+202 : _REGEXP_, "\*"
+203 : _SUB_FOR_VARIABLE_, 2, true, true
+204 : _POP_
+205 : _DEREFERENCE_, 2, false, true
+206 : _SET_RETURN_RESULT_
+207 : _GOTO_, return_address for regexEscape_0
+208 : [return_address for regexEscape_0] : _RETURN_FROM_FUNCTION_
+209 : _FUNCTION_, "extractParamName", 1
+210 : [function: extractParamName_0] : _DEREFERENCE_, 0, false, false
+211 : _ASSIGN_, 3, true
+212 : _POP_
+213 : _THIS_
+214 : _DEREFERENCE_, 3, false, true
+215 : _CALL_FUNCTION_, function: trim_0, "trim", 1, 1
+216 : _ASSIGN_, 3, true
+217 : _POP_
+218 : _DEREFERENCE_, 3, false, true
+219 : _PUSH_, ""
+220 : _REGEXP_, "^.*[ \t]+"
+221 : _SUB_FOR_VARIABLE_, 3, true, false
+222 : _POP_
+223 : _DEREFERENCE_, 3, false, true
+224 : _PUSH_, ""
+225 : _REGEXP_, "\[.*\]$"
+226 : _SUB_FOR_VARIABLE_, 3, true, false
+227 : _POP_
+228 : _DEREFERENCE_, 3, false, true
+229 : _SET_RETURN_RESULT_
+230 : _GOTO_, return_address for extractParamName_0
+231 : [return_address for extractParamName_0] : _RETURN_FROM_FUNCTION_
+232 : _FUNCTION_, "extractParamType", 1
+233 : [function: extractParamType_0] : _DEREFERENCE_, 0, false, false
+234 : _ASSIGN_, 4, true
+235 : _POP_
+236 : _DEREFERENCE_, 4, false, true
+237 : _PUSH_, ""
+238 : _THIS_
+239 : _DEREFERENCE_, 4, false, true
+240 : _CALL_FUNCTION_, function: extractParamName_0, "extractParamName", 1, 1
+241 : _SUB_FOR_VARIABLE_, 4, true, false
+242 : _POP_
+243 : _THIS_
+244 : _DEREFERENCE_, 4, false, true
+245 : _CALL_FUNCTION_, function: trim_0, "trim", 1, 1
+246 : _ASSIGN_, 4, true
+247 : _POP_
+248 : _DEREFERENCE_, 4, false, true
+249 : _SET_RETURN_RESULT_
+250 : _GOTO_, return_address for extractParamType_0
+251 : [return_address for extractParamType_0] : _RETURN_FROM_FUNCTION_
+252 : _FUNCTION_, "cleanupCType", 1
+253 : [function: cleanupCType_0] : _DEREFERENCE_, 0, false, false
+254 : _ASSIGN_, 5, true
+255 : _POP_
+256 : _DEREFERENCE_, 5, false, true
+257 : _PUSH_, "*"
+258 : _REGEXP_, "[ \t]*\[\]"
+259 : _SUB_FOR_VARIABLE_, 5, true, true
+260 : _POP_
+261 : _THIS_
+262 : _DEREFERENCE_, 5, false, true
+263 : _CALL_FUNCTION_, function: trim_0, "trim", 1, 1
+264 : _ASSIGN_, 5, true
+265 : _POP_
+266 : _DEREFERENCE_, 5, false, true
+267 : _SET_RETURN_RESULT_
+268 : _GOTO_, return_address for cleanupCType_0
+269 : [return_address for cleanupCType_0] : _RETURN_FROM_FUNCTION_
+270 : _FUNCTION_, "removeParamTypes", 1
+271 : [function: removeParamTypes_0] : _PUSH_, ""
+272 : _ASSIGN_, 6, true
+273 : _POP_
+274 : _PUSH_, ","
+275 : _DEREFERENCE_, 8, true, true
+276 : _DEREFERENCE_, 0, false, false
+277 : _SPLIT_, 3
+278 : _ASSIGN_, 7, true
+279 : _POP_
+280 : _PUSH_, 0
+281 : _ASSIGN_, 9, true
+282 : _POP_
+283 : _PUSH_, 0
+284 : _ASSIGN_, 10, true
+285 : _POP_
+286 : _PUSH_, ""
+287 : _ASSIGN_, 11, true
+288 : _POP_
+289 : _PUSH_, 1
+290 : _ASSIGN_, 12, true
+291 : _POP_
+292 : [loop_3] : _DEREFERENCE_, 7, false, true
+293 : _DEREFERENCE_, 12, false, true
+294 : _CMP_GT_
+295 : _NOT_
+296 : _IFFALSE_, break_address_3
+297 : _DEREFERENCE_, 12, false, true
+298 : _DEREFERENCE_, 8, true, true
+299 : _DEREF_ARRAY_
+300 : _DEREFERENCE_, 11, false, true
+301 : _CONCAT_
+302 : _ASSIGN_, 11, true
+303 : _POP_
+304 : _DEREFERENCE_, 12, false, true
+305 : _DEREFERENCE_, 8, true, true
+306 : _DEREF_ARRAY_
+307 : _PUSH_, "<"
+308 : _REGEXP_, "<"
+309 : _DEREFERENCE_, 12, false, true
+310 : _SUB_FOR_ARRAY_REFERENCE_, 8, true, true
+311 : _PLUS_EQ_, 9, true
+312 : _POP_
+313 : _DEREFERENCE_, 12, false, true
+314 : _DEREFERENCE_, 8, true, true
+315 : _DEREF_ARRAY_
+316 : _PUSH_, ">"
+317 : _REGEXP_, ">"
+318 : _DEREFERENCE_, 12, false, true
+319 : _SUB_FOR_ARRAY_REFERENCE_, 8, true, true
+320 : _PLUS_EQ_, 10, true
+321 : _POP_
+322 : _DEREFERENCE_, 10, false, true
+323 : _DEREFERENCE_, 9, false, true
+324 : _CMP_GT_
+325 : _IFFALSE_, elseblock_2
+326 : _GOTO_, continue_address_2
+327 : _GOTO_, end_0
+328 : [elseblock_2] : _THIS_
+329 : _DEREFERENCE_, 11, false, true
+330 : _CALL_FUNCTION_, function: extractParamName_0, "extractParamName", 1, 1
+331 : _PUSH_, ", "
+332 : _CONCAT_
+333 : _DEREFERENCE_, 6, false, true
+334 : _CONCAT_
+335 : _ASSIGN_, 6, true
+336 : _POP_
+337 : _PUSH_, 0
+338 : _ASSIGN_, 9, true
+339 : _POP_
+340 : _PUSH_, 0
+341 : _ASSIGN_, 10, true
+342 : _POP_
+343 : _PUSH_, ""
+344 : _ASSIGN_, 11, true
+345 : _POP_
+346 : [continue_address_2] : _DEREFERENCE_, 12, false, true
+347 : _INC_, 12, true
+348 : _POP_
+349 : _GOTO_, loop_3
+350 : [break_address_3] : _DEREFERENCE_, 6, false, true
+351 : _PUSH_, ""
+352 : _REGEXP_, "^\,[ \t]+"
+353 : _SUB_FOR_VARIABLE_, 6, true, false
+354 : _POP_
+355 : _DEREFERENCE_, 6, false, true
+356 : _SET_RETURN_RESULT_
+357 : _GOTO_, return_address for removeParamTypes_0
+358 : [return_address for removeParamTypes_0] : _RETURN_FROM_FUNCTION_
+359 : _FUNCTION_, "extractCType", 1
+360 : [function: extractCType_0] : _THIS_
+361 : _DEREFERENCE_, 0, false, false
+362 : _CALL_FUNCTION_, function: trim_0, "trim", 1, 1
+363 : _ASSIGN_, 13, true
+364 : _POP_
+365 : _DEREFERENCE_, 13, false, true
+366 : _PUSH_, "* "
+367 : _REGEXP_, "[ \t]+\*"
+368 : _SUB_FOR_VARIABLE_, 13, true, true
+369 : _POP_
+370 : _DEREFERENCE_, 13, false, true
+371 : _PUSH_, ""
+372 : _THIS_
+373 : _DEREFERENCE_, 0, false, false
+374 : _CALL_FUNCTION_, function: extractParamName_0, "extractParamName", 1, 1
+375 : _PUSH_, " "
+376 : _CONCAT_
+377 : _SUB_FOR_VARIABLE_, 13, true, true
+378 : _POP_
+379 : _DEREFERENCE_, 13, false, true
+380 : _PUSH_, "*"
+381 : _REGEXP_, "\[[^\]]*\]"
+382 : _SUB_FOR_VARIABLE_, 13, true, true
+383 : _POP_
+384 : _DEREFERENCE_, 13, false, true
+385 : _SET_RETURN_RESULT_
+386 : _GOTO_, return_address for extractCType_0
+387 : [return_address for extractCType_0] : _RETURN_FROM_FUNCTION_
+388 : _FUNCTION_, "convertJavaNameFormAToD", 1
+389 : [function: convertJavaNameFormAToD_0] : _DEREFERENCE_, 0, false, false
+390 : _ASSIGN_, 14, true
+391 : _POP_
+392 : _DEREFERENCE_, 14, false, true
+393 : _PUSH_, "/"
+394 : _REGEXP_, "\."
+395 : _SUB_FOR_VARIABLE_, 14, true, true
+396 : _POP_
+397 : _DEREFERENCE_, 14, false, true
+398 : _SET_RETURN_RESULT_
+399 : _GOTO_, return_address for convertJavaNameFormAToD_0
+400 : [return_address for convertJavaNameFormAToD_0] : _RETURN_FROM_FUNCTION_
+401 : _FUNCTION_, "convertJavaNameFormAToC", 1
+402 : [function: convertJavaNameFormAToC_0] : _DEREFERENCE_, 0, false, false
+403 : _ASSIGN_, 15, true
+404 : _POP_
+405 : _DEREFERENCE_, 15, false, true
+406 : _PUSH_, "_"
+407 : _REGEXP_, "\."
+408 : _SUB_FOR_VARIABLE_, 15, true, true
+409 : _POP_
+410 : _DEREFERENCE_, 15, false, true
+411 : _SET_RETURN_RESULT_
+412 : _GOTO_, return_address for convertJavaNameFormAToC_0
+413 : [return_address for convertJavaNameFormAToC_0] : _RETURN_FROM_FUNCTION_
+414 : _FUNCTION_, "convertJNIToSignatureType", 1
+415 : [function: convertJNIToSignatureType_0] : _DEREFERENCE_, 0, false, false
+416 : _ASSIGN_, 16, true
+417 : _POP_
+418 : _DEREFERENCE_, 16, false, true
+419 : _PUSH_, ""
+420 : _REGEXP_, "Array"
+421 : _SUB_FOR_VARIABLE_, 16, true, false
+422 : _ASSIGN_, 17, true
+423 : _POP_
+424 : _DEREFERENCE_, 16, false, true
+425 : _PUSH_, "V"
+426 : _REGEXP_, "void"
+427 : _SUB_FOR_VARIABLE_, 16, true, false
+428 : _POP_
+429 : _DEREFERENCE_, 16, false, true
+430 : _PUSH_, "Z"
+431 : _REGEXP_, "jboolean"
+432 : _SUB_FOR_VARIABLE_, 16, true, false
+433 : _POP_
+434 : _DEREFERENCE_, 16, false, true
+435 : _PUSH_, "F"
+436 : _REGEXP_, "jfloat"
+437 : _SUB_FOR_VARIABLE_, 16, true, false
+438 : _POP_
+439 : _DEREFERENCE_, 16, false, true
+440 : _PUSH_, "B"
+441 : _REGEXP_, "jbyte"
+442 : _SUB_FOR_VARIABLE_, 16, true, false
+443 : _POP_
+444 : _DEREFERENCE_, 16, false, true
+445 : _PUSH_, "C"
+446 : _REGEXP_, "jchar"
+447 : _SUB_FOR_VARIABLE_, 16, true, false
+448 : _POP_
+449 : _DEREFERENCE_, 16, false, true
+450 : _PUSH_, "D"
+451 : _REGEXP_, "jdouble"
+452 : _SUB_FOR_VARIABLE_, 16, true, false
+453 : _POP_
+454 : _DEREFERENCE_, 16, false, true
+455 : _PUSH_, "I"
+456 : _REGEXP_, "jint"
+457 : _SUB_FOR_VARIABLE_, 16, true, false
+458 : _POP_
+459 : _DEREFERENCE_, 16, false, true
+460 : _PUSH_, "J"
+461 : _REGEXP_, "jlong"
+462 : _SUB_FOR_VARIABLE_, 16, true, false
+463 : _POP_
+464 : _DEREFERENCE_, 16, false, true
+465 : _PUSH_, "S"
+466 : _REGEXP_, "jshort"
+467 : _SUB_FOR_VARIABLE_, 16, true, false
+468 : _POP_
+469 : _DEREFERENCE_, 16, false, true
+470 : _PUSH_, "Ljava/lang/String;"
+471 : _REGEXP_, "jstring"
+472 : _SUB_FOR_VARIABLE_, 16, true, false
+473 : _POP_
+474 : _DEREFERENCE_, 16, false, true
+475 : _PUSH_, "Ljava/lang/String;"
+476 : _REGEXP_, "jobject"
+477 : _SUB_FOR_VARIABLE_, 16, true, false
+478 : _POP_
+479 : _DEREFERENCE_, 17, false, true
+480 : _IFFALSE_, elseblock_3
+481 : _DEREFERENCE_, 16, false, true
+482 : _PUSH_, "["
+483 : _CONCAT_
+484 : _ASSIGN_, 16, true
+485 : _POP_
+486 : [elseblock_3] : _DEREFERENCE_, 16, false, true
+487 : _SET_RETURN_RESULT_
+488 : _GOTO_, return_address for convertJNIToSignatureType_0
+489 : [return_address for convertJNIToSignatureType_0] : _RETURN_FROM_FUNCTION_
+490 : _FUNCTION_, "convertCToJNIType", 1
+491 : [function: convertCToJNIType_0] : _DEREFERENCE_, 0, false, false
+492 : _ASSIGN_, 18, true
+493 : _POP_
+494 : _DEREFERENCE_, 18, false, true
+495 : _PUSH_, ""
+496 : _REGEXP_, "const"
+497 : _SUB_FOR_VARIABLE_, 18, true, true
+498 : _POP_
+499 : _DEREFERENCE_, 18, false, true
+500 : _PUSH_, "int"
+501 : _REGEXP_, "unsigned int"
+502 : _SUB_FOR_VARIABLE_, 18, true, false
+503 : _POP_
+504 : _DEREFERENCE_, 18, false, true
+505 : _PUSH_, "short"
+506 : _REGEXP_, "unsigned short"
+507 : _SUB_FOR_VARIABLE_, 18, true, false
+508 : _POP_
+509 : _DEREFERENCE_, 18, false, true
+510 : _PUSH_, "* "
+511 : _REGEXP_, "[ \t]+\*"
+512 : _SUB_FOR_VARIABLE_, 18, true, true
+513 : _POP_
+514 : _THIS_
+515 : _DEREFERENCE_, 18, false, true
+516 : _CALL_FUNCTION_, function: trim_0, "trim", 1, 1
+517 : _ASSIGN_, 18, true
+518 : _POP_
+519 : _PUSH_, 0
+520 : _ASSIGN_, 19, true
+521 : _POP_
+522 : _DEREFERENCE_, 18, false, true
+523 : _PUSH_, "jstring"
+524 : _REGEXP_, "^char\*"
+525 : _SUB_FOR_VARIABLE_, 18, true, false
+526 : _PLUS_EQ_, 19, true
+527 : _POP_
+528 : _PUSH_, 0
+529 : _ASSIGN_, 20, true
+530 : _POP_
+531 : _DEREFERENCE_, 18, false, true
+532 : _PUSH_, "jboolean"
+533 : _REGEXP_, "bool"
+534 : _SUB_FOR_VARIABLE_, 18, true, false
+535 : _PLUS_EQ_, 20, true
+536 : _POP_
+537 : _DEREFERENCE_, 18, false, true
+538 : _PUSH_, "jbyte"
+539 : _REGEXP_, "byte"
+540 : _SUB_FOR_VARIABLE_, 18, true, false
+541 : _PLUS_EQ_, 20, true
+542 : _POP_
+543 : _DEREFERENCE_, 18, false, true
+544 : _PUSH_, "jbyte"
+545 : _REGEXP_, "unsigned char"
+546 : _SUB_FOR_VARIABLE_, 18, true, false
+547 : _PLUS_EQ_, 20, true
+548 : _POP_
+549 : _DEREFERENCE_, 18, false, true
+550 : _PUSH_, "jchar"
+551 : _REGEXP_, "^char"
+552 : _SUB_FOR_VARIABLE_, 18, true, false
+553 : _PLUS_EQ_, 20, true
+554 : _POP_
+555 : _DEREFERENCE_, 18, false, true
+556 : _PUSH_, "jshort"
+557 : _REGEXP_, "short"
+558 : _SUB_FOR_VARIABLE_, 18, true, false
+559 : _PLUS_EQ_, 20, true
+560 : _POP_
+561 : _DEREFERENCE_, 18, false, true
+562 : _PUSH_, "jint"
+563 : _REGEXP_, "int"
+564 : _SUB_FOR_VARIABLE_, 18, true, false
+565 : _PLUS_EQ_, 20, true
+566 : _POP_
+567 : _DEREFERENCE_, 18, false, true
+568 : _PUSH_, "jfloat"
+569 : _REGEXP_, "float"
+570 : _SUB_FOR_VARIABLE_, 18, true, false
+571 : _PLUS_EQ_, 20, true
+572 : _POP_
+573 : _DEREFERENCE_, 18, false, true
+574 : _PUSH_, "[]"
+575 : _REGEXP_, "\*"
+576 : _SUB_FOR_VARIABLE_, 18, true, true
+577 : _POP_
+578 : _DEREFERENCE_, 18, false, true
+579 : _PUSH_, "[]"
+580 : _REGEXP_, "\[[^\]]*\]"
+581 : _SUB_FOR_VARIABLE_, 18, true, true
+582 : _ASSIGN_, 21, true
+583 : _POP_
+584 : _DEREFERENCE_, 18, false, true
+585 : _PUSH_, "Array"
+586 : _REGEXP_, "\[\]"
+587 : _SUB_FOR_VARIABLE_, 18, true, true
+588 : _ASSIGN_, 21, true
+589 : _POP_
+590 : _DEREFERENCE_, 18, false, true
+591 : _PUSH_, "jobjectArray"
+592 : _REGEXP_, "jstringArray"
+593 : _SUB_FOR_VARIABLE_, 18, true, false
+594 : _POP_
+595 : _THIS_
+596 : _DEREFERENCE_, 18, false, true
+597 : _CALL_FUNCTION_, function: noSpaces_0, "noSpaces", 1, 1
+598 : _ASSIGN_, 18, true
+599 : _POP_
+600 : _DEREFERENCE_, 18, false, true
+601 : _SET_RETURN_RESULT_
+602 : _GOTO_, return_address for convertCToJNIType_0
+603 : [return_address for convertCToJNIType_0] : _RETURN_FROM_FUNCTION_
+604 : _FUNCTION_, "convertJNIToJavaType", 1
+605 : [function: convertJNIToJavaType_0] : _DEREFERENCE_, 0, false, false
+606 : _ASSIGN_, 22, true
+607 : _POP_
+608 : _DEREFERENCE_, 22, false, true
+609 : _PUSH_, "[]"
+610 : _REGEXP_, "Array"
+611 : _SUB_FOR_VARIABLE_, 22, true, false
+612 : _POP_
+613 : _DEREFERENCE_, 22, false, true
+614 : _PUSH_, "void"
+615 : _REGEXP_, "void"
+616 : _SUB_FOR_VARIABLE_, 22, true, false
+617 : _POP_
+618 : _DEREFERENCE_, 22, false, true
+619 : _PUSH_, "boolean"
+620 : _REGEXP_, "jboolean"
+621 : _SUB_FOR_VARIABLE_, 22, true, false
+622 : _POP_
+623 : _DEREFERENCE_, 22, false, true
+624 : _PUSH_, "float"
+625 : _REGEXP_, "jfloat"
+626 : _SUB_FOR_VARIABLE_, 22, true, false
+627 : _POP_
+628 : _DEREFERENCE_, 22, false, true
+629 : _PUSH_, "byte"
+630 : _REGEXP_, "jbyte"
+631 : _SUB_FOR_VARIABLE_, 22, true, false
+632 : _POP_
+633 : _DEREFERENCE_, 22, false, true
+634 : _PUSH_, "char"
+635 : _REGEXP_, "jchar"
+636 : _SUB_FOR_VARIABLE_, 22, true, false
+637 : _POP_
+638 : _DEREFERENCE_, 22, false, true
+639 : _PUSH_, "double"
+640 : _REGEXP_, "jdouble"
+641 : _SUB_FOR_VARIABLE_, 22, true, false
+642 : _POP_
+643 : _DEREFERENCE_, 22, false, true
+644 : _PUSH_, "int"
+645 : _REGEXP_, "jint"
+646 : _SUB_FOR_VARIABLE_, 22, true, false
+647 : _POP_
+648 : _DEREFERENCE_, 22, false, true
+649 : _PUSH_, "long"
+650 : _REGEXP_, "jlong"
+651 : _SUB_FOR_VARIABLE_, 22, true, false
+652 : _POP_
+653 : _DEREFERENCE_, 22, false, true
+654 : _PUSH_, "short"
+655 : _REGEXP_, "jshort"
+656 : _SUB_FOR_VARIABLE_, 22, true, false
+657 : _POP_
+658 : _DEREFERENCE_, 22, false, true
+659 : _PUSH_, "String"
+660 : _REGEXP_, "jstring"
+661 : _SUB_FOR_VARIABLE_, 22, true, false
+662 : _POP_
+663 : _DEREFERENCE_, 22, false, true
+664 : _PUSH_, "String"
+665 : _REGEXP_, "jobject"
+666 : _SUB_FOR_VARIABLE_, 22, true, false
+667 : _POP_
+668 : _DEREFERENCE_, 22, false, true
+669 : _SET_RETURN_RESULT_
+670 : _GOTO_, return_address for convertJNIToJavaType_0
+671 : [return_address for convertJNIToJavaType_0] : _RETURN_FROM_FUNCTION_
+672 : _FUNCTION_, "convertJavaBuiltinTypeToClass", 1
+673 : [function: convertJavaBuiltinTypeToClass_0] : _DEREFERENCE_, 0, false, false
+674 : _ASSIGN_, 23, true
+675 : _POP_
+676 : _DEREFERENCE_, 23, false, true
+677 : _PUSH_, "Integer"
+678 : _REGEXP_, "int"
+679 : _SUB_FOR_VARIABLE_, 23, true, false
+680 : _POP_
+681 : _DEREFERENCE_, 23, false, true
+682 : _PUSH_, "Float"
+683 : _REGEXP_, "float"
+684 : _SUB_FOR_VARIABLE_, 23, true, false
+685 : _POP_
+686 : _DEREFERENCE_, 23, false, true
+687 : _PUSH_, "Boolean"
+688 : _REGEXP_, "boolean"
+689 : _SUB_FOR_VARIABLE_, 23, true, false
+690 : _POP_
+691 : _DEREFERENCE_, 23, false, true
+692 : _PUSH_, "Byte"
+693 : _REGEXP_, "byte"
+694 : _SUB_FOR_VARIABLE_, 23, true, false
+695 : _POP_
+696 : _DEREFERENCE_, 23, false, true
+697 : _PUSH_, "Character"
+698 : _REGEXP_, "char"
+699 : _SUB_FOR_VARIABLE_, 23, true, false
+700 : _POP_
+701 : _DEREFERENCE_, 23, false, true
+702 : _PUSH_, "Double"
+703 : _REGEXP_, "double"
+704 : _SUB_FOR_VARIABLE_, 23, true, false
+705 : _POP_
+706 : _DEREFERENCE_, 23, false, true
+707 : _PUSH_, "Float"
+708 : _REGEXP_, "float"
+709 : _SUB_FOR_VARIABLE_, 23, true, false
+710 : _POP_
+711 : _DEREFERENCE_, 23, false, true
+712 : _PUSH_, "Integer"
+713 : _REGEXP_, "int"
+714 : _SUB_FOR_VARIABLE_, 23, true, false
+715 : _POP_
+716 : _DEREFERENCE_, 23, false, true
+717 : _PUSH_, "Long"
+718 : _REGEXP_, "long"
+719 : _SUB_FOR_VARIABLE_, 23, true, false
+720 : _POP_
+721 : _DEREFERENCE_, 23, false, true
+722 : _PUSH_, "Short"
+723 : _REGEXP_, "short"
+724 : _SUB_FOR_VARIABLE_, 23, true, false
+725 : _POP_
+726 : _DEREFERENCE_, 23, false, true
+727 : _SET_RETURN_RESULT_
+728 : _GOTO_, return_address for convertJavaBuiltinTypeToClass_0
+729 : [return_address for convertJavaBuiltinTypeToClass_0] : _RETURN_FROM_FUNCTION_
+730 : _FUNCTION_, "convertCToJNAType", 1
+731 : [function: convertCToJNAType_0] : _THIS_
+732 : _DEREFERENCE_, 0, false, false
+733 : _CALL_FUNCTION_, function: trim_0, "trim", 1, 1
+734 : _ASSIGN_, 24, true
+735 : _POP_
+736 : _DEREFERENCE_, 24, false, true
+737 : _PUSH_, ""
+738 : _REGEXP_, "const"
+739 : _SUB_FOR_VARIABLE_, 24, true, false
+740 : _POP_
+741 : _DEREFERENCE_, 24, false, true
+742 : _PUSH_, "int"
+743 : _REGEXP_, "unsigned int"
+744 : _SUB_FOR_VARIABLE_, 24, true, false
+745 : _POP_
+746 : _DEREFERENCE_, 24, false, true
+747 : _PUSH_, "short"
+748 : _REGEXP_, "unsigned short"
+749 : _SUB_FOR_VARIABLE_, 24, true, false
+750 : _POP_
+751 : _DEREFERENCE_, 24, false, true
+752 : _PUSH_, "* "
+753 : _REGEXP_, "[ \t]+\*"
+754 : _SUB_FOR_VARIABLE_, 24, true, true
+755 : _POP_
+756 : _PUSH_, 0
+757 : _ASSIGN_, 19, true
+758 : _POP_
+759 : _DEREFERENCE_, 24, false, true
+760 : _PUSH_, "Pointer"
+761 : _REGEXP_, "char\*\*"
+762 : _SUB_FOR_VARIABLE_, 24, true, false
+763 : _PLUS_EQ_, 19, true
+764 : _POP_
+765 : _DEREFERENCE_, 24, false, true
+766 : _PUSH_, "String"
+767 : _REGEXP_, "^char\*( const)?"
+768 : _SUB_FOR_VARIABLE_, 24, true, false
+769 : _PLUS_EQ_, 19, true
+770 : _POP_
+771 : _DEREFERENCE_, 24, false, true
+772 : _PUSH_, "AICallback"
+773 : _REGEXP_, "struct SSkirmishAICallback(\*)?"
+774 : _SUB_FOR_VARIABLE_, 24, true, false
+775 : _PLUS_EQ_, 19, true
+776 : _POP_
+777 : _DEREFERENCE_, 24, false, true
+778 : _PUSH_, "Structure"
+779 : _REGEXP_, "struct [0-9a-zA-Z_]*"
+780 : _SUB_FOR_VARIABLE_, 24, true, false
+781 : _PLUS_EQ_, 19, true
+782 : _POP_
+783 : _PUSH_, 0
+784 : _ASSIGN_, 20, true
+785 : _POP_
+786 : _DEREFERENCE_, 24, false, true
+787 : _PUSH_, "boolean"
+788 : _REGEXP_, "bool"
+789 : _SUB_FOR_VARIABLE_, 24, true, false
+790 : _PLUS_EQ_, 20, true
+791 : _POP_
+792 : _DEREFERENCE_, 24, false, true
+793 : _PUSH_, "byte"
+794 : _REGEXP_, "(unsigned )?char"
+795 : _SUB_FOR_VARIABLE_, 24, true, false
+796 : _PLUS_EQ_, 20, true
+797 : _POP_
+798 : _DEREFERENCE_, 24, false, true
+799 : _PUSH_, "short"
+800 : _REGEXP_, "short"
+801 : _SUB_FOR_VARIABLE_, 24, true, false
+802 : _PLUS_EQ_, 20, true
+803 : _POP_
+804 : _DEREFERENCE_, 24, false, true
+805 : _PUSH_, "int"
+806 : _REGEXP_, "int"
+807 : _SUB_FOR_VARIABLE_, 24, true, false
+808 : _PLUS_EQ_, 20, true
+809 : _POP_
+810 : _DEREFERENCE_, 24, false, true
+811 : _PUSH_, "float"
+812 : _REGEXP_, "float"
+813 : _SUB_FOR_VARIABLE_, 24, true, false
+814 : _PLUS_EQ_, 20, true
+815 : _POP_
+816 : _DEREFERENCE_, 24, false, true
+817 : _PUSH_, "double"
+818 : _REGEXP_, "double"
+819 : _SUB_FOR_VARIABLE_, 24, true, false
+820 : _PLUS_EQ_, 20, true
+821 : _POP_
+822 : _PUSH_, 0
+823 : _ASSIGN_, 25, true
+824 : _POP_
+825 : _PUSH_, 0
+826 : _DEREFERENCE_, 19, false, true
+827 : _CMP_GT_
+828 : _NOT_
+829 : _DUP_
+830 : _IFFALSE_, end_1
+831 : _POP_
+832 : _PUSH_, 0
+833 : _DEREFERENCE_, 20, false, true
+834 : _CMP_GT_
+835 : _NOT_
+836 : [end_1] : _TO_NUMBER_
+837 : _IFFALSE_, elseblock_4
+838 : _DEREFERENCE_, 24, false, true
+839 : _PUSH_, "Pointer"
+840 : _REGEXP_, ".*\*"
+841 : _SUB_FOR_VARIABLE_, 24, true, false
+842 : _PLUS_EQ_, 25, true
+843 : _POP_
+844 : [elseblock_4] : _DEREFERENCE_, 24, false, true
+845 : _PUSH_, "[]"
+846 : _REGEXP_, "\*"
+847 : _SUB_FOR_VARIABLE_, 24, true, true
+848 : _POP_
+849 : _DEREFERENCE_, 24, false, true
+850 : _PUSH_, "[]"
+851 : _REGEXP_, "\[[^\]]*\]"
+852 : _SUB_FOR_VARIABLE_, 24, true, true
+853 : _ASSIGN_, 21, true
+854 : _POP_
+855 : _THIS_
+856 : _DEREFERENCE_, 24, false, true
+857 : _CALL_FUNCTION_, function: noSpaces_0, "noSpaces", 1, 1
+858 : _ASSIGN_, 24, true
+859 : _POP_
+860 : _DEREFERENCE_, 24, false, true
+861 : _SET_RETURN_RESULT_
+862 : _GOTO_, return_address for convertCToJNAType_0
+863 : [return_address for convertCToJNAType_0] : _RETURN_FROM_FUNCTION_
+864 : _FUNCTION_, "convertCToCppType", 1
+865 : [function: convertCToCppType_0] : _THIS_
+866 : _DEREFERENCE_, 0, false, false
+867 : _CALL_FUNCTION_, function: trim_0, "trim", 1, 1
+868 : _ASSIGN_, 26, true
+869 : _POP_
+870 : _DEREFERENCE_, 26, false, true
+871 : _PUSH_, "std::string"
+872 : _REGEXP_, "char\*( const)?"
+873 : _SUB_FOR_VARIABLE_, 26, true, false
+874 : _POP_
+875 : _DEREFERENCE_, 26, false, true
+876 : _SET_RETURN_RESULT_
+877 : _GOTO_, return_address for convertCToCppType_0
+878 : [return_address for convertCToCppType_0] : _RETURN_FROM_FUNCTION_
+879 : _FUNCTION_, "isInsideDoc", 0
+880 : [function: isInsideDoc_0] : _DEREFERENCE_, 27, false, true
+881 : _SET_RETURN_RESULT_
+882 : _GOTO_, return_address for isInsideDoc_0
+883 : [return_address for isInsideDoc_0] : _RETURN_FROM_FUNCTION_
+884 : _FUNCTION_, "hasStoredDoc", 0
+885 : [function: hasStoredDoc_0] : _PUSH_, 0
+886 : _DEREFERENCE_, 28, false, true
+887 : _CMP_GT_
+888 : _SET_RETURN_RESULT_
+889 : _GOTO_, return_address for hasStoredDoc_0
+890 : [return_address for hasStoredDoc_0] : _RETURN_FROM_FUNCTION_
+891 : _FUNCTION_, "refineTextOfDocLine", 1
+892 : [function: refineTextOfDocLine_0] : _DEREFERENCE_, 0, false, false
+893 : _ASSIGN_, 29, true
+894 : _POP_
+895 : _DEREFERENCE_, 30, false, true
+896 : _IFFALSE_, elseblock_5
+897 : _DEREFERENCE_, 29, false, true
+898 : _PUSH_, ""
+899 : _REGEXP_, "@brief[ \t]*"
+900 : _SUB_FOR_VARIABLE_, 29, true, false
+901 : _POP_
+902 : [elseblock_5] : _DEREFERENCE_, 29, false, true
+903 : _SET_RETURN_RESULT_
+904 : _GOTO_, return_address for refineTextOfDocLine_0
+905 : [return_address for refineTextOfDocLine_0] : _RETURN_FROM_FUNCTION_
+906 : _FUNCTION_, "printStoredDoc", 1
+907 : [function: printStoredDoc_0] : _THIS_
+908 : _CALL_FUNCTION_, function: hasStoredDoc_0, "hasStoredDoc", 0, 0
+909 : _IFFALSE_, elseblock_6
+910 : _PUSH_, "/**"
+911 : _DEREFERENCE_, 0, false, false
+912 : _CONCAT_
+913 : _PRINT_, 1
+914 : _PUSH_, 0
+915 : _ASSIGN_, 31, true
+916 : _POP_
+917 : [loop_4] : _DEREFERENCE_, 28, false, true
+918 : _DEREFERENCE_, 31, false, true
+919 : _CMP_LT_
+920 : _IFFALSE_, break_address_4
+921 : _DEREFERENCE_, 31, false, true
+922 : _DEREFERENCE_, 33, true, true
+923 : _DEREF_ARRAY_
+924 : _ASSIGN_, 32, true
+925 : _POP_
+926 : _DEREFERENCE_, 32, false, true
+927 : _PUSH_, " * "
+928 : _CONCAT_
+929 : _DEREFERENCE_, 0, false, false
+930 : _CONCAT_
+931 : _PRINT_, 1
+932 : [continue_address_3] : _DEREFERENCE_, 31, false, true
+933 : _INC_, 31, true
+934 : _POP_
+935 : _GOTO_, loop_4
+936 : [break_address_4] : _PUSH_, " */"
+937 : _DEREFERENCE_, 0, false, false
+938 : _CONCAT_
+939 : _PRINT_, 1
+940 : [return_address for printStoredDoc_0] : _RETURN_FROM_FUNCTION_
+941 : _FUNCTION_, "storeDocLines", 2
+942 : [function: storeDocLines_0] : _DEREFERENCE_, 28, false, true
+943 : _DEREFERENCE_, 1, false, false
+944 : _PUSH_, "*"
+945 : _APPLY_SUBSEP_, 2
+946 : _ASSIGN_ARRAY_, 0, false
+947 : _POP_
+948 : _PUSH_, 0
+949 : _ASSIGN_, 31, true
+950 : _POP_
+951 : [loop_5] : _DEREFERENCE_, 28, false, true
+952 : _DEREFERENCE_, 31, false, true
+953 : _CMP_LT_
+954 : _IFFALSE_, break_address_5
+955 : _THIS_
+956 : _DEREFERENCE_, 31, false, true
+957 : _DEREFERENCE_, 33, true, true
+958 : _DEREF_ARRAY_
+959 : _CALL_FUNCTION_, function: refineTextOfDocLine_0, "refineTextOfDocLine", 1, 1
+960 : _DEREFERENCE_, 1, false, false
+961 : _DEREFERENCE_, 31, false, true
+962 : _APPLY_SUBSEP_, 2
+963 : _ASSIGN_ARRAY_, 0, false
+964 : _POP_
+965 : [continue_address_4] : _DEREFERENCE_, 31, false, true
+966 : _INC_, 31, true
+967 : _POP_
+968 : _GOTO_, loop_5
+969 : [break_address_5] : _PUSH_, 0
+970 : _ASSIGN_, 28, true
+971 : _POP_
+972 : [return_address for storeDocLines_0] : _RETURN_FROM_FUNCTION_
+973 : _FUNCTION_, "printFunctionComment_Common", 4
+974 : [function: printFunctionComment_Common_0] : _DEREFERENCE_, 2, false, false
+975 : _PUSH_, "*"
+976 : _APPLY_SUBSEP_, 2
+977 : _DEREFERENCE_, 1, true, false
+978 : _DEREF_ARRAY_
+979 : _ASSIGN_, 34, true
+980 : _POP_
+981 : _PUSH_, 0
+982 : _DEREFERENCE_, 34, false, true
+983 : _CMP_GT_
+984 : _IFFALSE_, elseblock_7
+985 : _PUSH_, "/**"
+986 : _DEREFERENCE_, 3, false, false
+987 : _CONCAT_
+988 : _DEREFERENCE_, 0, false, false
+989 : _PRINT_TO_FILE_, 1, true
+990 : _PUSH_, 0
+991 : _ASSIGN_, 31, true
+992 : _POP_
+993 : [loop_6] : _DEREFERENCE_, 34, false, true
+994 : _DEREFERENCE_, 31, false, true
+995 : _CMP_LT_
+996 : _IFFALSE_, break_address_6
+997 : _DEREFERENCE_, 2, false, false
+998 : _DEREFERENCE_, 31, false, true
+999 : _APPLY_SUBSEP_, 2
+1000 : _DEREFERENCE_, 1, true, false
+1001 : _DEREF_ARRAY_
+1002 : _ASSIGN_, 32, true
+1003 : _POP_
+1004 : _DEREFERENCE_, 32, false, true
+1005 : _PUSH_, " * "
+1006 : _CONCAT_
+1007 : _DEREFERENCE_, 3, false, false
+1008 : _CONCAT_
+1009 : _DEREFERENCE_, 0, false, false
+1010 : _PRINT_TO_FILE_, 1, true
+1011 : [continue_address_5] : _DEREFERENCE_, 31, false, true
+1012 : _INC_, 31, true
+1013 : _POP_
+1014 : _GOTO_, loop_6
+1015 : [break_address_6] : _PUSH_, " */"
+1016 : _DEREFERENCE_, 3, false, false
+1017 : _CONCAT_
+1018 : _DEREFERENCE_, 0, false, false
+1019 : _PRINT_TO_FILE_, 1, true
+1020 : [return_address for printFunctionComment_Common_0] : _RETURN_FROM_FUNCTION_
+1021 : _FUNCTION_, "getFunctionComment_Common", 2
+1022 : [function: getFunctionComment_Common_0] : _PUSH_, ""
+1023 : _ASSIGN_, 35, true
+1024 : _POP_
+1025 : _DEREFERENCE_, 1, false, false
+1026 : _PUSH_, "*"
+1027 : _APPLY_SUBSEP_, 2
+1028 : _DEREFERENCE_, 0, true, false
+1029 : _DEREF_ARRAY_
+1030 : _ASSIGN_, 34, true
+1031 : _POP_
+1032 : _PUSH_, 0
+1033 : _DEREFERENCE_, 34, false, true
+1034 : _CMP_GT_
+1035 : _IFFALSE_, elseblock_8
+1036 : _PUSH_, 0
+1037 : _ASSIGN_, 31, true
+1038 : _POP_
+1039 : [loop_7] : _DEREFERENCE_, 34, false, true
+1040 : _DEREFERENCE_, 31, false, true
+1041 : _CMP_LT_
+1042 : _IFFALSE_, break_address_7
+1043 : _DEREFERENCE_, 1, false, false
+1044 : _DEREFERENCE_, 31, false, true
+1045 : _APPLY_SUBSEP_, 2
+1046 : _DEREFERENCE_, 0, true, false
+1047 : _DEREF_ARRAY_
+1048 : _ASSIGN_, 32, true
+1049 : _POP_
+1050 : _DEREFERENCE_, 32, false, true
+1051 : _PUSH_, "
+"
+1052 : _CONCAT_
+1053 : _DEREFERENCE_, 35, false, true
+1054 : _CONCAT_
+1055 : _ASSIGN_, 35, true
+1056 : _POP_
+1057 : [continue_address_6] : _DEREFERENCE_, 31, false, true
+1058 : _INC_, 31, true
+1059 : _POP_
+1060 : _GOTO_, loop_7
+1061 : [elseblock_8] : _DEREFERENCE_, 35, false, true
+1062 : _SET_RETURN_RESULT_
+1063 : _GOTO_, return_address for getFunctionComment_Common_0
+1064 : [return_address for getFunctionComment_Common_0] : _RETURN_FROM_FUNCTION_
+1065 : _FUNCTION_, "doWrapp", 1
+1066 : [function: doWrapp_0] : _DEREFERENCE_, 0, false, false
+1067 : _DEREFERENCE_, 46, true, true
+1068 : _DEREF_ARRAY_
+1069 : _ASSIGN_, 45, true
+1070 : _POP_
+1071 : _PUSH_, 1
+1072 : _ASSIGN_, 47, true
+1073 : _POP_
+1074 : _DEREFERENCE_, 0, false, false
+1075 : _DEREFERENCE_, 49, true, true
+1076 : _DEREF_ARRAY_
+1077 : _ASSIGN_, 48, true
+1078 : _POP_
+1079 : _DEREFERENCE_, 47, false, true
+1080 : _IFFALSE_, elseblock_9
+1081 : _DEREFERENCE_, 0, false, false
+1082 : _DEREFERENCE_, 51, true, true
+1083 : _DEREF_ARRAY_
+1084 : _ASSIGN_, 50, true
+1085 : _POP_
+1086 : _REGEXP_, "ARRAY:"
+1087 : _DEREFERENCE_, 50, false, true
+1088 : _MATCH_
+1089 : _IFFALSE_, elseblock_10
+1090 : [elseblock_10] : _REGEXP_, "MAP:"
+1091 : _DEREFERENCE_, 50, false, true
+1092 : _MATCH_
+1093 : _IFFALSE_, elseblock_11
+1094 : [elseblock_11] : _PUSH_, "File_"
+1095 : _DEREFERENCE_, 43, false, true
+1096 : _CONCAT_
+1097 : _PUSH_, "^"
+1098 : _CONCAT_
+1099 : _DEREFERENCE_, 48, false, true
+1100 : _MATCH_
+1101 : _IFFALSE_, elseblock_12
+1102 : _PUSH_, 0
+1103 : _ASSIGN_, 47, true
+1104 : _POP_
+1105 : [elseblock_12] : _PUSH_, "Engine_handleCommand"
+1106 : _DEREFERENCE_, 48, false, true
+1107 : _CMP_EQ_
+1108 : _IFFALSE_, elseblock_13
+1109 : _PUSH_, 0
+1110 : _ASSIGN_, 47, true
+1111 : _POP_
+1112 : [elseblock_13] : _GOTO_, end_2
+1113 : [elseblock_9] : _DEREFERENCE_, 48, false, true
+1114 : _PUSH_, "Java-AIInterface: NOTE: native level: Callback: intentionally not wrapped: "
+1115 : _CONCAT_
+1116 : _PRINT_, 1
+1117 : [end_2] : _DEREFERENCE_, 47, false, true
+1118 : _SET_RETURN_RESULT_
+1119 : _GOTO_, return_address for doWrapp_0
+1120 : [return_address for doWrapp_0] : _RETURN_FROM_FUNCTION_
+1121 : _FUNCTION_, "createNativeFileName", 2
+1122 : [function: createNativeFileName_0] : _DEREFERENCE_, 0, false, false
+1123 : _PUSH_, "/"
+1124 : _CONCAT_
+1125 : _DEREFERENCE_, 41, false, true
+1126 : _CONCAT_
+1127 : _ASSIGN_, 52, true
+1128 : _POP_
+1129 : _DEREFERENCE_, 1, false, false
+1130 : _IFFALSE_, elseblock_14
+1131 : _PUSH_, ".h"
+1132 : _DEREFERENCE_, 52, false, true
+1133 : _CONCAT_
+1134 : _ASSIGN_, 52, true
+1135 : _POP_
+1136 : _GOTO_, end_3
+1137 : [elseblock_14] : _PUSH_, ".c"
+1138 : _DEREFERENCE_, 52, false, true
+1139 : _CONCAT_
+1140 : _ASSIGN_, 52, true
+1141 : _POP_
+1142 : [end_3] : _DEREFERENCE_, 52, false, true
+1143 : _SET_RETURN_RESULT_
+1144 : _GOTO_, return_address for createNativeFileName_0
+1145 : [return_address for createNativeFileName_0] : _RETURN_FROM_FUNCTION_
+1146 : _FUNCTION_, "printNativeFP2F", 0
+1147 : [function: printNativeFP2F_0] : _THIS_
+1148 : _PUSH_, 1
+1149 : _DEREFERENCE_, 42, false, true
+1150 : _CALL_FUNCTION_, function: createNativeFileName_0, "createNativeFileName", 2, 2
+1151 : _ASSIGN_, 53, true
+1152 : _POP_
+1153 : _THIS_
+1154 : _PUSH_, 0
+1155 : _DEREFERENCE_, 42, false, true
+1156 : _CALL_FUNCTION_, function: createNativeFileName_0, "createNativeFileName", 2, 2
+1157 : _ASSIGN_, 54, true
+1158 : _POP_
+1159 : _THIS_
+1160 : _DEREFERENCE_, 53, false, true
+1161 : _CALL_FUNCTION_, function: printCommentsHeader_0, "printCommentsHeader", 1, 1
+1162 : _POP_
+1163 : _THIS_
+1164 : _DEREFERENCE_, 54, false, true
+1165 : _CALL_FUNCTION_, function: printCommentsHeader_0, "printCommentsHeader", 1, 1
+1166 : _POP_
+1167 : _PUSH_, ""
+1168 : _DEREFERENCE_, 53, false, true
+1169 : _PRINT_TO_FILE_, 1, true
+1170 : _PUSH_, "#ifndef __CALLBACK_FUNCTION_POINTER_BRIDGE_H"
+1171 : _DEREFERENCE_, 53, false, true
+1172 : _PRINT_TO_FILE_, 1, true
+1173 : _PUSH_, "#define __CALLBACK_FUNCTION_POINTER_BRIDGE_H"
+1174 : _DEREFERENCE_, 53, false, true
+1175 : _PRINT_TO_FILE_, 1, true
+1176 : _PUSH_, ""
+1177 : _DEREFERENCE_, 53, false, true
+1178 : _PRINT_TO_FILE_, 1, true
+1179 : _PUSH_, "#include "ExternalAI/Interface/aidefines.h""
+1180 : _DEREFERENCE_, 53, false, true
+1181 : _PRINT_TO_FILE_, 1, true
+1182 : _PUSH_, ""
+1183 : _DEREFERENCE_, 53, false, true
+1184 : _PRINT_TO_FILE_, 1, true
+1185 : _PUSH_, "#include <stdlib.h>  // size_t"
+1186 : _DEREFERENCE_, 53, false, true
+1187 : _PRINT_TO_FILE_, 1, true
+1188 : _PUSH_, "#include <stdbool.h> // bool, true, false"
+1189 : _DEREFERENCE_, 53, false, true
+1190 : _PRINT_TO_FILE_, 1, true
+1191 : _PUSH_, ""
+1192 : _DEREFERENCE_, 53, false, true
+1193 : _PRINT_TO_FILE_, 1, true
+1194 : _PUSH_, "struct SSkirmishAICallback;"
+1195 : _DEREFERENCE_, 53, false, true
+1196 : _PRINT_TO_FILE_, 1, true
+1197 : _PUSH_, ""
+1198 : _DEREFERENCE_, 53, false, true
+1199 : _PRINT_TO_FILE_, 1, true
+1200 : _PUSH_, "#ifdef __cplusplus"
+1201 : _DEREFERENCE_, 53, false, true
+1202 : _PRINT_TO_FILE_, 1, true
+1203 : _PUSH_, "extern "C" {"
+1204 : _DEREFERENCE_, 53, false, true
+1205 : _PRINT_TO_FILE_, 1, true
+1206 : _PUSH_, "#endif"
+1207 : _DEREFERENCE_, 53, false, true
+1208 : _PRINT_TO_FILE_, 1, true
+1209 : _PUSH_, ""
+1210 : _DEREFERENCE_, 53, false, true
+1211 : _PRINT_TO_FILE_, 1, true
+1212 : _PUSH_, "void funcPntBrdg_addCallback(const size_t skirmishAIId, const struct SSkirmishAICallback* clb);"
+1213 : _DEREFERENCE_, 53, false, true
+1214 : _PRINT_TO_FILE_, 1, true
+1215 : _PUSH_, "void funcPntBrdg_removeCallback(const size_t skirmishAIId);"
+1216 : _DEREFERENCE_, 53, false, true
+1217 : _PRINT_TO_FILE_, 1, true
+1218 : _PUSH_, ""
+1219 : _DEREFERENCE_, 53, false, true
+1220 : _PRINT_TO_FILE_, 1, true
+1221 : _PUSH_, ""
+1222 : _DEREFERENCE_, 54, false, true
+1223 : _PRINT_TO_FILE_, 1, true
+1224 : _PUSH_, ".h""
+1225 : _DEREFERENCE_, 42, false, true
+1226 : _CONCAT_
+1227 : _PUSH_, "#include ""
+1228 : _CONCAT_
+1229 : _DEREFERENCE_, 54, false, true
+1230 : _PRINT_TO_FILE_, 1, true
+1231 : _PUSH_, ""
+1232 : _DEREFERENCE_, 54, false, true
+1233 : _PRINT_TO_FILE_, 1, true
+1234 : _PUSH_, "#include "ExternalAI/Interface/SSkirmishAICallback.h""
+1235 : _DEREFERENCE_, 54, false, true
+1236 : _PRINT_TO_FILE_, 1, true
+1237 : _PUSH_, "#include "ExternalAI/Interface/AISCommands.h""
+1238 : _DEREFERENCE_, 54, false, true
+1239 : _PRINT_TO_FILE_, 1, true
+1240 : _PUSH_, ""
+1241 : _DEREFERENCE_, 54, false, true
+1242 : _PRINT_TO_FILE_, 1, true
+1243 : _PUSH_, ""
+1244 : _DEREFERENCE_, 54, false, true
+1245 : _PRINT_TO_FILE_, 1, true
+1246 : _PUSH_, "#define id_clb_sizeMax 8192"
+1247 : _DEREFERENCE_, 54, false, true
+1248 : _PRINT_TO_FILE_, 1, true
+1249 : _PUSH_, "static const struct SSkirmishAICallback* id_clb[id_clb_sizeMax];"
+1250 : _DEREFERENCE_, 54, false, true
+1251 : _PRINT_TO_FILE_, 1, true
+1252 : _PUSH_, ""
+1253 : _DEREFERENCE_, 54, false, true
+1254 : _PRINT_TO_FILE_, 1, true
+1255 : _PUSH_, "void funcPntBrdg_addCallback(const size_t skirmishAIId, const struct SSkirmishAICallback* clb) {"
+1256 : _DEREFERENCE_, 54, false, true
+1257 : _PRINT_TO_FILE_, 1, true
+1258 : _PUSH_, "	//assert(skirmishAIId < id_clb_sizeMax);"
+1259 : _DEREFERENCE_, 54, false, true
+1260 : _PRINT_TO_FILE_, 1, true
+1261 : _PUSH_, "	id_clb[skirmishAIId] = clb;"
+1262 : _DEREFERENCE_, 54, false, true
+1263 : _PRINT_TO_FILE_, 1, true
+1264 : _PUSH_, "}"
+1265 : _DEREFERENCE_, 54, false, true
+1266 : _PRINT_TO_FILE_, 1, true
+1267 : _PUSH_, "void funcPntBrdg_removeCallback(const size_t skirmishAIId) {"
+1268 : _DEREFERENCE_, 54, false, true
+1269 : _PRINT_TO_FILE_, 1, true
+1270 : _PUSH_, "	//assert(skirmishAIId < id_clb_sizeMax);"
+1271 : _DEREFERENCE_, 54, false, true
+1272 : _PRINT_TO_FILE_, 1, true
+1273 : _PUSH_, "	id_clb[skirmishAIId] = NULL;"
+1274 : _DEREFERENCE_, 54, false, true
+1275 : _PRINT_TO_FILE_, 1, true
+1276 : _PUSH_, "}"
+1277 : _DEREFERENCE_, 54, false, true
+1278 : _PRINT_TO_FILE_, 1, true
+1279 : _PUSH_, ""
+1280 : _DEREFERENCE_, 54, false, true
+1281 : _PRINT_TO_FILE_, 1, true
+1282 : _PUSH_, 0
+1283 : _ASSIGN_, 55, true
+1284 : _POP_
+1285 : [loop_8] : _DEREFERENCE_, 44, false, true
+1286 : _DEREFERENCE_, 55, false, true
+1287 : _CMP_LT_
+1288 : _IFFALSE_, break_address_8
+1289 : _DEREFERENCE_, 55, false, true
+1290 : _DEREFERENCE_, 49, true, true
+1291 : _DEREF_ARRAY_
+1292 : _ASSIGN_, 56, true
+1293 : _POP_
+1294 : _DEREFERENCE_, 55, false, true
+1295 : _DEREFERENCE_, 58, true, true
+1296 : _DEREF_ARRAY_
+1297 : _ASSIGN_, 57, true
+1298 : _POP_
+1299 : _DEREFERENCE_, 55, false, true
+1300 : _DEREFERENCE_, 46, true, true
+1301 : _DEREF_ARRAY_
+1302 : _ASSIGN_, 59, true
+1303 : _POP_
+1304 : _DEREFERENCE_, 59, false, true
+1305 : _PUSH_, "int _skirmishAIId"
+1306 : _REGEXP_, "int skirmishAIId"
+1307 : _SUB_FOR_VARIABLE_, 59, true, false
+1308 : _POP_
+1309 : _THIS_
+1310 : _DEREFERENCE_, 59, false, true
+1311 : _CALL_FUNCTION_, function: removeParamTypes_0, "removeParamTypes", 1, 1
+1312 : _ASSIGN_, 60, true
+1313 : _POP_
+1314 : _DEREFERENCE_, 55, false, true
+1315 : _DEREFERENCE_, 62, true, true
+1316 : _DEREF_ARRAY_
+1317 : _ASSIGN_, 61, true
+1318 : _POP_
+1319 : _THIS_
+1320 : _DEREFERENCE_, 55, false, true
+1321 : _CALL_FUNCTION_, function: doWrapp_0, "doWrapp", 1, 1
+1322 : _IFFALSE_, elseblock_15
+1323 : _THIS_
+1324 : _PUSH_, ""
+1325 : _DEREFERENCE_, 55, false, true
+1326 : _DEREFERENCE_, 63, true, true
+1327 : _DEREFERENCE_, 53, false, true
+1328 : _CALL_FUNCTION_, function: printFunctionComment_Common_0, "printFunctionComment_Common", 4, 4
+1329 : _POP_
+1330 : _DEREFERENCE_, 56, false, true
+1331 : _DEREFERENCE_, 43, false, true
+1332 : _CONCAT_
+1333 : _ASSIGN_, 64, true
+1334 : _POP_
+1335 : _PUSH_, ""
+1336 : _DEREFERENCE_, 61, false, true
+1337 : _CMP_EQ_
+1338 : _NOT_
+1339 : _IFFALSE_, elseblock_16
+1340 : _DEREFERENCE_, 61, false, true
+1341 : _PUSH_, " // "
+1342 : _CONCAT_
+1343 : _ASSIGN_, 61, true
+1344 : _POP_
+1345 : [elseblock_16] : _DEREFERENCE_, 61, false, true
+1346 : _PUSH_, ");"
+1347 : _CONCAT_
+1348 : _DEREFERENCE_, 59, false, true
+1349 : _CONCAT_
+1350 : _PUSH_, "("
+1351 : _CONCAT_
+1352 : _DEREFERENCE_, 64, false, true
+1353 : _CONCAT_
+1354 : _PUSH_, ") "
+1355 : _CONCAT_
+1356 : _DEREFERENCE_, 57, false, true
+1357 : _CONCAT_
+1358 : _PUSH_, "EXPORT("
+1359 : _CONCAT_
+1360 : _DEREFERENCE_, 53, false, true
+1361 : _PRINT_TO_FILE_, 1, true
+1362 : _PUSH_, ""
+1363 : _DEREFERENCE_, 53, false, true
+1364 : _PRINT_TO_FILE_, 1, true
+1365 : _PUSH_, ") {"
+1366 : _DEREFERENCE_, 59, false, true
+1367 : _CONCAT_
+1368 : _PUSH_, "("
+1369 : _CONCAT_
+1370 : _DEREFERENCE_, 64, false, true
+1371 : _CONCAT_
+1372 : _PUSH_, ") "
+1373 : _CONCAT_
+1374 : _DEREFERENCE_, 57, false, true
+1375 : _CONCAT_
+1376 : _PUSH_, "EXPORT("
+1377 : _CONCAT_
+1378 : _DEREFERENCE_, 54, false, true
+1379 : _PRINT_TO_FILE_, 1, true
+1380 : _DEREFERENCE_, 65, false, true
+1381 : _DEREFERENCE_, 54, false, true
+1382 : _PRINT_TO_FILE_, 1, true
+1383 : _DEREFERENCE_, 66, false, true
+1384 : _IFFALSE_, elseblock_17
+1385 : _PUSH_, ");"
+1386 : _DEREFERENCE_, 60, false, true
+1387 : _CONCAT_
+1388 : _PUSH_, "("
+1389 : _CONCAT_
+1390 : _DEREFERENCE_, 56, false, true
+1391 : _CONCAT_
+1392 : _PUSH_, " = id_clb[_skirmishAIId]->"
+1393 : _CONCAT_
+1394 : _DEREFERENCE_, 68, false, true
+1395 : _CONCAT_
+1396 : _PUSH_, " "
+1397 : _CONCAT_
+1398 : _DEREFERENCE_, 67, false, true
+1399 : _CONCAT_
+1400 : _PUSH_, "	"
+1401 : _CONCAT_
+1402 : _DEREFERENCE_, 54, false, true
+1403 : _PRINT_TO_FILE_, 1, true
+1404 : _DEREFERENCE_, 69, false, true
+1405 : _DEREFERENCE_, 54, false, true
+1406 : _PRINT_TO_FILE_, 1, true
+1407 : _GOTO_, end_4
+1408 : [elseblock_17] : _PUSH_, "return "
+1409 : _ASSIGN_, 70, true
+1410 : _POP_
+1411 : _PUSH_, "void"
+1412 : _DEREFERENCE_, 57, false, true
+1413 : _CMP_EQ_
+1414 : _IFFALSE_, elseblock_18
+1415 : _PUSH_, ""
+1416 : _ASSIGN_, 70, true
+1417 : _POP_
+1418 : [elseblock_18] : _PUSH_, ");"
+1419 : _DEREFERENCE_, 60, false, true
+1420 : _CONCAT_
+1421 : _PUSH_, "("
+1422 : _CONCAT_
+1423 : _DEREFERENCE_, 56, false, true
+1424 : _CONCAT_
+1425 : _PUSH_, "id_clb[_skirmishAIId]->"
+1426 : _CONCAT_
+1427 : _DEREFERENCE_, 70, false, true
+1428 : _CONCAT_
+1429 : _PUSH_, "	"
+1430 : _CONCAT_
+1431 : _DEREFERENCE_, 54, false, true
+1432 : _PRINT_TO_FILE_, 1, true
+1433 : [end_4] : _PUSH_, "}"
+1434 : _PUSH_, ""
+1435 : _CONCAT_
+1436 : _DEREFERENCE_, 54, false, true
+1437 : _PRINT_TO_FILE_, 1, true
+1438 : _GOTO_, end_5
+1439 : [elseblock_15] : _DEREFERENCE_, 56, false, true
+1440 : _PUSH_, "Note: The following function is intentionally not wrapped: "
+1441 : _CONCAT_
+1442 : _PRINT_, 1
+1443 : [continue_address_7] : _DEREFERENCE_, 55, false, true
+1444 : _INC_, 55, true
+1445 : _POP_
+1446 : _GOTO_, loop_8
+1447 : [break_address_8] : _PUSH_, ""
+1448 : _DEREFERENCE_, 53, false, true
+1449 : _PRINT_TO_FILE_, 1, true
+1450 : _PUSH_, ""
+1451 : _DEREFERENCE_, 54, false, true
+1452 : _PRINT_TO_FILE_, 1, true
+1453 : _DEREFERENCE_, 53, false, true
+1454 : _CLOSE_
+1455 : _POP_
+1456 : _DEREFERENCE_, 54, false, true
+1457 : _CLOSE_
+1458 : _POP_
+1459 : [return_address for printNativeFP2F_0] : _RETURN_FROM_FUNCTION_
+1460 : _FUNCTION_, "wrappFunction", 2
+1461 : [function: wrappFunction_0] : _PUSH_, 1
+1462 : _ASSIGN_, 71, true
+1463 : _POP_
+1464 : _DEREFERENCE_, 71, false, true
+1465 : _IFFALSE_, elseblock_19
+1466 : _PUSH_, "(,)|(\()|(\)\;)"
+1467 : _DEREFERENCE_, 73, true, true
+1468 : _DEREFERENCE_, 0, false, false
+1469 : _SPLIT_, 3
+1470 : _ASSIGN_, 72, true
+1471 : _POP_
+1472 : _DEREFERENCE_, 72, false, true
+1473 : _DEC_, 72, true
+1474 : _POP_
+1475 : _THIS_
+1476 : _PUSH_, 1
+1477 : _DEREFERENCE_, 73, true, true
+1478 : _DEREF_ARRAY_
+1479 : _CALL_FUNCTION_, function: trim_0, "trim", 1, 1
+1480 : _ASSIGN_, 74, true
+1481 : _POP_
+1482 : _PUSH_, 2
+1483 : _DEREFERENCE_, 73, true, true
+1484 : _DEREF_ARRAY_
+1485 : _ASSIGN_, 56, true
+1486 : _POP_
+1487 : _DEREFERENCE_, 56, false, true
+1488 : _PUSH_, ""
+1489 : _REGEXP_, "CALLING_CONV \*"
+1490 : _SUB_FOR_VARIABLE_, 56, true, false
+1491 : _POP_
+1492 : _DEREFERENCE_, 56, false, true
+1493 : _PUSH_, ""
+1494 : _REGEXP_, "\)"
+1495 : _SUB_FOR_VARIABLE_, 56, true, false
+1496 : _POP_
+1497 : _PUSH_, ""
+1498 : _ASSIGN_, 75, true
+1499 : _POP_
+1500 : _PUSH_, ""
+1501 : _ASSIGN_, 59, true
+1502 : _POP_
+1503 : _PUSH_, 3
+1504 : _ASSIGN_, 55, true
+1505 : _POP_
+1506 : [loop_9] : _DEREFERENCE_, 72, false, true
+1507 : _DEREFERENCE_, 55, false, true
+1508 : _CMP_GT_
+1509 : _NOT_
+1510 : _DUP_
+1511 : _IFFALSE_, end_6
+1512 : _POP_
+1513 : _REGEXP_, ".*\/\/.*"
+1514 : _DEREFERENCE_, 55, false, true
+1515 : _DEREFERENCE_, 73, true, true
+1516 : _DEREF_ARRAY_
+1517 : _MATCH_
+1518 : _NOT_
+1519 : [end_6] : _TO_NUMBER_
+1520 : _IFFALSE_, break_address_9
+1521 : _THIS_
+1522 : _DEREFERENCE_, 55, false, true
+1523 : _DEREFERENCE_, 73, true, true
+1524 : _DEREF_ARRAY_
+1525 : _CALL_FUNCTION_, function: extractParamType_0, "extractParamType", 1, 1
+1526 : _ASSIGN_, 76, true
+1527 : _POP_
+1528 : _THIS_
+1529 : _DEREFERENCE_, 76, false, true
+1530 : _CALL_FUNCTION_, function: cleanupCType_0, "cleanupCType", 1, 1
+1531 : _ASSIGN_, 76, true
+1532 : _POP_
+1533 : _THIS_
+1534 : _DEREFERENCE_, 55, false, true
+1535 : _DEREFERENCE_, 73, true, true
+1536 : _DEREF_ARRAY_
+1537 : _CALL_FUNCTION_, function: extractParamName_0, "extractParamName", 1, 1
+1538 : _ASSIGN_, 77, true
+1539 : _POP_
+1540 : _PUSH_, 3
+1541 : _DEREFERENCE_, 55, false, true
+1542 : _CMP_EQ_
+1543 : _IFFALSE_, elseblock_20
+1544 : _PUSH_, ""
+1545 : _ASSIGN_, 78, true
+1546 : _POP_
+1547 : _GOTO_, end_7
+1548 : [elseblock_20] : _PUSH_, ", "
+1549 : _ASSIGN_, 78, true
+1550 : _POP_
+1551 : [end_7] : _DEREFERENCE_, 77, false, true
+1552 : _PUSH_, " "
+1553 : _CONCAT_
+1554 : _DEREFERENCE_, 76, false, true
+1555 : _CONCAT_
+1556 : _DEREFERENCE_, 78, false, true
+1557 : _CONCAT_
+1558 : _DEREFERENCE_, 75, false, true
+1559 : _CONCAT_
+1560 : _ASSIGN_, 75, true
+1561 : _POP_
+1562 : [continue_address_8] : _DEREFERENCE_, 55, false, true
+1563 : _INC_, 55, true
+1564 : _POP_
+1565 : _GOTO_, loop_9
+1566 : [break_address_9] : _DEREFERENCE_, 56, false, true
+1567 : _DEREFERENCE_, 44, false, true
+1568 : _ASSIGN_ARRAY_, 49, true
+1569 : _POP_
+1570 : _DEREFERENCE_, 74, false, true
+1571 : _DEREFERENCE_, 44, false, true
+1572 : _ASSIGN_ARRAY_, 58, true
+1573 : _POP_
+1574 : _DEREFERENCE_, 75, false, true
+1575 : _DEREFERENCE_, 44, false, true
+1576 : _ASSIGN_ARRAY_, 46, true
+1577 : _POP_
+1578 : _DEREFERENCE_, 59, false, true
+1579 : _DEREFERENCE_, 44, false, true
+1580 : _ASSIGN_ARRAY_, 79, true
+1581 : _POP_
+1582 : _THIS_
+1583 : _DEREFERENCE_, 1, false, false
+1584 : _CALL_FUNCTION_, function: trim_0, "trim", 1, 1
+1585 : _DEREFERENCE_, 44, false, true
+1586 : _ASSIGN_ARRAY_, 62, true
+1587 : _POP_
+1588 : _THIS_
+1589 : _DEREFERENCE_, 44, false, true
+1590 : _DEREFERENCE_, 63, true, true
+1591 : _CALL_FUNCTION_, function: storeDocLines_0, "storeDocLines", 2, 2
+1592 : _POP_
+1593 : _DEREFERENCE_, 44, false, true
+1594 : _INC_, 44, true
+1595 : _POP_
+1596 : _GOTO_, end_8
+1597 : [elseblock_19] : _DEREFERENCE_, 0, false, false
+1598 : _PUSH_, "warninig: function intentionally NOT wrapped: "
+1599 : _CONCAT_
+1600 : _PRINT_, 1
+1601 : [return_address for wrappFunction_0] : _RETURN_FROM_FUNCTION_
+1602 : _FUNCTION_, "canDeleteDocumentation", 0
+1603 : [function: canDeleteDocumentation_0] : _PUSH_, 1
+1604 : _DEREFERENCE_, 80, false, true
+1605 : _CMP_EQ_
+1606 : _NOT_
+1607 : _SET_RETURN_RESULT_
+1608 : _GOTO_, return_address for canDeleteDocumentation_0
+1609 : [return_address for canDeleteDocumentation_0] : _RETURN_FROM_FUNCTION_
+1610 : [start address_0] : _SET_NUM_GLOBALS_, 99
+1611 : _NF_OFFSET_, 87
+1612 : _NR_OFFSET_, 85
+1613 : _FNR_OFFSET_, 86
+1614 : _FS_OFFSET_, 39
+1615 : _RS_OFFSET_, 88
+1616 : _OFS_OFFSET_, 89
+1617 : _RSTART_OFFSET_, 90
+1618 : _RLENGTH_OFFSET_, 91
+1619 : _FILENAME_OFFSET_, 92
+1620 : _SUBSEP_OFFSET_, 93
+1621 : _CONVFMT_OFFSET_, 94
+1622 : _OFMT_OFFSET_, 95
+1623 : _ENVIRON_OFFSET_, 96
+1624 : _ARGC_OFFSET_, 97
+1625 : _ARGV_OFFSET_, 98
+1626 : _PUSH_, 1
+1627 : _IFFALSE_, bypass_rule_0
+1628 : [bypass_rule_0] : _NOP_
+1629 : _PUSH_, 1
+1630 : _IFFALSE_, bypass_rule_1
+1631 : [bypass_rule_1] : _NOP_
+1632 : _PUSH_, 1
+1633 : _IFFALSE_, bypass_rule_2
+1634 : _PUSH_, "(,)|(\()|(\)\;)"
+1635 : _ASSIGN_, 39, true
+1636 : _POP_
+1637 : _DEREFERENCE_, 40, false, true
+1638 : _NOT_
+1639 : _IFFALSE_, elseblock_21
+1640 : _PUSH_, "../src-generated/main"
+1641 : _ASSIGN_, 40, true
+1642 : _POP_
+1643 : [elseblock_21] : _DEREFERENCE_, 41, false, true
+1644 : _NOT_
+1645 : _IFFALSE_, elseblock_22
+1646 : _PUSH_, "/native"
+1647 : _DEREFERENCE_, 40, false, true
+1648 : _CONCAT_
+1649 : _ASSIGN_, 41, true
+1650 : _POP_
+1651 : [elseblock_22] : _PUSH_, "CallbackFunctionPointerBridge"
+1652 : _ASSIGN_, 42, true
+1653 : _POP_
+1654 : _PUSH_, "bridged__"
+1655 : _ASSIGN_, 43, true
+1656 : _POP_
+1657 : _PUSH_, 0
+1658 : _ASSIGN_, 44, true
+1659 : _POP_
+1660 : [bypass_rule_2] : _NOP_
+1661 : [input_loop_address_0] : _CONSUME_INPUT_, no_more_input_0
+1662 : _REGEXP_, "\*\/"
+1663 : _IFFALSE_, bypass_rule_3
+1664 : _PUSH_, 1
+1665 : _DEREFERENCE_, 27, false, true
+1666 : _CMP_EQ_
+1667 : _IFFALSE_, elseblock_23
+1668 : _PUSH_, 0
+1669 : _GET_INPUT_FIELD_
+1670 : _ASSIGN_, 36, true
+1671 : _POP_
+1672 : _DEREFERENCE_, 36, false, true
+1673 : _PUSH_, ""
+1674 : _REGEXP_, "\*\/.*"
+1675 : _SUB_FOR_VARIABLE_, 36, true, false
+1676 : _POP_
+1677 : _DEREFERENCE_, 36, false, true
+1678 : _PUSH_, ""
+1679 : _REGEXP_, "^[ \t]*(\*)?"
+1680 : _SUB_FOR_VARIABLE_, 36, true, false
+1681 : _POP_
+1682 : _DEREFERENCE_, 36, false, true
+1683 : _PUSH_, ""
+1684 : _REGEXP_, "^[ \t]"
+1685 : _SUB_FOR_VARIABLE_, 36, true, false
+1686 : _POP_
+1687 : _THIS_
+1688 : _DEREFERENCE_, 36, false, true
+1689 : _CALL_FUNCTION_, function: rtrim_0, "rtrim", 1, 1
+1690 : _ASSIGN_, 36, true
+1691 : _POP_
+1692 : _PUSH_, ""
+1693 : _DEREFERENCE_, 36, false, true
+1694 : _CMP_EQ_
+1695 : _NOT_
+1696 : _IFFALSE_, elseblock_24
+1697 : _DEREFERENCE_, 36, false, true
+1698 : _DEREFERENCE_, 28, false, true
+1699 : _INC_, 28, true
+1700 : _ASSIGN_ARRAY_, 33, true
+1701 : _POP_
+1702 : [elseblock_23] : _PUSH_, 0
+1703 : _ASSIGN_, 27, true
+1704 : _POP_
+1705 : [bypass_rule_3] : _NOP_
+1706 : _PUSH_, 1
+1707 : _IFFALSE_, bypass_rule_4
+1708 : _PUSH_, 1
+1709 : _DEREFERENCE_, 37, false, true
+1710 : _CMP_EQ_
+1711 : _IFFALSE_, elseblock_25
+1712 : _PUSH_, 0
+1713 : _ASSIGN_, 37, true
+1714 : _POP_
+1715 : _PUSH_, 0
+1716 : _ASSIGN_, 27, true
+1717 : _POP_
+1718 : [elseblock_25] : _PUSH_, 1
+1719 : _DEREFERENCE_, 27, false, true
+1720 : _CMP_EQ_
+1721 : _IFFALSE_, elseblock_26
+1722 : _PUSH_, 0
+1723 : _GET_INPUT_FIELD_
+1724 : _ASSIGN_, 36, true
+1725 : _POP_
+1726 : _DEREFERENCE_, 36, false, true
+1727 : _PUSH_, ""
+1728 : _REGEXP_, "^[ \t]*(\*)?"
+1729 : _SUB_FOR_VARIABLE_, 36, true, false
+1730 : _POP_
+1731 : _DEREFERENCE_, 36, false, true
+1732 : _PUSH_, ""
+1733 : _REGEXP_, "^[ \t]"
+1734 : _SUB_FOR_VARIABLE_, 36, true, false
+1735 : _POP_
+1736 : _THIS_
+1737 : _DEREFERENCE_, 36, false, true
+1738 : _CALL_FUNCTION_, function: rtrim_0, "rtrim", 1, 1
+1739 : _ASSIGN_, 36, true
+1740 : _POP_
+1741 : _DEREFERENCE_, 36, false, true
+1742 : _DEREFERENCE_, 28, false, true
+1743 : _INC_, 28, true
+1744 : _ASSIGN_ARRAY_, 33, true
+1745 : _POP_
+1746 : _GOTO_, end_9
+1747 : [elseblock_26] : _PUSH_, ""
+1748 : _THIS_
+1749 : _PUSH_, 0
+1750 : _GET_INPUT_FIELD_
+1751 : _CALL_FUNCTION_, function: trim_0, "trim", 1, 1
+1752 : _CMP_EQ_
+1753 : _NOT_
+1754 : _IFFALSE_, elseblock_27
+1755 : _DEREFERENCE_, 38, false, true
+1756 : _INC_, 38, true
+1757 : _POP_
+1758 : [elseblock_27] : _PUSH_, 2
+1759 : _DEREFERENCE_, 38, false, true
+1760 : _CMP_GT_
+1761 : _DUP_
+1762 : _IFFALSE_, end_10
+1763 : _POP_
+1764 : _THIS_
+1765 : _CALL_FUNCTION_, function: canDeleteDocumentation_0, "canDeleteDocumentation", 0, 0
+1766 : [end_10] : _TO_NUMBER_
+1767 : _IFFALSE_, elseblock_28
+1768 : _PUSH_, 0
+1769 : _ASSIGN_, 28, true
+1770 : _POP_
+1771 : [bypass_rule_4] : _NOP_
+1772 : _REGEXP_, "^[ \t]*\/\*\*"
+1773 : _IFFALSE_, bypass_rule_5
+1774 : _PUSH_, 1
+1775 : _ASSIGN_, 27, true
+1776 : _POP_
+1777 : _PUSH_, 0
+1778 : _ASSIGN_, 28, true
+1779 : _POP_
+1780 : _PUSH_, 0
+1781 : _ASSIGN_, 38, true
+1782 : _POP_
+1783 : _PUSH_, 0
+1784 : _ASSIGN_, 37, true
+1785 : _POP_
+1786 : _PUSH_, 0
+1787 : _GET_INPUT_FIELD_
+1788 : _ASSIGN_, 36, true
+1789 : _POP_
+1790 : _DEREFERENCE_, 36, false, true
+1791 : _PUSH_, ""
+1792 : _REGEXP_, "^[ \t]*\/\*\*"
+1793 : _SUB_FOR_VARIABLE_, 36, true, false
+1794 : _POP_
+1795 : _DEREFERENCE_, 36, false, true
+1796 : _PUSH_, ""
+1797 : _REGEXP_, "^[ \t]"
+1798 : _SUB_FOR_VARIABLE_, 36, true, false
+1799 : _POP_
+1800 : _DEREFERENCE_, 36, false, true
+1801 : _PUSH_, ""
+1802 : _REGEXP_, "\*\/.*"
+1803 : _SUB_FOR_VARIABLE_, 36, true, false
+1804 : _IFFALSE_, elseblock_29
+1805 : _PUSH_, 0
+1806 : _ASSIGN_, 27, true
+1807 : _POP_
+1808 : [elseblock_29] : _THIS_
+1809 : _DEREFERENCE_, 36, false, true
+1810 : _CALL_FUNCTION_, function: rtrim_0, "rtrim", 1, 1
+1811 : _ASSIGN_, 36, true
+1812 : _POP_
+1813 : _PUSH_, ""
+1814 : _DEREFERENCE_, 36, false, true
+1815 : _CMP_EQ_
+1816 : _NOT_
+1817 : _IFFALSE_, elseblock_30
+1818 : _DEREFERENCE_, 36, false, true
+1819 : _DEREFERENCE_, 28, false, true
+1820 : _INC_, 28, true
+1821 : _ASSIGN_ARRAY_, 33, true
+1822 : _POP_
+1823 : [bypass_rule_5] : _NOP_
+1824 : _REGEXP_, "^[ \t]*\/\/\/"
+1825 : _IFFALSE_, bypass_rule_6
+1826 : _PUSH_, 1
+1827 : _ASSIGN_, 27, true
+1828 : _POP_
+1829 : _PUSH_, 0
+1830 : _ASSIGN_, 28, true
+1831 : _POP_
+1832 : _PUSH_, 0
+1833 : _ASSIGN_, 38, true
+1834 : _POP_
+1835 : _PUSH_, 1
+1836 : _ASSIGN_, 37, true
+1837 : _POP_
+1838 : _PUSH_, 0
+1839 : _GET_INPUT_FIELD_
+1840 : _ASSIGN_, 36, true
+1841 : _POP_
+1842 : _DEREFERENCE_, 36, false, true
+1843 : _PUSH_, ""
+1844 : _REGEXP_, "^[ \t]*\/\/\/"
+1845 : _SUB_FOR_VARIABLE_, 36, true, false
+1846 : _POP_
+1847 : _DEREFERENCE_, 36, false, true
+1848 : _PUSH_, ""
+1849 : _REGEXP_, "^[ \t]"
+1850 : _SUB_FOR_VARIABLE_, 36, true, false
+1851 : _POP_
+1852 : _THIS_
+1853 : _DEREFERENCE_, 36, false, true
+1854 : _CALL_FUNCTION_, function: rtrim_0, "rtrim", 1, 1
+1855 : _ASSIGN_, 36, true
+1856 : _POP_
+1857 : _PUSH_, ""
+1858 : _DEREFERENCE_, 36, false, true
+1859 : _CMP_EQ_
+1860 : _NOT_
+1861 : _IFFALSE_, elseblock_31
+1862 : _DEREFERENCE_, 36, false, true
+1863 : _DEREFERENCE_, 28, false, true
+1864 : _INC_, 28, true
+1865 : _ASSIGN_ARRAY_, 33, true
+1866 : _POP_
+1867 : [bypass_rule_6] : _NOP_
+1868 : _PUSH_, 1
+1869 : _IFFALSE_, bypass_rule_7
+1870 : _DEREFERENCE_, 80, false, true
+1871 : _IFFALSE_, elseblock_32
+1872 : _PUSH_, 0
+1873 : _GET_INPUT_FIELD_
+1874 : _ASSIGN_, 81, true
+1875 : _POP_
+1876 : _DEREFERENCE_, 81, false, true
+1877 : _ASSIGN_, 61, true
+1878 : _POP_
+1879 : _DEREFERENCE_, 61, false, true
+1880 : _PUSH_, ""
+1881 : _REGEXP_, ".*\/\/\$"
+1882 : _SUB_FOR_VARIABLE_, 61, true, false
+1883 : _IFFALSE_, elseblock_33
+1884 : _DEREFERENCE_, 61, false, true
+1885 : _DEREFERENCE_, 82, false, true
+1886 : _CONCAT_
+1887 : _ASSIGN_, 82, true
+1888 : _POP_
+1889 : [elseblock_33] : _DEREFERENCE_, 81, false, true
+1890 : _PUSH_, ""
+1891 : _REGEXP_, "[ \t]*\/\/.*"
+1892 : _SUB_FOR_VARIABLE_, 81, true, false
+1893 : _POP_
+1894 : _THIS_
+1895 : _DEREFERENCE_, 81, false, true
+1896 : _CALL_FUNCTION_, function: trim_0, "trim", 1, 1
+1897 : _ASSIGN_, 81, true
+1898 : _POP_
+1899 : _DEREFERENCE_, 81, false, true
+1900 : _PUSH_, " "
+1901 : _CONCAT_
+1902 : _DEREFERENCE_, 83, false, true
+1903 : _CONCAT_
+1904 : _ASSIGN_, 83, true
+1905 : _POP_
+1906 : _REGEXP_, "\;$"
+1907 : _DEREFERENCE_, 83, false, true
+1908 : _MATCH_
+1909 : _IFFALSE_, elseblock_34
+1910 : _THIS_
+1911 : _DEREFERENCE_, 82, false, true
+1912 : _DEREFERENCE_, 83, false, true
+1913 : _CALL_FUNCTION_, function: wrappFunction_0, "wrappFunction", 2, 2
+1914 : _POP_
+1915 : _PUSH_, 0
+1916 : _ASSIGN_, 80, true
+1917 : _POP_
+1918 : [bypass_rule_7] : _NOP_
+1919 : _REGEXP_, "^[^\/]*CALLING_CONV.*$"
+1920 : _IFFALSE_, bypass_rule_8
+1921 : _PUSH_, 0
+1922 : _GET_INPUT_FIELD_
+1923 : _ASSIGN_, 84, true
+1924 : _POP_
+1925 : _PUSH_, ""
+1926 : _ASSIGN_, 82, true
+1927 : _POP_
+1928 : _DEREFERENCE_, 84, false, true
+1929 : _ASSIGN_, 61, true
+1930 : _POP_
+1931 : _DEREFERENCE_, 61, false, true
+1932 : _PUSH_, ""
+1933 : _REGEXP_, ".*\/\/\$"
+1934 : _SUB_FOR_VARIABLE_, 61, true, false
+1935 : _IFFALSE_, elseblock_35
+1936 : _DEREFERENCE_, 61, false, true
+1937 : _DEREFERENCE_, 82, false, true
+1938 : _CONCAT_
+1939 : _ASSIGN_, 82, true
+1940 : _POP_
+1941 : [elseblock_35] : _DEREFERENCE_, 84, false, true
+1942 : _PUSH_, ""
+1943 : _REGEXP_, "\/\/.*$"
+1944 : _SUB_FOR_VARIABLE_, 84, true, false
+1945 : _POP_
+1946 : _THIS_
+1947 : _DEREFERENCE_, 84, false, true
+1948 : _CALL_FUNCTION_, function: trim_0, "trim", 1, 1
+1949 : _ASSIGN_, 84, true
+1950 : _POP_
+1951 : _REGEXP_, "\;$"
+1952 : _DEREFERENCE_, 84, false, true
+1953 : _MATCH_
+1954 : _IFFALSE_, elseblock_36
+1955 : _THIS_
+1956 : _DEREFERENCE_, 82, false, true
+1957 : _DEREFERENCE_, 84, false, true
+1958 : _CALL_FUNCTION_, function: wrappFunction_0, "wrappFunction", 2, 2
+1959 : _POP_
+1960 : _GOTO_, end_11
+1961 : [elseblock_36] : _DEREFERENCE_, 84, false, true
+1962 : _ASSIGN_, 83, true
+1963 : _POP_
+1964 : _PUSH_, 1
+1965 : _ASSIGN_, 80, true
+1966 : _POP_
+1967 : [bypass_rule_8] : _NOP_
+1968 : [next_address_0] : _GOTO_, input_loop_address_0
+1969 : [no_more_input_0] : _NOP_
+1970 : [end blocks start address_0] : _SET_WITHIN_END_BLOCKS_, true
+1971 : _PUSH_, 1
+1972 : _IFFALSE_, bypass_rule_9
+1973 : [bypass_rule_9] : _NOP_
+1974 : _PUSH_, 1
+1975 : _IFFALSE_, bypass_rule_10
+1976 : [bypass_rule_10] : _NOP_
+1977 : _PUSH_, 1
+1978 : _IFFALSE_, bypass_rule_11
+1979 : _THIS_
+1980 : _CALL_FUNCTION_, function: printNativeFP2F_0, "printNativeFP2F", 0, 0
+1981 : _POP_
+1982 : [bypass_rule_11] : _NOP_
+1983 : _NOP_
