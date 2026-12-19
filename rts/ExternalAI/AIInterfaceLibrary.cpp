@@ -8,6 +8,7 @@
 #include "SkirmishAILibraryInfo.h"
 #include "SAIInterfaceCallbackImpl.h"
 
+#include "System/ChecksumUtil.h"
 #include "System/Util.h"
 #include "System/FileSystem/FileHandler.h"
 #include "IAILibraryManager.h"
@@ -19,7 +20,6 @@ CAIInterfaceLibrary::CAIInterfaceLibrary(const CAIInterfaceLibraryInfo& _info)
 		, initialized(false)
 		, info(_info)
 {
-
 	libFilePath = FindLibFile();
 
 	sharedLib = SharedLib::Instantiate(libFilePath);
@@ -63,6 +63,7 @@ void CAIInterfaceLibrary::InitStatic() {
 		}
 	}
 }
+
 void CAIInterfaceLibrary::ReleaseStatic() {
 
 	if (sAIInterfaceLibrary.releaseStatic != NULL) {
@@ -120,6 +121,15 @@ const std::string& CAIInterfaceLibrary::GetLibraryFilePath() const {
 
 const bool CAIInterfaceLibrary::IsInitialized() const {
 	return initialized;
+}
+
+std::string CAIInterfaceLibrary::GetApiChecksum() const {
+
+	if (sAIInterfaceLibrary.getApiChecksum != NULL) {
+		return sAIInterfaceLibrary.getApiChecksum();
+	} else {
+		return checksumUtil_GetBlanco();
+	}
 }
 
 /// used as fallback, when an AI could not be found
@@ -212,8 +222,8 @@ int CAIInterfaceLibrary::ReleaseAllSkirmishAILibraries() {
 
 
 void CAIInterfaceLibrary::reportInterfaceFunctionError(
-		const std::string* libFileName, const std::string* functionName) {
-
+		const std::string* libFileName, const std::string* functionName)
+{
 	logOutput.Print(
 			"ERROR: Loading AI Interface library from file \"%s\"."
 			" No \"%s\" function exported.",
@@ -257,6 +267,16 @@ int CAIInterfaceLibrary::InitializeFromLib(const std::string& libFilePath) {
 		//return -3;
 	}
 */
+
+	funcName = "getApiChecksum";
+	sAIInterfaceLibrary.getApiChecksum
+			= (const char* (CALLING_CONV_FUNC_POINTER *)())
+			sharedLib->FindAddress(funcName.c_str());
+	if (sAIInterfaceLibrary.getApiChecksum == NULL) {
+		// do nothing: it is permitted that an AI does not export this function
+		//reportInterfaceFunctionError(&libFilePath, &funcName);
+		//return -7;
+	}
 
 	funcName = "loadSkirmishAILibrary";
 	sAIInterfaceLibrary.loadSkirmishAILibrary

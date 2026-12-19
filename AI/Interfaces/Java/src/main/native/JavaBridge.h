@@ -80,6 +80,8 @@ bool java_releaseSkirmishAIClass(const char* className);
 
 bool java_releaseAllSkirmishAIClasses();
 
+const char* java_skirmishAI_getApiChecksum(int skirmishAIId);
+
 int java_skirmishAI_init(int skirmishAIId,
 		const struct SSkirmishAICallback* callback);
 

@@ -102,6 +102,15 @@ struct SAIInterfaceCallback {
 	/// the maximum number of skirmish AIs in any game
 	int               (CALLING_CONV *SkirmishAIs_getMax)(int interfaceId);
 
+	/**
+	 * The Skirmish AI API checksum the engine is compiled against.
+	 * The AI Itnerface plugin should use this to compare the checksum
+	 * of a Skirmish AI plugin right after loading the plugin,
+	 * before invoking the init method.
+	 * @see SSkirmishAILibrary#getApiChecksum()
+	 */
+	const char*       (CALLING_CONV *SkirmishAIs_getApiChecksum)(int interfaceId);
+
 	/// Returns the value accosiated to the given key from the skirmish AIs info map
 	const char*       (CALLING_CONV *SkirmishAIs_Info_getValueByKey)(int interfaceId, const char* const shortName, const char* const version, const char* const key);
 

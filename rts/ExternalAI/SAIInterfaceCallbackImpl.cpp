@@ -2,7 +2,7 @@
 
 #include <cstdio>
 
-using std::sprintf;
+//using std::sprintf;
 
 #include "SAIInterfaceCallbackImpl.h"
 
@@ -20,6 +20,7 @@ using std::sprintf;
 #include "ExternalAI/Interface/AISCommands.h"         // for ABI version
 #include "ExternalAI/Interface/SSkirmishAILibrary.h"  // for ABI version
 #include "ExternalAI/Interface/SAIInterfaceLibrary.h" // for ABI version and AI_INTERFACE_PROPERTY_*
+#include "AIHeadersChecksumSkirmish.h" // generated
 #include "LogOutput.h"
 
 #include <vector>
@@ -120,6 +121,9 @@ EXPORT(int) aiInterfaceCallback_SkirmishAIs_getSize(int UNUSED_interfaceId) {
 EXPORT(int) aiInterfaceCallback_SkirmishAIs_getMax(int UNUSED_interfaceId) {
 	// TODO: should rather be something like (maxPlayers - numPlayers)
 	return MAX_TEAMS;
+}
+EXPORT(const char*) aiInterfaceCallback_SkirmishAIs_getApiChecksum(int UNUSED_interfaceId) {
+	return CHECKSUM_AI_SKIRMISH;
 }
 EXPORT(const char*) aiInterfaceCallback_SkirmishAIs_Info_getValueByKey(int UNUSED_interfaceId, const char* const shortName, const char* const version, const char* const key) {
 

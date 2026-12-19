@@ -27,7 +27,10 @@
 #include "ExternalAI/Interface/SAIInterfaceCallback.h"
 struct SSkirmishAICallback;
 
+#include "System/ChecksumUtil.h"
 #include "System/Util.h"
+
+#include <string.h>
 
 CInterface::CInterface(int interfaceId,
 		const struct SAIInterfaceCallback* callback)
@@ -104,14 +107,52 @@ const SSkirmishAILibrary* CInterface::LoadSkirmishAILibrary(
 	if (skirmishAI == myLoadedSkirmishAIs.end()) {
 		ai = new SSkirmishAILibrary;
 		sharedLib_t lib = Load(spec, ai);
+		std::string error = "";
 		if (sharedLib_isLoaded(lib)) {
-			// success
-			myLoadedSkirmishAIs[spec] = ai;
-			myLoadedSkirmishAILibs[spec] = lib;
+			// success loading the native library
+
+			const char* checksumInfoFile
+					= callback->SkirmishAIs_Info_getValueByKey(interfaceId,
+					shortName, version, SKIRMISH_AI_PROPERTY_API_CHECKSUM);
+
+			// compare binary and info-file checksums
+			// if the "getApiChecksum" function is not present in the binary,
+			// we asume that the info file and binary fit together
+			if (ai->getApiChecksum != NULL) {
+				const char* checksumBinary = ai->getApiChecksum(-1);
+				const bool aiChecksumsMatch
+						= (strcasecmp(checksumInfoFile, checksumBinary) == 0);
+				if (!aiChecksumsMatch) {
+					error = "Checksums of binary and corresponding info-file do not match.";
+				}
+			}
+
+			const char* checksumEngine
+					= callback->SkirmishAIs_getApiChecksum(interfaceId);
+
+			// compare info-file and engine checksums
+			const bool checksumValid
+					= checksumUtil_Validate(checksumInfoFile, checksumEngine);
+			if (!checksumValid) {
+				error = "Checksums of info-file and engine indicate non-compatibility.";
+			}
+
+			if (error.empty()) {
+				myLoadedSkirmishAIs[spec] = ai;
+				myLoadedSkirmishAILibs[spec] = lib;
+			} else {
+				sharedLib_unload(lib);
+			}
 		} else {
+			error = "Shared library load failed";
+		}
+
+		if (!error.empty()) {
 			// failure
 			delete ai;
 			ai = NULL;
+			reportError(std::string("Failed loading Skirmish AI library")
+					+ shortName + " " + version + ": " + error);
 		}
 	} else {
 		ai = skirmishAI->second;
@@ -179,6 +220,15 @@ sharedLib_t CInterface::LoadSkirmishAILib(const std::string& libFilePath,
 			const char* aiInterfaceShortName, const char* aiInterfaceVersion))
 			sharedLib_findAddress(sharedLib, funcName.c_str());
 	if (skirmishAILibrary->getLevelOfSupportFor == NULL) {
+		// do nothing: it is permitted that an AI does not export this function
+		//reportInterfaceFunctionError(libFilePath, funcName);
+	}
+
+	funcName = "getApiChecksum";
+	skirmishAILibrary->getApiChecksum
+			= (const char* (CALLING_CONV_FUNC_POINTER *)(int skirmishAIId))
+			sharedLib_findAddress(sharedLib, funcName.c_str());
+	if (skirmishAILibrary->getApiChecksum == NULL) {
 		// do nothing: it is permitted that an AI does not export this function
 		//reportInterfaceFunctionError(libFilePath, funcName);
 	}

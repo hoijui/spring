@@ -49,11 +49,15 @@ static struct Properties* jvmCfgProps = NULL;
 static size_t  skirmishAIId_sizeMax = 0;
 static size_t* skirmishAIId_skirmishAiImpl;
 
-static size_t   skirmishAiImpl_sizeMax = 0;
-static size_t   skirmishAiImpl_size = 0;
-static char**   skirmishAiImpl_className;
-static jobject* skirmishAiImpl_instance;
-static jobject* skirmishAiImpl_classLoader;
+static size_t     skirmishAiImpl_sizeMax = 0;
+static size_t     skirmishAiImpl_size = 0;
+static char**     skirmishAiImpl_className;
+static jobject*   skirmishAiImpl_instance;
+static jobject*   skirmishAiImpl_classLoader;
+static jclass*    skirmishAiImpl_class;
+static jmethodID* skirmishAiImpl_mGetApiChecksum;
+
+static const char* apiChecksum = NULL;
 
 // vars used to integrate the JVM
 // it is loaded at runtime, not at loadtime
@@ -927,14 +931,18 @@ bool java_initStatic(int _interfaceId,
 		skirmishAIId_skirmishAiImpl[t] = 999999;
 	}
 
-	skirmishAiImpl_className   = (char**)      calloc(skirmishAiImpl_sizeMax, sizeof(char*));
-	skirmishAiImpl_instance    = (jobject*)    calloc(skirmishAiImpl_sizeMax, sizeof(jobject));
-	skirmishAiImpl_classLoader = (jobject*)    calloc(skirmishAiImpl_sizeMax, sizeof(jobject));
+	skirmishAiImpl_className       = (char**)      calloc(skirmishAiImpl_sizeMax, sizeof(char*));
+	skirmishAiImpl_instance        = (jobject*)    calloc(skirmishAiImpl_sizeMax, sizeof(jobject));
+	skirmishAiImpl_classLoader     = (jobject*)    calloc(skirmishAiImpl_sizeMax, sizeof(jobject));
+	skirmishAiImpl_class           = (jclass*)     calloc(skirmishAiImpl_sizeMax, sizeof(jclass));
+	skirmishAiImpl_mGetApiChecksum = (jmethodID*)  calloc(skirmishAiImpl_sizeMax, sizeof(jmethodID));
 	size_t sai;
 	for (sai = 0; sai < skirmishAiImpl_sizeMax; ++sai) {
-		skirmishAiImpl_className[sai]   = NULL;
-		skirmishAiImpl_instance[sai]    = NULL;
-		skirmishAiImpl_classLoader[sai] = NULL;
+		skirmishAiImpl_className[sai]       = NULL;
+		skirmishAiImpl_instance[sai]        = NULL;
+		skirmishAiImpl_classLoader[sai]     = NULL;
+		skirmishAiImpl_class[sai]           = NULL;
+		skirmishAiImpl_mGetApiChecksum[sai] = NULL;
 	}
 
 	// dynamically load the JVM
@@ -1054,6 +1062,8 @@ bool java_releaseStatic() {
 	FREE(skirmishAiImpl_className);
 	FREE(skirmishAiImpl_instance);
 	FREE(skirmishAiImpl_classLoader);
+	FREE(skirmishAiImpl_class);
+	FREE(skirmishAiImpl_mGetApiChecksum);
 
 	sharedLib_unload(jvmSharedLib);
 	jvmSharedLib = NULL;
@@ -1068,8 +1078,9 @@ bool java_releaseStatic() {
 
 static bool java_loadSkirmishAI(JNIEnv* env,
 		const char* shortName, const char* version, const char* className,
-		jobject* o_ai, jobject* o_aiClassLoader) {
-
+		jobject* o_ai, jobject* o_aiClassLoader, jclass* cls_ai,
+		jmethodID* m_ai_getApiChecksum)
+{
 /*	// convert className from "com.myai.AI" to "com/myai/AI"
 	const size_t classNameP_sizeMax = strlen(className) + 1;
 	char classNameP[classNameP_sizeMax];
@@ -1091,11 +1102,11 @@ static bool java_loadSkirmishAI(JNIEnv* env,
 	}
 
 	// get the AI implementation class (from SkirmishAI.jar)
-	jclass cls_ai = jniUtil_findClassThroughLoader(env, o_global_aiClassLoader,
+	jclass cls_local_ai = jniUtil_findClassThroughLoader(env, o_global_aiClassLoader,
 			className);
-	if (cls_ai == NULL) { return false; }
+	if (cls_local_ai == NULL) { return false; }
 
-	const bool implementsAIInt = (bool) (*env)->IsAssignableFrom(env, cls_ai, g_cls_ai_int);
+	const bool implementsAIInt = (bool) (*env)->IsAssignableFrom(env, cls_local_ai, g_cls_ai_int);
 	bool hasException = (*env)->ExceptionCheck(env);
 	if (!implementsAIInt || hasException) {
 		simpleLog_logL(SIMPLELOG_LEVEL_ERROR,
@@ -1109,12 +1120,15 @@ static bool java_loadSkirmishAI(JNIEnv* env,
 		return false;
 	}
 
+	// get API checksum getter (optional)
+	*m_ai_getApiChecksum = jniUtil_getStaticMethodID(env, cls_local_ai, "getApiChecksum", "()Ljava/lang/String;");
+
 	// get factory no-arg ctor
-	jmethodID m_ai_ctor = jniUtil_getMethodID(env, cls_ai, "<init>", "()V");
+	jmethodID m_ai_ctor = jniUtil_getMethodID(env, cls_local_ai, "<init>", "()V");
 	if (m_ai_ctor == NULL) { return false; }
 
 	// get AI instance
-	jobject o_local_ai = (*env)->NewObject(env, cls_ai, m_ai_ctor);
+	jobject o_local_ai = (*env)->NewObject(env, cls_local_ai, m_ai_ctor);
 	hasException = (*env)->ExceptionCheck(env);
 	if (!o_local_ai || hasException) {
 		simpleLog_logL(SIMPLELOG_LEVEL_ERROR,
@@ -1124,6 +1138,11 @@ static bool java_loadSkirmishAI(JNIEnv* env,
 		}
 		return false;
 	}
+
+	// make the AI class a global reference,
+	// so it will not be garbage collected,
+	// even after this method returned
+	*cls_ai = jniUtil_makeGlobalRef(env, cls_local_ai, "AI Class");
 
 	// make the AI a global reference,
 	// so it will not be garbage collected,
@@ -1160,17 +1179,21 @@ bool java_initSkirmishAIClass(
 		java_establishJavaEnv();
 		JNIEnv* env = java_getJNIEnv();
 
-		jobject    instance    = NULL;
-		jobject    classLoader = NULL;
+		jobject    instance        = NULL;
+		jobject    classLoader     = NULL;
+		jclass     clazz           = NULL;
+		jmethodID  mGetApiChecksum = NULL;
 
 		success = java_loadSkirmishAI(env, shortName, version, className,
-				&(instance), &(classLoader));
+				&(instance), &(classLoader), &(clazz), &(mGetApiChecksum));
 		java_establishSpringEnv();
 
 		if (success) {
-			skirmishAiImpl_instance[sai]    = instance;
-			skirmishAiImpl_classLoader[sai] = classLoader;
-			skirmishAiImpl_className[sai]   = util_allocStrCpy(className);
+			skirmishAiImpl_instance[sai]        = instance;
+			skirmishAiImpl_classLoader[sai]     = classLoader;
+			skirmishAiImpl_class[sai]           = clazz;
+			skirmishAiImpl_mGetApiChecksum[sai] = mGetApiChecksum;
+			skirmishAiImpl_className[sai]       = util_allocStrCpy(className);
 			if (firstFree == skirmishAiImpl_size) {
 				skirmishAiImpl_size++;
 			}
@@ -1208,11 +1231,16 @@ bool java_releaseSkirmishAIClass(const char* className) {
 		java_establishJavaEnv();
 		JNIEnv* env = java_getJNIEnv();
 
-		bool successPart;
+		bool successPart = true;
+
+		// delete the AI class global reference,
+		// so it will be garbage collected
+		successPart = successPart && jniUtil_deleteGlobalRef(env,
+				skirmishAiImpl_classs[sai], "AI class");
 
 		// delete the AI class-loader global reference,
 		// so it will be garbage collected
-		successPart = jniUtil_deleteGlobalRef(env,
+		successPart = successPart && jniUtil_deleteGlobalRef(env,
 				skirmishAiImpl_classLoader[sai], "AI class-loader");
 		success = successPart;
 
@@ -1224,8 +1252,10 @@ bool java_releaseSkirmishAIClass(const char* className) {
 		java_establishSpringEnv();
 
 		if (success) {
-			skirmishAiImpl_classLoader[sai] = NULL;
-			skirmishAiImpl_instance[sai] = NULL;
+			skirmishAiImpl_mGetApiChecksum[sai] = NULL;
+			skirmishAiImpl_class[sai]           = NULL;
+			skirmishAiImpl_classLoader[sai]     = NULL;
+			skirmishAiImpl_instance[sai]        = NULL;
 			FREE(skirmishAiImpl_className[sai]);
 			// if it is the last implementation
 			if (sai+1 == skirmishAiImpl_size) {
@@ -1252,6 +1282,53 @@ bool java_releaseAllSkirmishAIClasses() {
 	return success;
 }
 
+const char* java_skirmishAI_getApiChecksum(int skirmishAIId) {
+
+	// has to be equal to engines checksumUtil_GetBlanco()
+	const char* res = "0";
+
+	const size_t sai   = skirmishAIId_skirmishAiImpl[skirmishAIId];
+	//jobject aiInstance = skirmishAiImpl_instance[sai];
+	jclass cls_ai = skirmishAiImpl_class[sai];
+	jmethodID m_ai_getApiChecksum = skirmishAiImpl_mGetApiChecksum[sai];
+
+	// get API checksum getter (optional)
+	if (m_ai_getApiChecksum != NULL) {
+		java_establishJavaEnv();
+		JNIEnv* env = java_getJNIEnv();
+		jstring jChecksum = (*env)->CallStaticObjectMethod(env, cls_ai, m_ai_getApiChecksum);
+		if (jniUtil_checkException(env, "Failed to fetch Skirmish AI API from implementation class")) {
+		}
+		const char* const tmpApiChecksum = (*env)->GetStringUTFChars(env, jChecksum, NULL);
+
+			if (res != 0 || (*env)->ExceptionCheck(env)) {
+				simpleLog_logL(SIMPLELOG_LEVEL_ERROR,
+						"Failed to create Java VM: %i - %s",
+						res, jniUtil_getJniRetValDescription(res));
+				goto end;
+			}
+
+
+		if (tmpApiChecksum == NULL) {
+			e'o;
+		}
+		char* newApiChecksum = util_allocStrCpy(tmpApiChecksum);
+		char* oldApiChecksum = apiChecksum;
+		apiChecksum = newApiChecksum;
+		free(oldApiChecksum);
+		oldApiChecksum = NULL;
+		(*env)->ReleaseStringUTFChars(env, jChecksum, tmpApiChecksum);
+		tmpApiChecksum = NULL;
+
+		if (XXXXXXX) {
+			return false;
+		}
+		res = eventsJniBridge_getApiChecksum(env, aiInstance, skirmishAIId);
+		java_establishSpringEnv();
+	}
+
+	return res;
+}
 
 int java_skirmishAI_init(int skirmishAIId,
 		const struct SSkirmishAICallback* aiCallback) {

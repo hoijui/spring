@@ -5,6 +5,7 @@
 #include "ExternalAI/IAILibraryManager.h"
 #include "ExternalAI/SkirmishAIHandler.h"
 #include "ExternalAI/AIInterfaceKey.h"
+#include "System/ChecksumUtil.h"
 #include "System/LogOutput.h"
 #include "System/GlobalUnsynced.h"
 
@@ -12,14 +13,14 @@
 
 CSkirmishAILibrary::CSkirmishAILibrary(const SSkirmishAILibrary& ai,
 		const SkirmishAIKey& key)
-		: sSAI(ai), key(key) {
-
+		: sSAI(ai), key(key)
+{
 	if (sSAI.handleEvent == NULL) {
 		logOutput.Print(
 				"ERROR: Fetched AI library %s-%s has no handleEvent function"
-				"available. It is therefore illegal and will not be used."
-				"This usually indicates a problem in the used AI Interface"
-				"library (%s-%s).",
+				" available. It is therefore illegal and will not be used."
+				" This usually indicates a problem in the used AI Interface"
+				" library (%s-%s).",
 				key.GetShortName().c_str(), key.GetVersion().c_str(),
 				key.GetInterface().GetShortName().c_str(),
 				key.GetInterface().GetVersion().c_str());
@@ -33,21 +34,32 @@ SkirmishAIKey CSkirmishAILibrary::GetKey() const {
 }
 
 LevelOfSupport CSkirmishAILibrary::GetLevelOfSupportFor(
-			const std::string& engineVersionString, int engineVersionNumber,
-		const AIInterfaceKey& interfaceKey) const {
-
+		const std::string& engineVersionString, int engineVersionNumber,
+		const AIInterfaceKey& interfaceKey) const
+{
 	if (sSAI.getLevelOfSupportFor != NULL) {
 		return sSAI.getLevelOfSupportFor(
 				key.GetShortName().c_str(), key.GetVersion().c_str(),
 				engineVersionString.c_str(), engineVersionNumber,
-				interfaceKey.GetShortName().c_str(), interfaceKey.GetVersion().c_str()
+				interfaceKey.GetShortName().c_str(),
+				interfaceKey.GetVersion().c_str()
 				);
 	} else {
 		return LOS_Unknown;
 	}
 }
 
-bool CSkirmishAILibrary::Init(int skirmishAIId, const SSkirmishAICallback* c_callback) const
+/*std::string CSkirmishAILibrary::GetApiChecksum() const {
+
+	if (sSAI.getApiChecksum != NULL) {
+		return sSAI.getApiChecksum();
+	} else {
+		return checksumUtil_GetBlanco();
+	}
+}*/
+
+bool CSkirmishAILibrary::Init(int skirmishAIId,
+		const SSkirmishAICallback* c_callback) const
 {
 	bool ok = true;
 

@@ -27,8 +27,12 @@ public:
 
 	AIInterfaceKey GetKey() const;
 
+	/// @deprecated
 	LevelOfSupport GetLevelOfSupportFor(
 			const std::string& engineVersionString, int engineVersionNumber) const;
+
+	/// @see SAIInterfaceLibrary#getApiChecksum()
+	std::string GetApiChecksum() const;
 
 	/**
 	 * @brief	how many times is this interface loaded

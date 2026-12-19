@@ -218,6 +218,10 @@ enum LevelOfSupport CALLING_CONV proxy_skirmishAI_getLevelOfSupportFor(
 	return LOS_Unknown;
 }
 
+const char* CALLING_CONV proxy_skirmishAI_getApiChecksum(int skirmishAIId) {
+	return java_skirmishAI_getApiChecksum(skirmishAIId);
+}
+
 int CALLING_CONV proxy_skirmishAI_init(int skirmishAIId, const struct SSkirmishAICallback* aiCallback) {
 
 	int ret = -1;
@@ -264,6 +268,7 @@ EXPORT(const struct SSkirmishAILibrary*) loadSkirmishAILibrary(
 
 		mySSkirmishAILibrary->getLevelOfSupportFor =
 				&proxy_skirmishAI_getLevelOfSupportFor;
+		mySSkirmishAILibrary->getApiChecksum = &proxy_skirmishAI_getApiChecksum;
 /*
 		mySSkirmishAILibrary->getInfo = proxy_skirmishAI_getInfo;
 		mySSkirmishAILibrary->getOptions = proxy_skirmishAI_getOptions;

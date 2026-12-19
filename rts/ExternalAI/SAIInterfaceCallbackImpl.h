@@ -28,6 +28,7 @@ EXPORT(int              ) aiInterfaceCallback_Teams_getSize(int UNUSED_interface
 
 EXPORT(int              ) aiInterfaceCallback_SkirmishAIs_getSize(int UNUSED_interfaceId);
 EXPORT(int              ) aiInterfaceCallback_SkirmishAIs_getMax(int UNUSED_interfaceId);
+EXPORT(const char*      ) aiInterfaceCallback_SkirmishAIs_getApiChecksum(int UNUSED_interfaceId);
 EXPORT(const char*      ) aiInterfaceCallback_SkirmishAIs_Info_getValueByKey(int UNUSED_interfaceId, const char* const shortName, const char* const version, const char* const key);
 
 EXPORT(void             ) aiInterfaceCallback_Log_log(int interfaceId, const char* const msg);

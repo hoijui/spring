@@ -30,6 +30,9 @@ public:
 			const std::string& engineVersionString, int engineVersionNumber,
 			const AIInterfaceKey& interfaceKey) const;
 
+	/// @see SSkirmishAILibrary#getApiChecksum()
+	//std::string GetApiChecksum() const;
+
 	bool Init(int skirmishAIId, const SSkirmishAICallback* c_callback) const;
 	bool Release(int skirmishAIId) const;
 	int HandleEvent(int skirmishAIId, int topic, const void* data) const;
